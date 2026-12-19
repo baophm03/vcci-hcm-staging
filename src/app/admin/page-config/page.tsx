@@ -71,9 +71,11 @@ export default function AdminPageConfigPage() {
     setFormValues({
       id: item.id,
       name: item.name,
+      name_en: item.name_en ?? "",
       path: item.path,
       type: item.type,
       description: item.description ?? "",
+      description_en: item.description_en ?? "",
       is_active: item.is_active,
     });
     setFormOpen(true);
@@ -102,6 +104,8 @@ export default function AdminPageConfigPage() {
       path,
       type: formValues.type,
       description: formValues.description.trim() || null,
+      name_en: formValues.name_en.trim() || null,
+      description_en: formValues.description_en.trim() || null,
       is_active: formValues.is_active,
     };
 

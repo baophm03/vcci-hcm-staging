@@ -11,11 +11,15 @@ export interface PageConfigUpdate {
   /** @nullable */
   name?: string | null;
   /** @nullable */
+  name_en?: string | null;
+  /** @nullable */
   path?: string | null;
   /** @nullable */
   type?: PageConfigUpdateType;
   /** @nullable */
   description?: string | null;
+  /** @nullable */
+  description_en?: string | null;
   /** @nullable */
   is_active?: boolean | null;
 }

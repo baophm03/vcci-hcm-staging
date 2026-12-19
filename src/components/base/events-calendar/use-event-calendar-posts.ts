@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "next-intl";
+import { withPostLanguage } from "@/lib/i18n/localize";
 import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
@@ -181,7 +183,8 @@ function filterEventsByMonth(
 }
 
 export function useEventCalendarPosts(currentMonth: Date) {
-  const params = useMemo(() => createEventCalendarParams(), []);
+  const locale = useLocale();
+  const params = useMemo(() => withPostLanguage(createEventCalendarParams(), locale), [locale]);
 
   const selectByMonth = useCallback(
     (items: EventCalendarItem[]) => filterEventsByMonth(items, currentMonth),

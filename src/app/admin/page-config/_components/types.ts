@@ -4,9 +4,11 @@ import type { PageConfigType } from "@/api/vcci-news/models/pageConfigType";
 export interface PageConfigFormValues {
   id?: string;
   name: string;
+  name_en: string;
   path: string;
   type: PageConfigType;
   description: string;
+  description_en: string;
   is_active: boolean;
 }
 
@@ -14,9 +16,11 @@ export const PAGE_SIZE = 20;
 
 export const EMPTY_FORM: PageConfigFormValues = {
   name: "",
+  name_en: "",
   path: "",
   type: "content",
   description: "",
+  description_en: "",
   is_active: true,
 };
 

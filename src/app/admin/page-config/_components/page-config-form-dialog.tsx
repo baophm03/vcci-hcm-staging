@@ -75,6 +75,17 @@ export function PageConfigFormDialog({
             </div>
 
             <div>
+              <Label className="mb-1.5 block text-gray-700">Tên trang (English)</Label>
+              <Input
+                value={formValues.name_en}
+                onChange={(event) => setField("name_en", event.target.value)}
+                placeholder="VD: VCCI News"
+                className={fieldClassName}
+              />
+              <p className="mt-1 text-xs text-gray-500">Để trống sẽ hiển thị tên tiếng Việt ở bản tiếng Anh.</p>
+            </div>
+
+            <div>
               <Label className="mb-1.5 block text-gray-700">
                 Đường dẫn <span className="text-red-600">*</span>
               </Label>
@@ -123,6 +134,17 @@ export function PageConfigFormDialog({
                 onChange={(event) => setField("description", event.target.value)}
                 placeholder="Mô tả ngắn (dùng cho SEO)"
                 rows={6}
+                className={fieldClassName}
+              />
+            </div>
+
+            <div>
+              <Label className="mb-1.5 block text-gray-700">Mô tả (English)</Label>
+              <Textarea
+                value={formValues.description_en}
+                onChange={(event) => setField("description_en", event.target.value)}
+                placeholder="Short description (SEO)"
+                rows={4}
                 className={fieldClassName}
               />
             </div>

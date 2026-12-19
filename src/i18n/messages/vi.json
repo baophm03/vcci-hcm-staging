@@ -1,0 +1,104 @@
+{
+  "Common": {
+    "loading": "Đang tải...",
+    "loadingData": "Đang tải dữ liệu...",
+    "noData": "Chưa có thông tin.",
+    "all": "Tất cả",
+    "updating": "Đang cập nhật",
+    "free": "Miễn phí"
+  },
+  "Language": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "Header": {
+    "registerMember": "Đăng Ký Hội Viên",
+    "contact": "Liên hệ",
+    "orgChart": "Sơ đồ tổ chức",
+    "search": "Tìm kiếm",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu"
+  },
+  "Footer": {
+    "subscribeTitle": "Đăng ký nhận thông tin VCCI",
+    "emailPlaceholder": "Nhập email của bạn",
+    "subscribe": "Đăng ký nhận thông tin",
+    "agreeTerms": "Đồng ý với Điều khoản nhận email",
+    "mustAgreeTerms": "Bạn cần đồng ý với Điều khoản nhận email",
+    "required": "Thông tin bắt buộc",
+    "invalidEmail": "Email không hợp lệ",
+    "subscribeSuccess": "Đăng ký nhận thông tin thành công.",
+    "subscribeFailed": "Không thể đăng ký nhận thông tin.",
+    "contact": "Liên hệ",
+    "connect": "Kết nối",
+    "mapQrAlt": "Mã QR Google Maps {name}",
+    "designedBy": "Thiết kế và phát triển bởi",
+    "and": "và",
+    "copyright": "© Bản quyền VCCI-HCM | All rights reserved",
+    "quickLinks": {
+      "about": "Giới thiệu",
+      "members": "Hội viên",
+      "activities": "Hoạt động",
+      "tradePromotion": "Xúc tiến Thương mại"
+    }
+  },
+  "Home": {
+    "siteTitle": "Liên đoàn Thương mại và Công nghiệp Việt Nam, CN TP.HCM",
+    "featuredNews": "Tin nổi bật",
+    "news": "Tin tức",
+    "viewAllNews": "Xem tất cả tin tức",
+    "newsTabs": {
+      "all": "Tất cả",
+      "tinVcci": "Tin VCCI",
+      "tinKinhTe": "Tin Kinh tế",
+      "chuyenDe": "Chuyên đề"
+    },
+    "upcomingEvents": "Sự kiện sắp diễn ra",
+    "event": "Sự kiện",
+    "businessOpportunities": "Cơ hội kinh doanh",
+    "policiesAndLaws": "Chính sách & pháp luật",
+    "featuredMembers": "Hội viên tiêu biểu",
+    "memberConnection": "Kết nối hội viên",
+    "videos": "Video",
+    "noVideos": "Chưa có video nào.",
+    "partners": "Đối tác",
+    "advertisement": "Quảng cáo VCCI HCM"
+  },
+  "EventsCalendar": {
+    "title": "Lịch sự kiện",
+    "prevMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
+    "loadingMonth": "Đang tải dữ liệu tháng này...",
+    "activities": "{count} hoạt động",
+    "fee": "Chi phí: {value}",
+    "location": "Địa điểm: {value}",
+    "month": "THÁNG {value}",
+    "registrationDeadline": "Hạn đăng ký: {value}",
+    "weekDays": {
+      "sun": "CN",
+      "mon": "T2",
+      "tue": "T3",
+      "wed": "T4",
+      "thu": "T5",
+      "fri": "T6",
+      "sat": "T7"
+    }
+  },
+  "NewsListing": {
+    "title": "Tin tức",
+    "empty": "Chưa có bài viết nào.",
+    "filterByYear": "Lọc theo năm",
+    "clearYear": "Bỏ lọc năm",
+    "emptyInYear": "Chưa có bài viết nào trong năm {year}.",
+    "search": "Tìm kiếm",
+    "searchPlaceholder": "Tên bài viết ...",
+    "clearSearch": "Bỏ tìm"
+  },
+  "NotFound": {
+    "title": "Trang không tồn tại",
+    "description": "Xin lỗi, trang bạn đang tìm kiếm không tồn tại hoặc đã được di chuyển.",
+    "backHome": "Về trang chủ",
+    "goBack": "Quay lại"
+  }
+}

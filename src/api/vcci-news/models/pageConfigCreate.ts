@@ -9,11 +9,15 @@ import type { PageConfigCreateType } from './pageConfigCreateType';
 
 export interface PageConfigCreate {
   name: string;
+  /** @nullable */
+  name_en?: string | null;
   path: string;
   /** @nullable */
   type?: PageConfigCreateType;
   /** @nullable */
   description?: string | null;
+  /** @nullable */
+  description_en?: string | null;
   /** @nullable */
   is_active?: boolean | null;
 }

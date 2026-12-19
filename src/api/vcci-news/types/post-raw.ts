@@ -1,6 +1,7 @@
 export type RawPostPageConfig = {
   id?: string | null;
   name?: string | null;
+  name_en?: string | null;
   path?: string | null;
   type?: string | null;
 };

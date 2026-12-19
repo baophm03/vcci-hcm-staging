@@ -58,6 +58,8 @@ export interface AdminNewsPageConfigRef {
   type: string;
 }
 
+export type PostLanguage = "vi" | "en";
+
 export interface AdminNewsItem {
   id: string;
   title: string;
@@ -67,6 +69,7 @@ export interface AdminNewsItem {
   page_config_ids: string[];
   page_configs: AdminNewsPageConfigRef[];
   tagsearch_values: string[];
+  language?: PostLanguage;
   is_featured: boolean;
   thumbnail: AdminNewsImageRef | null;
   is_hidden: boolean;
@@ -90,6 +93,7 @@ export interface AdminNewsFormValues {
   slug: string;
   summary: string;
   type: AdminNewsType | "";
+  language: PostLanguage;
   page_config_ids: string[];
   tagsearch_values: string[];
   is_featured: boolean;
@@ -111,6 +115,7 @@ export interface AdminNewsFormValues {
 export type DynamicPostPageConfigItem = {
   id: string;
   name: string;
+  name_en?: string | null;
   path: string;
   type: string;
 };

@@ -10,10 +10,14 @@ import type { PageConfigType } from './pageConfigType';
 export interface PageConfig {
   id: string;
   name: string;
+  /** @nullable */
+  name_en?: string | null;
   path: string;
   type: PageConfigType;
   /** @nullable */
   description?: string | null;
+  /** @nullable */
+  description_en?: string | null;
   is_active: boolean;
   created_at: string;
   /** @nullable */

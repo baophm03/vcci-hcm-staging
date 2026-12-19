@@ -4,8 +4,8 @@ import { buttonVariants } from '@components/ui/button'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@components/ui/hover-card'
 import { cn } from '@lib/utils'
 import { cva } from 'class-variance-authority'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { Link } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { useCallback, useMemo } from 'react'
 
 type MenuItemProps = {

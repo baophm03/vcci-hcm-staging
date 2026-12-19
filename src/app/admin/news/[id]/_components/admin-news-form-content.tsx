@@ -71,6 +71,7 @@ import {
   selectItemClassName,
   selectTriggerClassName,
   SEARCH_TAG_VISIBLE_LIMIT,
+  POST_LANGUAGE_OPTIONS,
 } from "./constants";
 import { DateTimePicker } from "@/components/shared/date-time-picker";
 import { EventDatesDatePicker } from "./event-dates-date-picker";
@@ -488,6 +489,7 @@ export function AdminNewsFormContent() {
         slug: slugifyAdminNews(form.slug.trim()),
         summary: form.summary,
         type: form.type === "baiviettrang" ? "page" : "news",
+        language: form.language,
         content: form.summary || "",
         page_config_ids: form.page_config_ids,
         thumbnail_id: form.thumbnail && isUuid(form.thumbnail.id) ? form.thumbnail.id : null,
@@ -720,6 +722,28 @@ export function AdminNewsFormContent() {
                         ))}
                       </SelectContent>
                     </Select>
+                  </div>
+
+                  <div>
+                    <Label className="mb-1.5 block text-gray-700">
+                      Ngôn ngữ <span className="text-red-600">*</span>
+                    </Label>
+                    <Select
+                      value={form.language}
+                      onValueChange={(value) => handleField("language", value as AdminNewsFormValues["language"])}
+                    >
+                      <SelectTrigger className={selectTriggerClassName}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className={selectContentClassName}>
+                        {POST_LANGUAGE_OPTIONS.map((option) => (
+                          <SelectItem key={option.value} value={option.value} className={selectItemClassName}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p className="mt-1 text-xs text-gray-500">Bài chỉ hiển thị ở phiên bản website cùng ngôn ngữ.</p>
                   </div>
                 </div>
 

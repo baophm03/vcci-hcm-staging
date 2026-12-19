@@ -50,6 +50,7 @@ const toIso = (value?: string | null) => {
 type PostRow = {
   id?: string | null;
   slug?: string | null;
+  language?: string | null;
   title?: string | null;
   published_at?: string | null;
   updated_at?: string | null;
@@ -187,7 +188,7 @@ const buildPostsSitemap = async (chunk: number): Promise<MetadataRoute.Sitemap> 
       seenPostSlugs.add(slug);
 
       entries.push({
-        url: `${SITE_URL}/${slug}`,
+        url: `${SITE_URL}${post.language === "en" ? "/en" : ""}/${slug}`,
         lastModified: toIso(post.updated_at) ?? toIso(post.published_at) ?? now,
         changeFrequency: "weekly",
         priority: 0.7,

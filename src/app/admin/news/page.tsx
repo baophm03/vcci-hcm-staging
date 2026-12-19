@@ -66,6 +66,9 @@ export default function AdminNewsPage() {
   const [statusFilter, setStatusFilter] = useState(
     () => searchParams.get("status") ?? "all",
   );
+  const [languageFilter, setLanguageFilter] = useState(
+    () => searchParams.get("language") ?? "all",
+  );
   const [deleteTarget, setDeleteTarget] = useState<AdminNewsItem | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [togglingVisibilityId, setTogglingVisibilityId] = useState<string | null>(null);
@@ -100,8 +103,12 @@ export default function AdminNewsPage() {
       params.set("status", statusFilter);
     }
 
+    if (languageFilter !== "all") {
+      params.set("language", languageFilter);
+    }
+
     return params.toString();
-  }, [pageConfigFilter, debouncedSearch, page, statusFilter, typeFilter]);
+  }, [pageConfigFilter, debouncedSearch, page, statusFilter, typeFilter, languageFilter]);
 
   const listPath = useMemo(
     () => (listQueryString ? `${pathname}?${listQueryString}` : pathname),
@@ -126,8 +133,12 @@ export default function AdminNewsPage() {
       filters.push("type==page");
     }
 
+    if (languageFilter !== "all") {
+      filters.push(`language==${languageFilter}`);
+    }
+
     return filters;
-  }, [pageConfigFilter, debouncedSearch, typeFilter]);
+  }, [pageConfigFilter, debouncedSearch, typeFilter, languageFilter]);
 
   const statusFilterParts = useMemo(() => {
     if (statusFilter === "visible") {
@@ -329,6 +340,23 @@ export default function AdminNewsPage() {
                 </SelectItem>
               </SelectContent>
             </Select>
+
+            <Select value={languageFilter} onValueChange={setLanguageFilter}>
+              <SelectTrigger className={selectTriggerClassName}>
+                <SelectValue placeholder="Ngôn ngữ" />
+              </SelectTrigger>
+              <SelectContent className={selectContentClassName}>
+                <SelectItem value="all" className={selectItemClassName}>
+                  Tất cả ngôn ngữ
+                </SelectItem>
+                <SelectItem value="vi" className={selectItemClassName}>
+                  Tiếng Việt
+                </SelectItem>
+                <SelectItem value="en" className={selectItemClassName}>
+                  English
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         }
       >
@@ -348,6 +376,9 @@ export default function AdminNewsPage() {
               cell: (item) => (
                 <div className="space-y-2">
                   <p className="line-clamp-2 text-sm font-semibold text-black">{item.title}</p>
+                  <span className="mr-2 inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-[11px] font-semibold uppercase text-gray-600">
+                    {item.language ?? "vi"}
+                  </span>
                   {item.type === "tintuc" && item.is_featured ? (
                     <span className="inline-flex items-center rounded-full border border-[#063e8e]/20 bg-[#063e8e]/10 px-2.5 py-1 text-xs font-medium text-[#063e8e]">
                       <Star className="mr-1.5 h-3.5 w-3.5 fill-current" />

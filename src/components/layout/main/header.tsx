@@ -1,10 +1,13 @@
 "use client";
 
+import { localizedName } from "@/lib/i18n/localize";
+import { LanguageSwitcher } from "./language-switcher";
+import { useLocale, useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import Image from "next/image";
 import { Facebook, Linkedin, Menu, Twitter, X, Youtube } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 const fallbackLogo = "/logo.png";
 import { useGetApiV10Logo } from "@/api/vcci-news/endpoints/logo";
 import { useGetApiV10SiteInformation } from "@/api/vcci-news/endpoints/site-information";
@@ -107,7 +110,7 @@ function normalizeCategoryUrl(url?: string | null) {
   return url.startsWith("/") ? url : `/${url}`;
 }
 
-function buildHeaderMenuTree(rows?: Category[]) {
+function buildHeaderMenuTree(rows: Category[] | undefined, locale: string) {
   if (!rows?.length) return [];
 
   const itemMap = new Map<string, HeaderMenuItem>();
@@ -117,7 +120,7 @@ function buildHeaderMenuTree(rows?: Category[]) {
       const rightOrder = right.sort_order ?? Number.MAX_SAFE_INTEGER;
 
       if (leftOrder !== rightOrder) return leftOrder - rightOrder;
-      return left.name.localeCompare(right.name, "vi");
+      return left.name.localeCompare(right.name, locale);
     });
   };
 
@@ -126,7 +129,7 @@ function buildHeaderMenuTree(rows?: Category[]) {
 
     itemMap.set(item.id, {
       id: item.id,
-      name: item.name,
+      name: localizedName(item, locale) || item.name,
       url: normalizeCategoryUrl(item.url),
       sort_order: item.sort_order ?? null,
       children: [],
@@ -161,6 +164,8 @@ function Header() {
   const [toggleMenu, setToggleMenu] = useState(false);
   const [isTopBarHidden, setIsTopBarHidden] = useState(false);
   const router = useRouter();
+  const t = useTranslations("Header");
+  const locale = useLocale();
 
   const handleDesktopMenuWheel = useCallback(
     (event: React.WheelEvent<HTMLElement>) => {
@@ -218,8 +223,8 @@ function Header() {
   );
 
   const menuItems = useMemo(
-    () => buildHeaderMenuTree(categoriesResponse?.responseData?.rows),
-    [categoriesResponse?.responseData?.rows],
+    () => buildHeaderMenuTree(categoriesResponse?.responseData?.rows, locale),
+    [categoriesResponse?.responseData?.rows, locale],
   );
   const siteInformation = getEnvelopeData<SiteInformationData>(
     siteInformationResponse,
@@ -281,7 +286,7 @@ function Header() {
                 className="text-[13px] font-semibold leading-none text-[#15357a] transition hover:opacity-85"
                 href="https://vccihcm.vn/dang-ky"
               >
-                {"\u0110\u0103ng K\u00fd H\u1ed9i Vi\u00ean"}
+                {t("registerMember")}
               </Link>
             </div>
             {/* <Link
@@ -294,21 +299,22 @@ function Header() {
               className="px-3 py-1 text-[13px] font-medium text-white transition hover:opacity-80"
               href="https://vccihcm.vn/lien-he"
             >
-              Liên hệ
+              {t("contact")}
             </Link>
             <Link
               className="px-3 py-1 text-[13px] font-medium text-white transition hover:opacity-80"
               href="/so-do-to-chuc"
             >
-              Sơ đồ tổ chức
+              {t("orgChart")}
             </Link>
           </div>
 
           <div className="flex items-center gap-4">
+            <LanguageSwitcher />
             <input
               className="h-7 w-44 rounded-[4px] border border-[#3a57b4] bg-[#3554b7] px-3 text-[13px] text-white outline-none placeholder:text-[13px] placeholder:text-[#b5c4ff]"
               type="text"
-              placeholder="Tìm kiếm"
+              placeholder={t("search")}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   const value =
@@ -376,7 +382,7 @@ function Header() {
           <button
             onClick={() => setToggleMenu((prev) => !prev)}
             className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-300 bg-white text-[#163b73] transition hover:bg-slate-50 lg:hidden"
-            aria-label={"M\u1edf menu"}
+            aria-label={t("openMenu")}
           >
             {toggleMenu ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -408,17 +414,20 @@ function Header() {
             <button
               onClick={() => setToggleMenu(false)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-300 bg-white text-[#163b73] transition hover:bg-slate-50"
-              aria-label={"Đ\u00f3ng menu"}
+              aria-label={t("closeMenu")}
             >
               <X size={18} />
             </button>
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
+            <div className="mb-3">
+              <LanguageSwitcher variant="mobile" onSwitched={() => setToggleMenu(false)} />
+            </div>
             <input
               className="h-11 w-full shrink-0 rounded-md border border-slate-200 px-4 text-sm outline-none placeholder:text-slate-400 focus:border-[#2f57ff]"
               type="text"
-              placeholder={"T\u00ecm ki\u1ebfm"}
+              placeholder={t("search")}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   const value =

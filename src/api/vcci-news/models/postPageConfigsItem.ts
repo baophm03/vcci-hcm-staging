@@ -10,6 +10,8 @@ import type { PostPageConfigsItemType } from './postPageConfigsItemType';
 export type PostPageConfigsItem = {
   id?: string;
   name?: string;
+  /** @nullable */
+  name_en?: string | null;
   path?: string;
   type?: PostPageConfigsItemType;
   is_active?: boolean;

@@ -1,0 +1,104 @@
+{
+  "Common": {
+    "loading": "Loading...",
+    "loadingData": "Loading data...",
+    "noData": "No information available.",
+    "all": "All",
+    "updating": "To be updated",
+    "free": "Free"
+  },
+  "Language": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "Header": {
+    "registerMember": "Become a Member",
+    "contact": "Contact",
+    "orgChart": "Organization Chart",
+    "search": "Search",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "Footer": {
+    "subscribeTitle": "Subscribe to VCCI newsletter",
+    "emailPlaceholder": "Enter your email",
+    "subscribe": "Subscribe to newsletter",
+    "agreeTerms": "I agree to the email subscription terms",
+    "mustAgreeTerms": "You must agree to the email subscription terms",
+    "required": "This field is required",
+    "invalidEmail": "Invalid email",
+    "subscribeSuccess": "Subscribed successfully.",
+    "subscribeFailed": "Unable to subscribe.",
+    "contact": "Contact",
+    "connect": "Connect",
+    "mapQrAlt": "Google Maps QR code {name}",
+    "designedBy": "Designed and developed by",
+    "and": "and",
+    "copyright": "© Copyright VCCI-HCM | All rights reserved",
+    "quickLinks": {
+      "about": "About",
+      "members": "Members",
+      "activities": "Activities",
+      "tradePromotion": "Trade Promotion"
+    }
+  },
+  "Home": {
+    "siteTitle": "Vietnam Chamber of Commerce and Industry, Ho Chi Minh City Branch",
+    "featuredNews": "Featured news",
+    "news": "News",
+    "viewAllNews": "View all news",
+    "newsTabs": {
+      "all": "All",
+      "tinVcci": "VCCI News",
+      "tinKinhTe": "Economy",
+      "chuyenDe": "Special Topics"
+    },
+    "upcomingEvents": "Upcoming events",
+    "event": "Event",
+    "businessOpportunities": "Business opportunities",
+    "policiesAndLaws": "Policies & laws",
+    "featuredMembers": "Featured members",
+    "memberConnection": "Member connection",
+    "videos": "Videos",
+    "noVideos": "No videos yet.",
+    "partners": "Partners",
+    "advertisement": "VCCI HCM advertisement"
+  },
+  "EventsCalendar": {
+    "title": "Event calendar",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "loadingMonth": "Loading this month's data...",
+    "activities": "{count, plural, one {# activity} other {# activities}}",
+    "fee": "Fee: {value}",
+    "location": "Location: {value}",
+    "month": "{value}",
+    "registrationDeadline": "Registration deadline: {value}",
+    "weekDays": {
+      "sun": "Sun",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat"
+    }
+  },
+  "NewsListing": {
+    "title": "News",
+    "empty": "No articles yet.",
+    "filterByYear": "Filter by year",
+    "clearYear": "Clear year filter",
+    "emptyInYear": "No articles in {year}.",
+    "search": "Search",
+    "searchPlaceholder": "Article title ...",
+    "clearSearch": "Clear"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "Sorry, the page you are looking for does not exist or has been moved.",
+    "backHome": "Back to home",
+    "goBack": "Go back"
+  }
+}
