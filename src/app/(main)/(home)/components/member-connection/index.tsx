@@ -22,11 +22,11 @@ const SECTION_LINK_FALLBACK = "/hoi-vien/ket-noi-hoi-vien";
 const MEMBER_CONNECTION_FALLBACK_IMAGE = "/home/20-2048x1365.webp";
 const PAGE_SIZE = 2;
 
-/** Params lấy 2 bài "Kết nối hội viên" — sort & filter ở BE. */
+/** Params lấy 2 bài "Kết nối hội viên" — sort theo ngày xuất bản & filter ở BE. */
 const CONNECTION_POSTS_PARAMS = {
   page: 1,
   pageSize: PAGE_SIZE,
-  sortField: "created_at",
+  sortField: "published_at",
   sortOrder: "desc",
   priorityFeatured: false,
   filters: [

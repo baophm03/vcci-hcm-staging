@@ -16,7 +16,7 @@ const SECTION_LINK_FALLBACK = "/xuc-tien-thuong-mai/co-hoi-kinh-doanh";
 const SECTION_PARAMS = {
   page: 1,
   pageSize: 4,
-  sortField: "created_at",
+  sortField: "published_at",
   sortOrder: "desc",
   priorityFeatured: false,
   filters: [

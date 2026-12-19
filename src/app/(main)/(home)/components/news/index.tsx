@@ -177,7 +177,7 @@ function useNewsTabPosts(key: NewsCategoryKey) {
     {
       page: 1,
       pageSize: NEWS_PAGE_SIZE,
-      sortField: "created_at",
+      sortField: "published_at",
       sortOrder: "desc",
       priorityFeatured: false,
       filters: [
