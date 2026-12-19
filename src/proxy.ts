@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import createIntlMiddleware from "next-intl/middleware";
+import { routing } from "@/i18n/routing";
 
 import { LEGACY_ID_MAP, LEGACY_SLUG_MAP } from "@/lib/legacy-redirect-map";
 
@@ -11,6 +13,9 @@ import { LEGACY_ID_MAP, LEGACY_SLUG_MAP } from "@/lib/legacy-redirect-map";
  *
  * Next.js 16: middleware.ts -> proxy.ts (cu), ham export 'proxy'.
  */
+const intlMiddleware = createIntlMiddleware(routing);
+const STATIC_FILE_PATTERN = /\.[a-z0-9]+$/i;
+
 export default function proxy(req: NextRequest) {
 	// 1. ?p=<id>
 	const p = req.nextUrl.searchParams.get("p");
@@ -39,7 +44,10 @@ export default function proxy(req: NextRequest) {
 		return NextResponse.redirect(new URL("/" + mapped + req.nextUrl.search, req.nextUrl.origin), 308);
 	}
 
-	return NextResponse.next();
+	// 4. File tinh (anh, pdf...) khong di qua i18n de tranh bi rewrite sang /vi/...
+	if (STATIC_FILE_PATTERN.test(pathname)) return NextResponse.next();
+
+	return intlMiddleware(req);
 }
 
 export const config = {

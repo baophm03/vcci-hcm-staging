@@ -16,6 +16,7 @@ export const PERMISSION_MODULES = [
   "ORG_CHART",
   "CONTACT",
   "CATEGORIES",
+  "PAGE_CONFIGS",
   "POSTS",
   "BUSINESSES",
   "TAGS",

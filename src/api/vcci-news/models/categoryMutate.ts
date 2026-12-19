@@ -8,6 +8,8 @@
 
 export interface CategoryMutate {
   name?: string;
+  /** @nullable */
+  name_en?: string | null;
   slug?: string;
   /** @nullable */
   url?: string | null;

@@ -5,8 +5,10 @@
  * Generated API documentation
  * OpenAPI spec version: 1.0.0
  */
+import type { PostLanguage } from './postLanguage';
 import type { PostContentStructure } from './postContentStructure';
 import type { PostEventDates } from './postEventDates';
+import type { PostPageConfigsItem } from './postPageConfigsItem';
 
 export interface Post {
   id?: string;
@@ -22,6 +24,7 @@ export interface Post {
   status?: string;
   type?: string;
   slug?: string;
+  language?: PostLanguage;
   summary?: string;
   is_hidden?: boolean;
   published_at?: string;
@@ -33,5 +36,6 @@ export interface Post {
   participation_fee?: string;
   content_structure?: PostContentStructure;
   event_dates?: PostEventDates;
+  page_configs?: PostPageConfigsItem[];
   check?: boolean;
 }

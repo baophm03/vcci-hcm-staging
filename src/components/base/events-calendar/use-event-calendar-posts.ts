@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "next-intl";
+import { withPostLanguage } from "@/lib/i18n/localize";
 import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
@@ -16,11 +18,10 @@ import { useCallback, useMemo } from "react";
 
 type RawHomePost = RawEventCalendarPost;
 
-export type EventCalendarCategory = {
+export type EventCalendarPageConfig = {
   id: string;
   name: string;
-  slug: string;
-  url: string;
+  path: string;
   type: string;
 };
 
@@ -44,7 +45,7 @@ export type EventCalendarItem = {
   status: string;
   type: string;
   eventDates?: string[];
-  categories: EventCalendarCategory[];
+  page_configs: EventCalendarPageConfig[];
   thumbnail: {
     url: string;
     alt: string;
@@ -58,14 +59,13 @@ const EVENT_CATEGORY_IDS = {
 
 
 const mapRawPostToEventCalendarItem = (item: RawHomePost): EventCalendarItem => {
-  const categories = (item.categories ?? [])
-    .filter((category) => category?.id && category?.name)
-    .map((category) => ({
-      id: String(category.id),
-      name: String(category.name),
-      slug: String(category.slug ?? ""),
-      url: normalizeLink(category.url, "#"),
-      type: String(category.type ?? ""),
+  const pageConfigs = (item.page_configs ?? [])
+    .filter((pageConfig) => pageConfig?.id && pageConfig?.name)
+    .map((pageConfig) => ({
+      id: String(pageConfig.id),
+      name: String(pageConfig.name),
+      path: normalizeLink(pageConfig.path, "#"),
+      type: String(pageConfig.type ?? ""),
     }));
 
   const thumbnailPath = item.thumbnail?.path ?? item.thumbnail?.original ?? null;
@@ -103,7 +103,7 @@ const mapRawPostToEventCalendarItem = (item: RawHomePost): EventCalendarItem => 
     eventDates: Array.isArray(item.event_dates)
       ? item.event_dates.filter((d): d is string => typeof d === "string")
       : [],
-    categories,
+    page_configs: pageConfigs,
     thumbnail: thumbnailPath
       ? {
         url: resolveAssetUrl(thumbnailPath),
@@ -128,7 +128,7 @@ function createEventCalendarParams(): GetApiV10PostParams {
     sortOrder: "asc",
     priorityFeatured: false,
     filters: [
-      `category.id==(${EVENT_CATEGORY_IDS.suKien}|${EVENT_CATEGORY_IDS.daoTao})`,
+      `page_config.id==(${EVENT_CATEGORY_IDS.suKien}|${EVENT_CATEGORY_IDS.daoTao})`,
       "is_hidden==false",
       "is_active==true",
       "type==news",
@@ -183,7 +183,8 @@ function filterEventsByMonth(
 }
 
 export function useEventCalendarPosts(currentMonth: Date) {
-  const params = useMemo(() => createEventCalendarParams(), []);
+  const locale = useLocale();
+  const params = useMemo(() => withPostLanguage(createEventCalendarParams(), locale), [locale]);
 
   const selectByMonth = useCallback(
     (items: EventCalendarItem[]) => filterEventsByMonth(items, currentMonth),

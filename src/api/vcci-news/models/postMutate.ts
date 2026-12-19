@@ -5,6 +5,7 @@
  * Generated API documentation
  * OpenAPI spec version: 1.0.0
  */
+import type { PostMutateLanguage } from './postMutateLanguage';
 import type { PostMutateContentStructure } from './postMutateContentStructure';
 import type { PostMutateEventDates } from './postMutateEventDates';
 
@@ -17,6 +18,7 @@ export interface PostMutate {
   status?: string;
   type?: string;
   slug?: string;
+  language?: PostMutateLanguage;
   summary?: string;
   is_hidden?: boolean;
   published_at?: string;
@@ -28,5 +30,7 @@ export interface PostMutate {
   participation_fee?: string;
   content_structure?: PostMutateContentStructure;
   event_dates?: PostMutateEventDates;
+  /** Danh sách trang gắn bài viết (phần tử đầu là trang chính). [] để gỡ hết. */
+  page_config_ids?: string[];
   check?: boolean;
 }

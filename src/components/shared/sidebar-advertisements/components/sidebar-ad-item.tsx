@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import links from "@/links";
 import type { Advertisement } from "@/api/vcci-news/models/advertisement";
 

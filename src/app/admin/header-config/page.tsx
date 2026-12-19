@@ -26,6 +26,7 @@ import type {
 
 const EMPTY_HEADER_CATEGORY_FORM: HeaderCategoryFormValues = {
   name: "",
+  name_en: "",
   slug: "",
   sort_order: "1",
   parent_id: "",
@@ -45,6 +46,7 @@ function toFormValues(item?: HeaderCategoryItem | null): HeaderCategoryFormValue
   return {
     id: item.id,
     name: item.name,
+    name_en: item.name_en ?? "",
     slug: item.slug,
     sort_order: String(item.sort_order),
     parent_id: item.parent_id ?? "",
@@ -274,6 +276,7 @@ export default function HeaderConfigPage() {
     try {
       const payload = {
         name: formValues.name.trim(),
+        name_en: formValues.name_en.trim() || null,
         slug: formValues.slug.trim() || toSlug(formValues.name),
         url: buildStaticLink(formValues.slug.trim(), parentContext.parentStaticLink),
         sort_order: Number(formValues.sort_order) || 1,

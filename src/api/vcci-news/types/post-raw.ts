@@ -1,8 +1,8 @@
-export type RawPostCategory = {
+export type RawPostPageConfig = {
   id?: string | null;
   name?: string | null;
-  slug?: string | null;
-  url?: string | null;
+  name_en?: string | null;
+  path?: string | null;
   type?: string | null;
 };
 
@@ -17,14 +17,14 @@ export type RawPostContentStructure = {
   }> | null;
 };
 
-/** Post cơ bản (title, slug, dates, categories). */
+/** Post cơ bản (title, slug, dates, page_configs). */
 export type RawPost = {
   id?: string | null;
   title?: string | null;
   slug?: string | null;
   published_at?: string | null;
   created_at?: string | null;
-  categories?: RawPostCategory[] | null;
+  page_configs?: RawPostPageConfig[] | null;
 };
 
 /** Post kèm thumbnail (featured-news, member-connection). */

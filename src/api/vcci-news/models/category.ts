@@ -10,6 +10,8 @@ import type { CategoryThumbnail } from './categoryThumbnail';
 export interface Category {
   id?: string;
   name?: string;
+  /** @nullable */
+  name_en?: string | null;
   slug?: string;
   /** @nullable */
   url?: string | null;

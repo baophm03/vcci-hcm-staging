@@ -1,9 +1,9 @@
 {
-  "name": "vcci-fontend-v2",
+  "name": "vcci-news-frontend",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "pnpm run generate:api && next dev --turbopack",
+    "dev": "orval && next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
@@ -53,6 +53,7 @@
     "lodash-es": "^4.18.1",
     "lucide-react": "^0.548.0",
     "next": "16.2.10",
+    "next-intl": "4.14.2",
     "next-nprogress-bar": "^2.4.7",
     "next-themes": "^0.4.6",
     "react": "19.2.1",

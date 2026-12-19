@@ -31,6 +31,7 @@ import type {
 
 import type {
   DeleteApiV10PostId200,
+  GetApiV10PostByPageConfigPageConfigIdParams,
   GetApiV10PostId200,
   GetApiV10PostIdHistory200,
   GetApiV10PostParams,
@@ -558,6 +559,216 @@ export const prefetchGetApiV10PostIdHistoryQuery = async <TData = Awaited<Return
   ): Promise<QueryClient> => {
 
   const queryOptions = getGetApiV10PostIdHistoryQueryOptions(id,options)
+
+  await queryClient.prefetchQuery(queryOptions);
+
+  return queryClient;
+}
+
+
+
+/**
+ * Retrieve posts assigned to a page config via the post_page_configs pivot, with pagination, filtering and sorting
+ * @summary Get all posts by page config
+ */
+export const getApiV10PostByPageConfigPageConfigId = (
+    pageConfigId: string,
+    params?: GetApiV10PostByPageConfigPageConfigIdParams,
+ options?: SecondParameter<typeof useCustomClient>,signal?: AbortSignal
+) => {
+      
+      
+      return useCustomClient<ResponseGetAllData>(
+      {url: `/api/v1.0/post/byPageConfig/${pageConfigId}`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetApiV10PostByPageConfigPageConfigIdInfiniteQueryKey = (pageConfigId?: string,
+    params?: GetApiV10PostByPageConfigPageConfigIdParams,) => {
+    return [
+    'infinite', `/api/v1.0/post/byPageConfig/${pageConfigId}`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+export const getGetApiV10PostByPageConfigPageConfigIdQueryKey = (pageConfigId?: string,
+    params?: GetApiV10PostByPageConfigPageConfigIdParams,) => {
+    return [
+    `/api/v1.0/post/byPageConfig/${pageConfigId}`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getGetApiV10PostByPageConfigPageConfigIdInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>>, TError = ErrorType<void>>(pageConfigId: string,
+    params?: GetApiV10PostByPageConfigPageConfigIdParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV10PostByPageConfigPageConfigIdInfiniteQueryKey(pageConfigId,params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>> = ({ signal }) => getApiV10PostByPageConfigPageConfigId(pageConfigId,params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(pageConfigId),  retry: 3, retryDelay: 1000,  ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV10PostByPageConfigPageConfigIdInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>>
+export type GetApiV10PostByPageConfigPageConfigIdInfiniteQueryError = ErrorType<void>
+
+
+export function useGetApiV10PostByPageConfigPageConfigIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>>, TError = ErrorType<void>>(
+ pageConfigId: string,
+    params: undefined |  GetApiV10PostByPageConfigPageConfigIdParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10PostByPageConfigPageConfigIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>>, TError = ErrorType<void>>(
+ pageConfigId: string,
+    params?: GetApiV10PostByPageConfigPageConfigIdParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10PostByPageConfigPageConfigIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>>, TError = ErrorType<void>>(
+ pageConfigId: string,
+    params?: GetApiV10PostByPageConfigPageConfigIdParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get all posts by page config
+ */
+
+export function useGetApiV10PostByPageConfigPageConfigIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>>, TError = ErrorType<void>>(
+ pageConfigId: string,
+    params?: GetApiV10PostByPageConfigPageConfigIdParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient 
+ ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiV10PostByPageConfigPageConfigIdInfiniteQueryOptions(pageConfigId,params,options)
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+/**
+ * @summary Get all posts by page config
+ */
+export const prefetchGetApiV10PostByPageConfigPageConfigIdInfiniteQuery = async <TData = Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError = ErrorType<void>>(
+ queryClient: QueryClient, pageConfigId: string,
+    params?: GetApiV10PostByPageConfigPageConfigIdParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetApiV10PostByPageConfigPageConfigIdInfiniteQueryOptions(pageConfigId,params,options)
+
+  await queryClient.prefetchInfiniteQuery(queryOptions);
+
+  return queryClient;
+}
+
+
+
+export const getGetApiV10PostByPageConfigPageConfigIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError = ErrorType<void>>(pageConfigId: string,
+    params?: GetApiV10PostByPageConfigPageConfigIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV10PostByPageConfigPageConfigIdQueryKey(pageConfigId,params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>> = ({ signal }) => getApiV10PostByPageConfigPageConfigId(pageConfigId,params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(pageConfigId),  retry: 3, retryDelay: 1000,  ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV10PostByPageConfigPageConfigIdQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>>
+export type GetApiV10PostByPageConfigPageConfigIdQueryError = ErrorType<void>
+
+
+export function useGetApiV10PostByPageConfigPageConfigId<TData = Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError = ErrorType<void>>(
+ pageConfigId: string,
+    params: undefined |  GetApiV10PostByPageConfigPageConfigIdParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10PostByPageConfigPageConfigId<TData = Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError = ErrorType<void>>(
+ pageConfigId: string,
+    params?: GetApiV10PostByPageConfigPageConfigIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10PostByPageConfigPageConfigId<TData = Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError = ErrorType<void>>(
+ pageConfigId: string,
+    params?: GetApiV10PostByPageConfigPageConfigIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get all posts by page config
+ */
+
+export function useGetApiV10PostByPageConfigPageConfigId<TData = Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError = ErrorType<void>>(
+ pageConfigId: string,
+    params?: GetApiV10PostByPageConfigPageConfigIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiV10PostByPageConfigPageConfigIdQueryOptions(pageConfigId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+/**
+ * @summary Get all posts by page config
+ */
+export const prefetchGetApiV10PostByPageConfigPageConfigIdQuery = async <TData = Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError = ErrorType<void>>(
+ queryClient: QueryClient, pageConfigId: string,
+    params?: GetApiV10PostByPageConfigPageConfigIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PostByPageConfigPageConfigId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetApiV10PostByPageConfigPageConfigIdQueryOptions(pageConfigId,params,options)
 
   await queryClient.prefetchQuery(queryOptions);
 

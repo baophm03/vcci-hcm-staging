@@ -1,6 +1,7 @@
 'use client';
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { addMonths, format, getDay, startOfMonth, subMonths } from "date-fns";
 import dayjs from "dayjs";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -12,10 +13,10 @@ import {
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { cn } from "@/lib/utils";
 
-const weekDays = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+const weekDays = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 
-const formatDateTime = (value: string) =>
-  value ? dayjs(value).format("DD/MM/YYYY HH:mm") : "Đang cập nhật";
+const formatDateTime = (value: string, fallback: string) =>
+  value ? dayjs(value).format("DD/MM/YYYY HH:mm") : fallback;
 
 const getEventDateRange = (item: EventCalendarItem) => {
   // Ưu tiên event_dates (ngày cụ thể)
@@ -53,8 +54,8 @@ const getEventDateRange = (item: EventCalendarItem) => {
 };
 
 const isTrainingEvent = (item: EventCalendarItem) =>
-  item.categories.some((category) => {
-    const key = `${category.name} ${category.slug} ${category.url}`.toLowerCase();
+  item.page_configs.some((pageConfig) => {
+    const key = `${pageConfig.name} ${pageConfig.path}`.toLowerCase();
     return key.includes("đào tạo") || key.includes("dao-tao");
   });
 
@@ -75,6 +76,8 @@ export function EventsCalendar({
   className?: string;
   compact?: boolean;
 }) {
+  const t = useTranslations("EventsCalendar");
+  const tc = useTranslations("Common");
   const today = dayjs();
   const todayKey = today.format("YYYY-MM-DD");
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -150,7 +153,7 @@ export function EventsCalendar({
                 : "client-section-title",
             )}
           >
-            Lịch sự kiện
+            {t("title")}
           </h2>
           <p
             className={cn(
@@ -158,7 +161,7 @@ export function EventsCalendar({
               compact ? "tracking-[0.18em]" : "tracking-[0.28em]",
             )}
           >
-            {`THÁNG ${format(currentMonth, "MM/yyyy")}`}
+            {t("month", { value: format(currentMonth, "MM/yyyy") })}
           </p>
         </div>
 
@@ -167,7 +170,7 @@ export function EventsCalendar({
             type="button"
             onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
             className="flex h-8 w-8 items-center justify-center rounded-full border border-[#dbe4f2] text-[#7f8eab] transition-colors hover:border-[#24469c] hover:text-[#24469c]"
-            aria-label="Tháng trước"
+            aria-label={t("prevMonth")}
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -175,7 +178,7 @@ export function EventsCalendar({
             type="button"
             onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
             className="flex h-8 w-8 items-center justify-center rounded-full border border-[#dbe4f2] text-[#7f8eab] transition-colors hover:border-[#24469c] hover:text-[#24469c]"
-            aria-label="Tháng sau"
+            aria-label={t("nextMonth")}
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -187,13 +190,13 @@ export function EventsCalendar({
       <div className={cn("mt-4 pt-3.5", compact && "mt-3")}>
         {eventCalendarQuery.isLoading ? (
           <div className="mb-3 rounded-[14px] bg-[#f7f9fd] p-3 text-[12px] text-[#3d547f]">
-            Đang tải dữ liệu tháng này...
+            {t("loadingMonth")}
           </div>
         ) : null}
 
         <div className="grid grid-cols-7 gap-y-2.5 text-center text-[11px] font-semibold uppercase text-[#9aabc6]">
           {weekDays.map((day) => (
-            <div key={day}>{day}</div>
+            <div key={day}>{t(`weekDays.${day}`)}</div>
           ))}
         </div>
 
@@ -262,7 +265,7 @@ export function EventsCalendar({
                           {format(day, "dd/MM/yyyy")}
                         </p>
                         <p className="shrink-0 text-sm font-semibold text-[#24469c]">
-                          {items.length === 1 ? "1 hoạt động" : `${items.length} hoạt động`}
+                          {t("activities", { count: items.length })}
                         </p>
                       </div>
 
@@ -285,11 +288,11 @@ export function EventsCalendar({
                                   {item.title}
                                 </p>
                                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#6f84aa]">
-                                  <span>Hạn đăng ký: {formatDateTime(item.registrationDeadline)}</span>
-                                  <span>Chi phí: {item.participationFee || "Miễn phí"}</span>
+                                  <span>{t("registrationDeadline", { value: formatDateTime(item.registrationDeadline, tc("updating")) })}</span>
+                                  <span>{t("fee", { value: item.participationFee || tc("free") })}</span>
                                 </div>
                                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#6f84aa]">
-                                  <span>Địa điểm: {item.location || "Đang cập nhật"}</span>
+                                  <span>{t("location", { value: item.location || tc("updating") })}</span>
                                 </div>
                               </div>
                             </div>
@@ -357,10 +360,10 @@ export function EventsCalendar({
                       {item.title}
                     </Link>
                     <p>
-                      Hạn đăng ký: {formatDateTime(item.registrationDeadline)} · Chi phí:{" "}
-                      {item.participationFee || "Miễn phí"}
+                      {t("registrationDeadline", { value: formatDateTime(item.registrationDeadline, tc("updating")) })} ·{" "}
+                      {t("fee", { value: item.participationFee || tc("free") })}
                     </p>
-                    <p>Địa điểm: {item.location || "Đang cập nhật"}</p>
+                    <p>{t("location", { value: item.location || tc("updating") })}</p>
                   </div>
                 </div>
               </div>

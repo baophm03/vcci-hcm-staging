@@ -31,6 +31,7 @@ export type HeaderCategoryFormMode = "create" | "edit";
 export interface HeaderCategoryFormValues {
   id?: string;
   name: string;
+  name_en: string;
   slug: string;
   sort_order: string;
   parent_id: string;
@@ -117,6 +118,17 @@ export function HeaderCategoryFormDialog({
               placeholder="Nhập tên danh mục"
               className={fieldClassName}
             />
+          </div>
+
+          <div>
+            <Label className="mb-1.5 block text-gray-700">Tên danh mục (English)</Label>
+            <Input
+              value={values.name_en}
+              onChange={(event) => setField("name_en", event.target.value)}
+              placeholder="VD: News"
+              className={fieldClassName}
+            />
+            <p className="mt-1 text-xs text-gray-500">Để trống sẽ hiển thị tên tiếng Việt ở bản tiếng Anh.</p>
           </div>
 
           <div>

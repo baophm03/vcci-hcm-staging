@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 import {
   Facebook,
@@ -13,7 +14,7 @@ import {
   Youtube,
 } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { postApiV10NewsletterSubscription } from "@/api/vcci-news/endpoints/newsletter-subscription";
 import { getApiV10SiteInformation } from "@/api/vcci-news/endpoints/site-information";
@@ -89,16 +90,17 @@ const getSocialIcon = (key: string): React.ReactNode => {
 };
 
 const quickLinks = [
-  { label: "Giới thiệu", href: "/gioi-thieu" },
-  { label: "Hội viên", href: "/hoi-vien/loi-ich-hoi-vien-vcci" },
-  { label: "Hoạt động", href: "/hoat-dong/su-kien" },
-  { label: "Xúc tiến Thương mại", href: "/xuc-tien-thuong-mai/ho-so-thi-truong" },
-];
+  { labelKey: "about", href: "/gioi-thieu" },
+  { labelKey: "members", href: "/hoi-vien/loi-ich-hoi-vien-vcci" },
+  { labelKey: "activities", href: "/hoat-dong/su-kien" },
+  { labelKey: "tradePromotion", href: "/xuc-tien-thuong-mai/ho-so-thi-truong" },
+] as const;
 
 const isValidEmail = (value: string) =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 function Footer() {
+  const t = useTranslations("Footer");
   const [email, setEmail] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [emailError, setEmailError] = useState("");
@@ -174,10 +176,10 @@ function Footer() {
     setMessageType("success");
 
     if (!trimmedEmail) {
-      setEmailError("Thông tin bắt buộc");
+      setEmailError(t("required"));
       hasError = true;
     } else if (!isValidEmail(trimmedEmail)) {
-      setEmailError("Email không hợp lệ");
+      setEmailError(t("invalidEmail"));
       hasError = true;
     } else {
       setEmailError("");
@@ -199,12 +201,12 @@ function Footer() {
       setEmail("");
       setAccepted(false);
       setMessageType("success");
-      setMessage("Đăng ký nhận thông tin thành công.");
+      setMessage(t("subscribeSuccess"));
     } catch (error) {
       const errorMessage =
         error instanceof Error
           ? error.message
-          : "Không thể đăng ký nhận thông tin.";
+          : t("subscribeFailed");
       setMessageType("error");
       setMessage(errorMessage);
     } finally {
@@ -218,7 +220,7 @@ function Footer() {
         <div className="grid gap-10 lg:grid-cols-[1.15fr_1.05fr_0.9fr]">
           <div>
             <h2 className="client-footer-title uppercase">
-              Đăng ký nhận thông tin VCCI
+              {t("subscribeTitle")}
             </h2>
             <div className="mt-2.5 h-[4px] w-[48px] rounded-full bg-[#f7b500]" />
 
@@ -229,14 +231,14 @@ function Footer() {
                   onChange={(event) => setEmail(event.target.value)}
                   className="h-12 flex-1 rounded-[4px] border border-[#31458d] bg-[#29418f] px-4 text-[14px] text-white placeholder:text-[#84a1ef] outline-hidden"
                   type="email"
-                  placeholder="Nhập email của bạn"
+                  placeholder={t("emailPlaceholder")}
                 />
                 <button
                   type="button"
                   onClick={handleSubmit}
                   disabled={submitting}
                   className="flex h-12 w-12 items-center justify-center rounded-[4px] bg-[#f7b500] text-[#203067] transition-colors hover:bg-[#ffca30] disabled:cursor-not-allowed disabled:opacity-70"
-                  aria-label="Đăng ký nhận thông tin"
+                  aria-label={t("subscribe")}
                 >
                   <SendHorizontal className="h-5 w-5" />
                 </button>
@@ -258,13 +260,13 @@ function Footer() {
                   className="text-[14px] text-[#86b8ff]"
                   htmlFor="footer-check"
                 >
-                  Đồng ý với Điều khoản nhận email
+                  {t("agreeTerms")}
                 </label>
               </div>
 
               {checkError ? (
                 <p className="mt-2 text-[12px] text-[#ff9b9b]">
-                  Bạn cần đồng ý với Điều khoản nhận email
+                  {t("mustAgreeTerms")}
                 </p>
               ) : null}
 
@@ -285,7 +287,7 @@ function Footer() {
           </div>
 
           <div>
-            <h2 className="client-footer-title uppercase">Liên hệ</h2>
+            <h2 className="client-footer-title uppercase">{t("contact")}</h2>
             <div className="mt-2.5 h-[4px] w-[48px] rounded-full bg-[#f7b500]" />
 
             <div className="mt-5 space-y-4">
@@ -366,7 +368,7 @@ function Footer() {
                       <div className="relative h-28 w-28 overflow-hidden rounded-md bg-white p-1">
                         <Image
                           src={branch.qr_image}
-                          alt={`Mã QR Google Maps ${branch.branch_name}`}
+                          alt={t("mapQrAlt", { name: branch.branch_name })}
                           fill
                           sizes="112px"
                           className="object-contain"
@@ -380,7 +382,7 @@ function Footer() {
           </div>
 
           <div>
-            <h2 className="client-footer-title uppercase">Kết nối</h2>
+            <h2 className="client-footer-title uppercase">{t("connect")}</h2>
             <div className="mt-2.5 h-[4px] w-[48px] rounded-full bg-[#f7b500]" />
 
             <div className="mt-5 flex flex-wrap gap-3">
@@ -404,7 +406,7 @@ function Footer() {
                   href={item.href}
                   className="block transition-colors hover:text-white"
                 >
-                  {item.label}
+                  {t(`quickLinks.${item.labelKey}`)}
                 </Link>
               ))}
             </div>
@@ -413,7 +415,7 @@ function Footer() {
 
         <div className="mt-10 border-t border-[#2946a3] pt-5 text-center text-[14px] text-[#62a7ff]">
           <div className="mb-1">
-            Thiết kế và phát triển bởi{" "}
+            {t("designedBy")}{" "}
             <a
               href="https://vcci-hcm.org.vn/"
               target="_blank"
@@ -422,7 +424,7 @@ function Footer() {
             >
               VCCI-HCM
             </a>
-            {" "}và{" "}
+            {" "}{t("and")}{" "}
             <a
               href="https://meu.com.vn/"
               target="_blank"
@@ -432,7 +434,7 @@ function Footer() {
               MEU Solutions
             </a>
           </div>
-          <div>© Bản quyền VCCI-HCM | All rights reserved</div>
+          <div>{t("copyright")}</div>
         </div>
       </div>
     </footer>

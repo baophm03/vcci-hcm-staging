@@ -51,15 +51,25 @@ export interface AdminNewsContentSection {
   images: AdminNewsContentImage[];
 }
 
+export interface AdminNewsPageConfigRef {
+  id: string;
+  name: string;
+  path: string;
+  type: string;
+}
+
+export type PostLanguage = "vi" | "en";
+
 export interface AdminNewsItem {
   id: string;
   title: string;
   slug: string;
   summary: string;
   type: AdminNewsType;
-  header_category_id: string;
-  category_ids: string[];
+  page_config_ids: string[];
+  page_configs: AdminNewsPageConfigRef[];
   tagsearch_values: string[];
+  language?: PostLanguage;
   is_featured: boolean;
   thumbnail: AdminNewsImageRef | null;
   is_hidden: boolean;
@@ -83,8 +93,8 @@ export interface AdminNewsFormValues {
   slug: string;
   summary: string;
   type: AdminNewsType | "";
-  header_category_id: string;
-  category_ids: string[];
+  language: PostLanguage;
+  page_config_ids: string[];
   tagsearch_values: string[];
   is_featured: boolean;
   thumbnail: AdminNewsImageRef | null;
@@ -102,11 +112,11 @@ export interface AdminNewsFormValues {
   post_content: AdminNewsContentSection[];
 }
 
-export type DynamicPostCategoryItem = {
+export type DynamicPostPageConfigItem = {
   id: string;
   name: string;
-  slug: string;
-  url: string;
+  name_en?: string | null;
+  path: string;
   type: string;
 };
 
@@ -167,7 +177,7 @@ export type DynamicPostItem = {
   status: string;
   type: string;
   thumbnail: DynamicPostThumbnail;
-  categories: DynamicPostCategoryItem[];
+  page_configs: DynamicPostPageConfigItem[];
   content_structure: {
     post_content: DynamicPostContentSection[];
   } | null;
