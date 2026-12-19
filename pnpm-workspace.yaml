@@ -4,5 +4,9 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 permissions:
+  '@parcel/watcher':
+    build: true
+  '@swc/core':
+    build: true
   dotenv:
     skills: true
