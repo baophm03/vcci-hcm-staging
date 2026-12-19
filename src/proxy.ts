@@ -44,7 +44,6 @@ export default function proxy(req: NextRequest) {
 		return NextResponse.redirect(new URL("/" + mapped + req.nextUrl.search, req.nextUrl.origin), 308);
 	}
 
-	// 4. File tinh (anh, pdf...) khong di qua i18n de tranh bi rewrite sang /vi/...
 	if (STATIC_FILE_PATTERN.test(pathname)) return NextResponse.next();
 
 	return intlMiddleware(req);

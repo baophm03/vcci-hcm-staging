@@ -39,7 +39,6 @@ export function LanguageSwitcher({ variant = "topbar", onSwitched }: { variant?:
 
   const switchLocale = (nextLocale: Locale) => {
     if (nextLocale === locale) return;
-    // Đọc query lúc click để không phải dùng useSearchParams (tránh bắt layout phải bọc Suspense).
     const search = typeof window === "undefined" ? "" : window.location.search;
     startTransition(() => {
       router.replace(`${pathname}${search}`, { locale: nextLocale });

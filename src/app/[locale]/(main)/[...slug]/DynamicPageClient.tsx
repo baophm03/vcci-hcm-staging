@@ -118,7 +118,6 @@ export default function DynamicPageClient() {
     pageSize: 1,
     filters: `path==${routePath},is_active==true`,
   });
-  // Tên/mô tả trang theo ngôn ngữ hiện tại (fallback tiếng Việt) để mọi template bên dưới dùng trực tiếp.
   const pageConfig = useMemo(() => {
     const row = (pageConfigData?.responseData?.rows?.[0] ?? null) as DynamicPageConfigRouteItem | null;
     if (!row) return null;
