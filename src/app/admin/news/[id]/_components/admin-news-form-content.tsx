@@ -37,12 +37,10 @@ import {
   type TagItem,
 } from "@/api/vcci-news/types/tag";
 import {
-  useGetApiV10Post,
   useGetApiV10PostId,
   usePostApiV10Post,
   usePutApiV10PostId,
 } from "@/api/vcci-news/endpoints/post";
-import { useGetApiV10CategoryTree } from "@/api/vcci-news/endpoints/category";
 import {
   useDeleteApiV10PostTagPostId,
   useGetApiV10PostTagPostId,
@@ -57,18 +55,15 @@ import {
   ADMIN_NEWS_TYPE_OPTIONS,
   type AdminMediaItem,
   type AdminNewsFormValues,
-  type AdminNewsItem,
 } from "@/api/vcci-news/types/post";
 import {
   cloneAdminNewsFormValues,
+  mapPostRowToAdminNewsItem,
   resolveAdminNewsType,
   slugifyAdminNews,
 } from "@/lib/utils/admin-news";
-import { normalizeUser } from "@/lib/utils/cms-user";
-import { normalizeDateTimeInput, toIsoWithLocalOffset } from "@/lib/utils/datetime";
-import { parsePostContent, parseLegacyPostContent } from "@/lib/utils/post-content";
-import links from "@/links";
-import type { HeaderCategoryTreeItem } from "@/api/vcci-news/types/header-config";
+import { toIsoWithLocalOffset } from "@/lib/utils/datetime";
+import { usePageConfigOptions } from "../../../page-config/_components/use-page-config-options";
 import {
   fieldClassName,
   readOnlyFieldClassName,
@@ -82,55 +77,10 @@ import { EventDatesDatePicker } from "./event-dates-date-picker";
 import { EventAddressManagerDialog } from "./event-address-manager-dialog";
 import { DraftRestoreDialog } from "./draft-restore-dialog";
 import { FormSection } from "./form-section";
-import { HeaderCategoryMultiPicker } from "./header-category-multi-picker";
-import { HeaderCategorySinglePicker } from "./header-category-single-picker";
+import { PageConfigMultiPicker } from "./page-config-multi-picker";
 import { NewsFormLoadingState } from "./news-form-loading-state";
-import {
-  flattenHeaderTree,
-  isCategoryCompatible,
-  isUuid,
-  toImageRef,
-} from "./utils";
+import { isUuid, toImageRef } from "./utils";
 import useNewsDraftStore, { type NewsDraftData } from "@/store/useNewsDraftStore";
-
-function mapPostRowToAdminNewsItem(item: any): AdminNewsItem {
-  const structuredContent = parsePostContent(item.content_structure);
-  const postContent = structuredContent.length > 0 ? structuredContent : parseLegacyPostContent(item.content);
-  const categories = Array.isArray(item.categories) ? item.categories : [];
-  const primaryCategory = categories[0] ?? null;
-  const primaryCategoryType = primaryCategory?.type ?? null;
-  return {
-    id: item.id ?? "",
-    title: item.title ?? "",
-    slug: item.slug ?? "",
-    summary: item.summary ?? "",
-    type: item.type === "page" || primaryCategoryType === "post" || primaryCategoryType === "page" ? "baiviettrang" : "tintuc",
-    header_category_id: primaryCategory?.id ?? "",
-    category_ids: categories.map((c: any) => c.id),
-    tagsearch_values: [],
-    is_featured: Boolean(item.is_featured),
-    thumbnail: item.thumbnail?.id ? {
-      id: item.thumbnail.id,
-      name: item.thumbnail.original ?? item.thumbnail.path ?? "thumbnail",
-      alt: item.thumbnail.original ?? item.thumbnail.path ?? "thumbnail",
-      url: links.resolveImageUrl(item.thumbnail.path),
-    } : null,
-    is_hidden: Boolean(item.is_hidden),
-    created_at: item.created_at ?? "",
-    updated_at: item.updated_at ?? "",
-    published_at: normalizeDateTimeInput(item.published_at ?? item.published_at),
-    expired_at: normalizeDateTimeInput(item.expired_at),
-    started_at: normalizeDateTimeInput(item.started_at),
-    ended_at: normalizeDateTimeInput(item.ended_at),
-    registration_deadline: normalizeDateTimeInput(item.registration_deadline),
-    location: item.location ?? "",
-    participation_fee: item.participation_fee ?? "",
-    event_dates: Array.isArray(item.event_dates) ? item.event_dates.filter((d: any): d is string => typeof d === "string") : [],
-    post_content: postContent,
-    creator: normalizeUser(item.creator),
-    editor: normalizeUser(item.editor),
-  };
-}
 
 type EventDateFieldKey = "started_at" | "ended_at" | "registration_deadline";
 
@@ -200,8 +150,6 @@ export function AdminNewsFormContent() {
   const router = useRouter();
   const isCreate = !newsId || newsId === "new";
   const backPath = returnPath;
-  const [items, setItems] = useState<AdminNewsItem[]>([]);
-  const [headerTree, setHeaderTree] = useState<HeaderCategoryTreeItem[]>([]);
   const [allTags, setAllTags] = useState<TagItem[]>([]);
   const [form, setForm] = useState<AdminNewsFormValues | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -225,17 +173,13 @@ export function AdminNewsFormContent() {
   });
 
   // Orval hooks
-  const { data: treeResponse } = useGetApiV10CategoryTree();
+  const { options: pageConfigOptions } = usePageConfigOptions();
+  const presetPageConfigId = searchParams.get("pageConfigId")?.trim() ?? "";
   const { data: tagsResponse } = useGetApiV10Tag({
     page: 1,
     pageSize: 10,
     sortField: "name",
     sortOrder: "asc",
-  });
-  const postsListQuery = useGetApiV10Post({
-    page: 1,
-    pageSize: 10,
-    filters: !isCreate && newsId ? `id==${newsId}` : undefined,
   });
   const postDetailQuery = useGetApiV10PostId(newsId || "", {
     query: { enabled: !isCreate && Boolean(newsId) },
@@ -284,27 +228,11 @@ export function AdminNewsFormContent() {
   const [pendingDraft, setPendingDraft] = useState<NewsDraftData | null>(null);
   const draftRestoredRef = useRef(false);
 
-  // Sync header tree from orval query
-  useEffect(() => {
-    const tree = (treeResponse?.responseData ?? []) as unknown as HeaderCategoryTreeItem[];
-    setHeaderTree(tree);
-  }, [treeResponse]);
-
   // Sync tag list from orval query
   useEffect(() => {
     const nextTagsResult = (tagsResponse?.responseData ?? {}) as { rows?: TagItem[] };
     setAllTags(nextTagsResult.rows ?? []);
   }, [tagsResponse]);
-
-  // Sync post rows from orval query
-  useEffect(() => {
-    if (isCreate) {
-      setItems([]);
-      return;
-    }
-    const result = (postsListQuery.data?.responseData ?? {}) as { rows?: any[] };
-    setItems((result.rows ?? []).map(mapPostRowToAdminNewsItem));
-  }, [isCreate, postsListQuery.data]);
 
   // Resolve tag names for current post
   useEffect(() => {
@@ -340,8 +268,7 @@ export function AdminNewsFormContent() {
       setForm({
         ...cloneAdminNewsFormValues(),
         type: "tintuc",
-        header_category_id: "",
-        category_ids: [],
+        page_config_ids: presetPageConfigId ? [presetPageConfigId] : [],
         created_at: now,
         updated_at: now,
       });
@@ -362,42 +289,7 @@ export function AdminNewsFormContent() {
       return;
     }
 
-    const structuredContent = parsePostContent(post.content_structure);
-    const postContent = structuredContent.length > 0 ? structuredContent : parseLegacyPostContent(post.content);
-    const categories = Array.isArray(post.categories) ? post.categories : [];
-    const primaryCategory = categories[0] ?? null;
-    const primaryCategoryType = primaryCategory?.type ?? null;
-    const currentItem = {
-      id: post.id ?? "",
-      title: post.title ?? "",
-      slug: post.slug ?? "",
-      summary: post.summary ?? "",
-      type: post.type === "page" || primaryCategoryType === "post" || primaryCategoryType === "page" ? "baiviettrang" : "tintuc",
-      header_category_id: primaryCategory?.id ?? "",
-      category_ids: categories.map((c: any) => c.id),
-      tagsearch_values: postTagNames,
-      is_featured: Boolean(post.is_featured),
-      thumbnail: post.thumbnail?.id ? {
-        id: post.thumbnail.id,
-        name: post.thumbnail.original ?? post.thumbnail.path ?? "thumbnail",
-        alt: post.thumbnail.original ?? post.thumbnail.path ?? "thumbnail",
-        url: links.resolveImageUrl(post.thumbnail.path),
-      } : null,
-      is_hidden: Boolean(post.is_hidden),
-      created_at: post.created_at ?? "",
-      updated_at: post.updated_at ?? "",
-      published_at: normalizeDateTimeInput(post.published_at ?? post.published_at),
-      expired_at: normalizeDateTimeInput(post.expired_at),
-      started_at: normalizeDateTimeInput(post.started_at),
-      ended_at: normalizeDateTimeInput(post.ended_at),
-      registration_deadline: normalizeDateTimeInput(post.registration_deadline),
-      location: post.location ?? "",
-      participation_fee: post.participation_fee ?? "",
-      event_dates: Array.isArray(post.event_dates) ? post.event_dates.filter((d: any): d is string => typeof d === "string") : [],
-      post_content: postContent,
-      creator: normalizeUser(post.creator),
-      editor: normalizeUser(post.editor),
-    } as AdminNewsItem;
+    const currentItem = mapPostRowToAdminNewsItem(post, postTagNames);
 
     setIsMissingPost(false);
     const nextForm = cloneAdminNewsFormValues(currentItem);
@@ -405,7 +297,7 @@ export function AdminNewsFormContent() {
     setUseEventDates((nextForm.event_dates ?? []).length > 0);
     setEnabledEventDateFields(getEventDateFieldFlags(nextForm));
     setIsLoadingInitialData(false);
-  }, [isCreate, newsId, postDetailQuery.data, postDetailQuery.isLoading, postTagNames]);
+  }, [isCreate, newsId, postDetailQuery.data, postDetailQuery.isLoading, postTagNames, presetPageConfigId]);
 
   // Check draft sau khi load xong + store hydrated — chỉ hỏi 1 lần
   useEffect(() => {
@@ -431,6 +323,7 @@ export function AdminNewsFormContent() {
     if (!pendingDraft?.form) return;
     // Deep clone để tránh tham chiếu chung giữa store và state
     const restored = JSON.parse(JSON.stringify(pendingDraft.form)) as AdminNewsFormValues;
+    restored.page_config_ids = Array.isArray(restored.page_config_ids) ? restored.page_config_ids : [];
     setForm(restored);
     setUseEventDates(pendingDraft.useEventDates ?? false);
     setEnabledEventDateFields({
@@ -447,10 +340,6 @@ export function AdminNewsFormContent() {
     setShowDraftDialog(false);
     setPendingDraft(null);
   }, [clearDraft]);
-
-  const headerOptions = useMemo(() => {
-    return flattenHeaderTree(headerTree);
-  }, [headerTree]);
 
   const availableSearchTags = useMemo(() => {
     if (form?.type !== "tintuc") return [];
@@ -500,17 +389,6 @@ export function AdminNewsFormContent() {
     ).length;
   }, [availableSearchTags, form?.type, tagSearch]);
 
-  const articlePageAlreadyUsed = useMemo(() => {
-    if (!form?.header_category_id || form.type !== "baiviettrang") return false;
-
-    return items.some(
-      (item) =>
-        item.header_category_id === form.header_category_id &&
-        item.type === "baiviettrang" &&
-        item.id !== newsId,
-    );
-  }, [form?.header_category_id, form?.type, items, newsId]);
-
   const handleField = <K extends keyof AdminNewsFormValues>(
     key: K,
     value: AdminNewsFormValues[K],
@@ -546,68 +424,17 @@ export function AdminNewsFormContent() {
     setForm((current) => {
       if (!current) return current;
 
-      const compatibleHeader = headerOptions.find(
-        (option) =>
-          option.id === current.header_category_id &&
-          isCategoryCompatible(option.type, nextType),
-      );
-
       return {
         ...current,
         type: nextType,
-        header_category_id:
-          nextType === "baiviettrang"
-            ? compatibleHeader
-              ? current.header_category_id
-              : ""
-            : current.category_ids.find((id) =>
-              headerOptions.some(
-                (option) => option.id === id && isCategoryCompatible(option.type, nextType),
-              ),
-            ) ?? "",
-        category_ids:
-          nextType === "baiviettrang"
-            ? []
-            : current.category_ids.filter((id) =>
-              headerOptions.some(
-                (option) => option.id === id && isCategoryCompatible(option.type, nextType),
-              ),
-            ),
         tagsearch_values: nextType === "baiviettrang" ? [] : current.tagsearch_values,
         is_featured: nextType === "tintuc" ? current.is_featured : false,
       };
     });
   };
 
-  const handleHeaderCategoryChange = (value: string) => {
-    const nextCategory = headerOptions.find((item) => item.id === value) ?? null;
-
-    setForm((current) => {
-      if (!current) return current;
-      const nextSearchTags =
-        current.type === "tintuc" ? allTags.map((item) => item.name) : [];
-
-      return {
-        ...current,
-        header_category_id: value,
-        category_ids: nextCategory?.id ? [nextCategory.id] : [],
-        tagsearch_values: current.tagsearch_values.filter((item) =>
-          nextSearchTags.includes(item),
-        ),
-      };
-    });
-  };
-
-  const handleHeaderCategoriesChange = (values: string[]) => {
-    setForm((current) => {
-      if (!current) return current;
-
-      return {
-        ...current,
-        header_category_id: values[0] ?? "",
-        category_ids: values,
-      };
-    });
+  const handlePageConfigsChange = (values: string[]) => {
+    handleField("page_config_ids", values);
   };
 
   const handleToggleSearchTag = (value: string, checked: boolean) => {
@@ -646,18 +473,8 @@ export function AdminNewsFormContent() {
       return;
     }
 
-    if (form.type === "baiviettrang" && !form.header_category_id) {
-      toast.error("Vui lòng chọn danh mục hiển thị");
-      return;
-    }
-
-    if (form.type === "tintuc" && form.category_ids.length === 0) {
-      toast.error("Vui lòng chọn danh mục hiển thị");
-      return;
-    }
-
-    if (articlePageAlreadyUsed) {
-      toast.error("Danh mục bài viết trang chỉ được tạo 1 bài viết");
+    if (form.page_config_ids.length === 0) {
+      toast.error("Vui lòng chọn trang hiển thị");
       return;
     }
 
@@ -672,12 +489,7 @@ export function AdminNewsFormContent() {
         summary: form.summary,
         type: form.type === "baiviettrang" ? "page" : "news",
         content: form.summary || "",
-        category_ids:
-          form.type === "baiviettrang"
-            ? form.header_category_id
-              ? [form.header_category_id]
-              : []
-            : form.category_ids,
+        page_config_ids: form.page_config_ids,
         thumbnail_id: form.thumbnail && isUuid(form.thumbnail.id) ? form.thumbnail.id : null,
         is_featured: form.type === "tintuc" ? form.is_featured : false,
         is_hidden: form.is_hidden,
@@ -967,23 +779,11 @@ export function AdminNewsFormContent() {
             </div>
 
             <div className="rounded-xl border border-[#063e8e]/15 bg-[#063e8e]/[0.02] p-4 xl:col-span-2">
-              {form.type === "tintuc" ? (
-                <HeaderCategoryMultiPicker
-                  values={form.category_ids}
-                  onChange={handleHeaderCategoriesChange}
-                  options={headerOptions.filter((option) =>
-                    isCategoryCompatible(option.type, form.type),
-                  )}
-                />
-              ) : (
-                <HeaderCategorySinglePicker
-                  value={form.header_category_id}
-                  onChange={handleHeaderCategoryChange}
-                  options={headerOptions.filter((option) =>
-                    isCategoryCompatible(option.type, form.type),
-                  )}
-                />
-              )}
+              <PageConfigMultiPicker
+                values={form.page_config_ids}
+                onChange={handlePageConfigsChange}
+                options={pageConfigOptions}
+              />
             </div>
 
             {form.type === "tintuc" ? (

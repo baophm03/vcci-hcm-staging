@@ -7,11 +7,11 @@ const formatDateTime = (value: string | null) =>
 
 const isEventOrTraining = (post: DynamicPostItem) => {
   const eventCategories = ["Sự kiện", "Đào tạo", "su-kien", "dao-tao", "su_kien", "dao_tao"];
-  return post.categories.some((cat) =>
+  return post.page_configs.some((page) =>
     eventCategories.some(
       (key) =>
-        cat.name.toLowerCase().includes(key.toLowerCase()) ||
-        (cat.slug && cat.slug.toLowerCase().includes(key.toLowerCase()))
+        page.name.toLowerCase().includes(key.toLowerCase()) ||
+        page.path.toLowerCase().includes(key.toLowerCase())
     )
   );
 };

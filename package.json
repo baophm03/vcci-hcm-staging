@@ -1,9 +1,9 @@
 {
-  "name": "vcci-fontend-v2",
+  "name": "vcci-news-frontend",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "pnpm run generate:api && next dev --turbopack",
+    "dev": "orval && next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",

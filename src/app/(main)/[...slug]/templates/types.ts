@@ -15,3 +15,13 @@ export type DynamicCategoryMenuItem = {
   name: string;
   static_link: string;
 };
+
+export type DynamicPageConfigType = "designed" | "content";
+
+export type DynamicPageConfigRouteItem = {
+  id: string;
+  name: string;
+  path: string;
+  type: DynamicPageConfigType;
+  description?: string | null;
+};

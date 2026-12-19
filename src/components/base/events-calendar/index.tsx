@@ -53,8 +53,8 @@ const getEventDateRange = (item: EventCalendarItem) => {
 };
 
 const isTrainingEvent = (item: EventCalendarItem) =>
-  item.categories.some((category) => {
-    const key = `${category.name} ${category.slug} ${category.url}`.toLowerCase();
+  item.page_configs.some((pageConfig) => {
+    const key = `${pageConfig.name} ${pageConfig.path}`.toLowerCase();
     return key.includes("đào tạo") || key.includes("dao-tao");
   });
 

@@ -3,11 +3,10 @@
  * được module qua route group lồng `(main)/(home)`. Các component home tự định nghĩa
  * type mapper riêng và map shape của mock data này sang type của chúng.
  */
-export type HomePostCategory = {
+export type HomePostPageConfig = {
   id: string;
   name: string;
-  slug: string;
-  url: string;
+  path: string;
   type: string;
 };
 
@@ -31,7 +30,7 @@ export type HomePostItem = {
   status: string;
   type: string;
   eventDates?: string[];
-  categories: HomePostCategory[];
+  page_configs: HomePostPageConfig[];
   thumbnail: { url: string; alt: string } | null;
 };
 
@@ -77,17 +76,11 @@ const HERO_IMAGE = "/home/Standard-Banner-1-2024.png.webp";
 const SIDE_IMAGE = "/home/eCarAid_web_banner_600x400.webp";
 const MEMBER_IMAGE = "/home/20-2048x1365.webp";
 
-const buildCategory = (
-  id: string,
-  name: string,
-  slug: string,
-  url: string,
-): HomePostCategory => ({
+const buildPageConfig = (id: string, name: string, path: string): HomePostPageConfig => ({
   id,
   name,
-  slug,
-  url,
-  type: "news",
+  path,
+  type: "content",
 });
 
 type BuildPostParams = {
@@ -128,14 +121,7 @@ const buildPost = (params: BuildPostParams): HomePostItem => ({
   status: "published",
   type: "news",
   eventDates: [],
-  categories: [
-    buildCategory(
-      params.categoryId,
-      params.categoryName,
-      params.categorySlug,
-      params.categoryUrl,
-    ),
-  ],
+  page_configs: [buildPageConfig(params.categoryId, params.categoryName, params.categoryUrl)],
   thumbnail: {
     url: params.thumbnailUrl,
     alt: params.title,

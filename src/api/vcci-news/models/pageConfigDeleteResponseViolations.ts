@@ -6,9 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export interface PostCategoryBulkCreate {
-  post_id?: string;
-  category_ids?: string[];
-  /** @nullable */
-  created_by?: string | null;
-}
+/**
+ * @nullable
+ */
+export type PageConfigDeleteResponseViolations = { [key: string]: unknown } | null;

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import links from "@links/index";
-import { getApiV10Category } from "@/api/vcci-news/endpoints/category";
+import { getApiV10PageConfig } from "@/api/vcci-news/endpoints/page-config";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 
 const SITE_URL = links.siteURL.replace(/\/+$/, "");
@@ -46,14 +46,6 @@ const toIso = (value?: string | null) => {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 };
 
-type CategoryRow = {
-  id: string;
-  name?: string | null;
-  slug?: string | null;
-  url?: string | null;
-  type?: string | null;
-  updated_at?: string | null;
-};
 
 type PostRow = {
   id?: string | null;
@@ -143,27 +135,27 @@ const buildStaticSitemap = async (): Promise<MetadataRoute.Sitemap> => {
     });
   }
 
-  // Danh mục
-  const categoryResponse = await getApiV10Category({
+  // Trang (page_config)
+  const pageConfigResponse = await getApiV10PageConfig({
     page: 1,
-    pageSize: 200,
-    sortField: "sort_order",
+    pageSize: 1000,
+    sortField: "path",
     sortOrder: "asc",
+    filters: "is_active==true",
   }).catch(() => null);
 
-  const categoryRows =
-    ((categoryResponse as unknown as PagedRows<CategoryRow> | null)?.responseData?.rows ?? []) as CategoryRow[];
+  const pageConfigRows = pageConfigResponse?.responseData?.rows ?? [];
 
-  const seenCategoryPaths = new Set<string>();
-  for (const cat of categoryRows) {
-    if (!cat.id || !cat.url) continue;
-    const path = normalizePath(cat.url);
-    if (path === "/" || seenCategoryPaths.has(path)) continue;
-    seenCategoryPaths.add(path);
+  const seenPagePaths = new Set(entries.map((entry) => entry.url));
+  for (const pageConfig of pageConfigRows) {
+    const path = normalizePath(pageConfig.path);
+    const url = `${SITE_URL}${path}`;
+    if (path === "/" || seenPagePaths.has(url)) continue;
+    seenPagePaths.add(url);
 
     entries.push({
-      url: `${SITE_URL}${path}`,
-      lastModified: toIso(cat.updated_at) ?? now,
+      url,
+      lastModified: toIso(pageConfig.updated_at) ?? now,
       changeFrequency: "daily",
       priority: 0.8,
     });

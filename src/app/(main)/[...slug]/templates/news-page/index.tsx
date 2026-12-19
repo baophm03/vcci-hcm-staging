@@ -15,15 +15,16 @@ import { useGetApiV10Post } from "@/api/vcci-news/endpoints/post";
 import {
   buildDynamicPostHref,
   buildDynamicCategoryMenu,
-  findDisplayCategoryForPost,
+  findDisplayPageForPost,
   getDynamicPostExcerpt,
   getDynamicPostSeoImage,
 } from "../data";
-import type { DynamicCategoryRouteItem } from "../types";
+import type { DynamicCategoryRouteItem, DynamicPageConfigRouteItem } from "../types";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 
 type NewsPageProps = {
-  category: DynamicCategoryRouteItem;
+  page: DynamicPageConfigRouteItem;
+  category: DynamicCategoryRouteItem | null;
   allCategories: DynamicCategoryRouteItem[];
 };
 
@@ -51,7 +52,7 @@ const getTagClassName = (index: number) => {
   return classes[index % classes.length];
 };
 
-export default function NewsPage({ category, allCategories }: NewsPageProps) {
+export default function NewsPage({ page: pageConfig, category, allCategories }: NewsPageProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -89,7 +90,7 @@ export default function NewsPage({ category, allCategories }: NewsPageProps) {
     }
   }, [page, keyword, pathname, router, searchParamsString]);
 
-  const filters = `category.id==${category.id}${keyword ? `,title@=${keyword}` : ""},is_hidden==false,is_active==true,type==news`;
+  const filters = `page_config.id==${pageConfig.id}${keyword ? `,title@=${keyword}` : ""},is_hidden==false,is_active==true`;
 
   const { data: postsData, isLoading: postsLoading } = useGetApiV10Post({
     page,
@@ -106,11 +107,10 @@ export default function NewsPage({ category, allCategories }: NewsPageProps) {
   const currentPage = Math.min(page, totalPages);
   const paginatedPosts = ((responseData?.rows ?? []) as unknown as DynamicPostItem[])
     .filter((item) => item.id && item.title);
-  const categoryIndexMap = useMemo(() => {
-    const entries = allCategories.map((item, index) => [item.id, index] as const);
-
-    return new Map(entries);
-  }, [allCategories]);
+  const pageIndexMap = useMemo(() => {
+    const ids = Array.from(new Set(paginatedPosts.flatMap((item) => item.page_configs.map((page) => page.id))));
+    return new Map(ids.map((id, index) => [id, index] as const));
+  }, [paginatedPosts]);
   const categoryMenu = useMemo(
     () => buildDynamicCategoryMenu(category, allCategories),
     [category, allCategories],
@@ -127,7 +127,7 @@ export default function NewsPage({ category, allCategories }: NewsPageProps) {
         <div className="container mx-auto px-4 py-4 lg:pb-6 sm:px-6 lg:px-10">
           <div className="mb-8">
             <h1 className="text-3xl font-bold leading-tight text-[#111827] md:text-4xl">
-              {category.name}
+              {pageConfig.name}
             </h1>
             <div className="mt-2 h-[3px] w-16 rounded-full bg-[#f5a400]" />
           </div>
@@ -138,12 +138,8 @@ export default function NewsPage({ category, allCategories }: NewsPageProps) {
                 {paginatedPosts.length ? (
                   paginatedPosts.map((item, index) => {
                     const description = getDynamicPostExcerpt(item);
-                    const primaryCategory = findDisplayCategoryForPost(
-                      item,
-                      category,
-                      allCategories,
-                    );
-                    const tagIndex = categoryIndexMap.get(primaryCategory?.id ?? "") ?? index;
+                    const primaryPage = findDisplayPageForPost(item, pageConfig);
+                    const tagIndex = pageIndexMap.get(primaryPage?.id ?? "") ?? index;
                     const date = formatPostDate(
                       item.published_at ?? item.published_at ?? item.created_at,
                     );
@@ -154,7 +150,7 @@ export default function NewsPage({ category, allCategories }: NewsPageProps) {
                         className="border-b border-[#eceff3] pb-8 last:border-b-0"
                       >
                         <Link
-                          href={buildDynamicPostHref(item.slug, item.id, category.id)}
+                          href={buildDynamicPostHref(item.slug, item.id)}
                           className="group grid items-center gap-5 sm:grid-cols-[250px_minmax(0,1fr)]"
                         >
                           <div className="relative overflow-hidden rounded-md bg-[#edf1f5] aspect-[25/15] sm:aspect-[5/3]">
@@ -173,7 +169,7 @@ export default function NewsPage({ category, allCategories }: NewsPageProps) {
                               <span
                                 className={`rounded-full px-2.5 py-1 font-semibold ${getTagClassName(tagIndex)}`}
                               >
-                                {primaryCategory?.name || category.name}
+                                {primaryPage?.name || pageConfig.name}
                               </span>
                               {date ? <span className="text-[#9aa3ad]">{date}</span> : null}
                             </div>
@@ -194,7 +190,7 @@ export default function NewsPage({ category, allCategories }: NewsPageProps) {
                   })
                 ) : (
                   <div className="rounded-2xl border border-[#edf1f5] bg-white px-6 py-12 text-center text-gray-600">
-                    <p>Chưa có bài viết phù hợp trong danh mục này.</p>
+                    <p>Chưa có bài viết phù hợp trong trang này.</p>
                   </div>
                 )}
 

@@ -18,15 +18,16 @@ import {
   resolveDynamicPostImage,
   mapPost,
 } from "../templates/data";
-import type { DynamicCategoryRouteItem } from "../templates/types";
+import type { DynamicCategoryRouteItem, DynamicPageConfigRouteItem } from "../templates/types";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 
 type AnPhamProps = {
+  pageConfig: DynamicPageConfigRouteItem | null;
   category: DynamicCategoryRouteItem | null;
   allCategories: DynamicCategoryRouteItem[];
 };
 
-export default function AnPham({ category, allCategories }: AnPhamProps) {
+export default function AnPham({ pageConfig, category, allCategories }: AnPhamProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -65,7 +66,7 @@ export default function AnPham({ category, allCategories }: AnPhamProps) {
   }, [page, keyword, pathname, router, searchParamsString]);
 
   const filters = [
-    category?.id ? `category.id==${category.id}` : null,
+    pageConfig?.id ? `page_config.id==${pageConfig.id}` : null,
     keyword ? `title@=${keyword}` : null,
     "is_hidden==false",
     "is_active==true",
@@ -104,7 +105,7 @@ export default function AnPham({ category, allCategories }: AnPhamProps) {
         <div className="container mx-auto px-4 py-4 lg:pb-6 sm:px-6 lg:px-10">
           <div className="mb-8">
             <h1 className="text-3xl font-bold leading-tight text-[#111827] md:text-4xl">
-              {category?.name ?? "Ấn phẩm"}
+              {pageConfig?.name ?? category?.name ?? "Ấn phẩm"}
             </h1>
             <div className="mt-2 h-[3px] w-16 rounded-full bg-[#f5a400]" />
           </div>

@@ -41,7 +41,7 @@ const getTagClassName = (index: number) => {
 function SearchResultItem({ item, index }: { item: DynamicPostItem; index: number }) {
   const description = getDynamicPostExcerpt(item);
   const date = formatPostDate(item.published_at || item.published_at || item.created_at);
-  const categoryName = item.categories[0]?.name || "Tin tức";
+  const categoryName = item.page_configs[0]?.name || "Tin tức";
 
   return (
     <article className="border-b border-[#eceff3] pb-8 last:border-b-0">

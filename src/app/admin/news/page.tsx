@@ -29,25 +29,16 @@ import {
   useGetApiV10PostStats,
   usePutApiV10PostId,
 } from "@/api/vcci-news/endpoints/post";
-import { useGetApiV10CategoryTree } from "@/api/vcci-news/endpoints/category";
 import {
   ADMIN_NEWS_TYPE_LABELS,
   ADMIN_NEWS_TYPE_OPTIONS,
   type AdminNewsItem,
 } from "@/api/vcci-news/types/post";
-import { normalizeUser } from "@/lib/utils/cms-user";
-import { normalizeDateTimeInput } from "@/lib/utils/datetime";
-import { parsePostContent, parseLegacyPostContent } from "@/lib/utils/post-content";
-import links from "@/links";
-import type { HeaderCategoryTreeItem } from "@/api/vcci-news/types/header-config";
+import { mapPostRowToAdminNewsItem } from "@/lib/utils/admin-news";
+import { usePageConfigOptions } from "../page-config/_components/use-page-config-options";
 import { AdminNewsTableLoading } from "./_components/admin-news-table-loading";
-import { CategoryFilterCombobox } from "./_components/category-filter-combobox";
-import {
-  flattenHeaderTree,
-  formatDateTime,
-  getDisplayCategoryNames,
-  useDebouncedValue,
-} from "./_components/utils";
+import { PageConfigFilterCombobox } from "./_components/page-config-filter-combobox";
+import { formatDateTime, useDebouncedValue } from "./_components/utils";
 
 const selectTriggerClassName =
   "w-full rounded-xl border-[#063e8e]/15 bg-white text-gray-700 data-[placeholder]:text-gray-700 focus:ring-[#063e8e]/30 lg:w-[180px]";
@@ -60,45 +51,6 @@ const selectItemClassName =
 const POST_QUERY_KEY = "/api/v1.0/post";
 const POST_STATS_QUERY_KEY = "/api/v1.0/post/stats";
 
-function mapRowToAdminNewsItem(item: any): AdminNewsItem {
-  const structuredContent = parsePostContent(item.content_structure);
-  const postContent = structuredContent.length > 0 ? structuredContent : parseLegacyPostContent(item.content);
-  const categories = Array.isArray(item.categories) ? item.categories : [];
-  const primaryCategory = categories[0] ?? null;
-  const primaryCategoryType = primaryCategory?.type ?? null;
-  return {
-    id: item.id ?? "",
-    title: item.title ?? "",
-    slug: item.slug ?? "",
-    summary: item.summary ?? "",
-    type: item.type === "page" || primaryCategoryType === "post" || primaryCategoryType === "page" ? "baiviettrang" : "tintuc",
-    header_category_id: primaryCategory?.id ?? "",
-    category_ids: categories.map((c: any) => c.id),
-    tagsearch_values: [],
-    is_featured: Boolean(item.is_featured),
-    thumbnail: item.thumbnail?.id ? {
-      id: item.thumbnail.id,
-      name: item.thumbnail.original ?? item.thumbnail.path ?? "thumbnail",
-      alt: item.thumbnail.original ?? item.thumbnail.path ?? "thumbnail",
-      url: links.resolveImageUrl(item.thumbnail.path),
-    } : null,
-    is_hidden: Boolean(item.is_hidden),
-    created_at: item.created_at ?? "",
-    updated_at: item.updated_at ?? "",
-    published_at: normalizeDateTimeInput(item.published_at ?? item.published_at),
-    expired_at: normalizeDateTimeInput(item.expired_at),
-    started_at: normalizeDateTimeInput(item.started_at),
-    ended_at: normalizeDateTimeInput(item.ended_at),
-    registration_deadline: normalizeDateTimeInput(item.registration_deadline),
-    location: item.location ?? "",
-    participation_fee: item.participation_fee ?? "",
-    event_dates: Array.isArray(item.event_dates) ? item.event_dates.filter((d: any): d is string => typeof d === "string") : [],
-    post_content: postContent,
-    creator: normalizeUser(item.creator),
-    editor: normalizeUser(item.editor),
-  };
-}
-
 export default function AdminNewsPage() {
   const router = useRouter();
   const pathname = usePathname();
@@ -108,8 +60,8 @@ export default function AdminNewsPage() {
   const [typeFilter, setTypeFilter] = useState(
     () => searchParams.get("type") ?? "all",
   );
-  const [categoryFilter, setCategoryFilter] = useState(
-    () => searchParams.get("category") ?? "all",
+  const [pageConfigFilter, setPageConfigFilter] = useState(
+    () => searchParams.get("page_config") ?? "all",
   );
   const [statusFilter, setStatusFilter] = useState(
     () => searchParams.get("status") ?? "all",
@@ -140,8 +92,8 @@ export default function AdminNewsPage() {
       params.set("type", typeFilter);
     }
 
-    if (categoryFilter !== "all") {
-      params.set("category", categoryFilter);
+    if (pageConfigFilter !== "all") {
+      params.set("page_config", pageConfigFilter);
     }
 
     if (statusFilter !== "all") {
@@ -149,7 +101,7 @@ export default function AdminNewsPage() {
     }
 
     return params.toString();
-  }, [categoryFilter, debouncedSearch, page, statusFilter, typeFilter]);
+  }, [pageConfigFilter, debouncedSearch, page, statusFilter, typeFilter]);
 
   const listPath = useMemo(
     () => (listQueryString ? `${pathname}?${listQueryString}` : pathname),
@@ -164,8 +116,8 @@ export default function AdminNewsPage() {
       filters.push(`title@=${keyword}`);
     }
 
-    if (categoryFilter !== "all") {
-      filters.push(`category.id==${categoryFilter}`);
+    if (pageConfigFilter !== "all") {
+      filters.push(`page_config.id==${pageConfigFilter}`);
     }
 
     if (typeFilter === "tintuc") {
@@ -175,7 +127,7 @@ export default function AdminNewsPage() {
     }
 
     return filters;
-  }, [categoryFilter, debouncedSearch, typeFilter]);
+  }, [pageConfigFilter, debouncedSearch, typeFilter]);
 
   const statusFilterParts = useMemo(() => {
     if (statusFilter === "visible") {
@@ -203,8 +155,7 @@ export default function AdminNewsPage() {
     filters: apiFilters?.trim() || undefined,
   });
 
-  // Fetch category tree via orval hook
-  const categoriesQuery = useGetApiV10CategoryTree();
+  const { options: pageConfigOptions } = usePageConfigOptions();
 
   // Fetch stats via orval hook
   const statsQuery = useGetApiV10PostStats(
@@ -218,16 +169,12 @@ export default function AdminNewsPage() {
   // Derived data
   const postsResponse = (postsQuery.data ?? {}) as { responseData?: { rows?: any[]; count?: number } };
   const items: AdminNewsItem[] = useMemo(
-    () => (postsResponse.responseData?.rows ?? []).map(mapRowToAdminNewsItem),
+    () => (postsResponse.responseData?.rows ?? []).map((item) => mapPostRowToAdminNewsItem(item)),
     [postsResponse.responseData?.rows],
   );
   const total = postsResponse.responseData?.count ?? 0;
   const ready = !postsQuery.isLoading && !postsQuery.isFetching;
 
-  const headerTree = useMemo(
-    () => ((categoriesQuery.data ?? {}).responseData ?? []) as unknown as HeaderCategoryTreeItem[],
-    [categoriesQuery.data],
-  );
   const statsData = (statsQuery.data ?? {}).responseData;
 
   useEffect(() => {
@@ -247,12 +194,6 @@ export default function AdminNewsPage() {
 
     setPage((currentPage) => (currentPage === 1 ? currentPage : 1));
   }, [apiFilters, typeFilter]);
-
-  const categoryOptions = useMemo(() => {
-    return flattenHeaderTree(headerTree).filter(
-      (item) => item.type === "news" || item.type === "page",
-    );
-  }, [headerTree]);
 
   const stats = useMemo(() => {
     return [
@@ -366,10 +307,10 @@ export default function AdminNewsPage() {
               </SelectContent>
             </Select>
 
-            <CategoryFilterCombobox
-              value={categoryFilter}
-              options={categoryOptions}
-              onChange={setCategoryFilter}
+            <PageConfigFilterCombobox
+              value={pageConfigFilter}
+              options={pageConfigOptions}
+              onChange={setPageConfigFilter}
             />
 
             <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -439,22 +380,22 @@ export default function AdminNewsPage() {
               ),
             },
             {
-              key: "category",
-              header: "Loại / Danh mục",
+              key: "page_configs",
+              header: "Loại / Trang",
               headerClassName: "w-[220px]",
               align: "center",
               cell: (item) => {
-                const categoryNames = getDisplayCategoryNames(item, categoryOptions);
-                const primaryCategoryName = categoryNames[0] ?? "\u2014";
-                const extraCategoryCount = Math.max(categoryNames.length - 1, 0);
+                const pageNames = item.page_configs.map((pageConfig) => pageConfig.name);
+                const primaryPageName = pageNames[0] ?? "\u2014";
+                const extraPageCount = Math.max(pageNames.length - 1, 0);
                 return (
                   <div className="flex flex-col items-center gap-1">
                     <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
                       {ADMIN_NEWS_TYPE_LABELS[item.type]}
                     </Badge>
                     <span className="text-sm text-gray-700">
-                      {primaryCategoryName}
-                      {extraCategoryCount > 0 ? ` (+${extraCategoryCount})` : ""}
+                      {primaryPageName}
+                      {extraPageCount > 0 ? ` (+${extraPageCount})` : ""}
                     </span>
                   </div>
                 );

@@ -11,7 +11,7 @@ import type { SortOrderParameter } from './sortOrderParameter';
 import type { PageParameter } from './pageParameter';
 import type { PageSizeParameter } from './pageSizeParameter';
 
-export type GetApiV10PostCategoryPostIdParams = {
+export type GetApiV10PostByPageConfigPageConfigIdParams = {
 /**
  * filter, visit https://www.npmjs.com/package/sequelize-api-paginate for syntax
  */

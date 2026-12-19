@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
-import { notFound, useParams, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, type ReactNode } from "react";
+import { notFound, useParams, useRouter } from "next/navigation";
 import { Spinner } from "@/components/ui";
 import NewsPage from "./templates/news-page";
 import NewsDetailPage from "./templates/news-detail-page";
@@ -24,19 +24,71 @@ import MemberDirectory from "./static-pages/MemberDirectory";
 import SoDoToChuc from "./static-pages/so-do-to-chuc/SoDoToChuc";
 import { useGetApiV10Post } from "@/api/vcci-news/endpoints/post";
 import { useGetApiV10Category } from "@/api/vcci-news/endpoints/category";
-import type { DynamicCategoryRouteItem } from "./templates/types";
+import { useGetApiV10PageConfig } from "@/api/vcci-news/endpoints/page-config";
+import { normalizePath } from "./templates/data";
+import type { DynamicCategoryRouteItem, DynamicPageConfigRouteItem } from "./templates/types";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 
-const normalizePath = (value?: string | null) => {
-  const trimmed = value?.trim() ?? "";
-  if (!trimmed || trimmed === "/") return "/";
-  return `/${trimmed.replace(/^\/+|\/+$/g, "")}`;
+type DesignedPageContext = {
+  pageConfig: DynamicPageConfigRouteItem | null;
+  post: DynamicPostItem | null;
+  category: DynamicCategoryRouteItem | null;
+  allCategories: DynamicCategoryRouteItem[];
 };
 
+/**
+ * Trang thiết kế sẵn (page_config.type = "designed"), khớp theo slug cuối của đường dẫn.
+ * `post` là bài viết đầu tiên gắn vào trang (nếu có).
+ */
+const DESIGNED_PAGES: Record<string, (ctx: DesignedPageContext) => ReactNode> = {
+  "an-pham": ({ pageConfig, category, allCategories }) => (
+    <AnPham pageConfig={pageConfig} category={category} allCategories={allCategories} />
+  ),
+  "thu-vien-tai-lieu": ({ pageConfig, category, allCategories }) => (
+    <ThuVienTaiLieu pageConfig={pageConfig} category={category} allCategories={allCategories} />
+  ),
+  "ve-vcci-hcm": ({ post, category, allCategories }) => (
+    <AboutVcciHcm post={post} category={category} allCategories={allCategories} />
+  ),
+  "dich-vu-cung-cap": ({ post, category, allCategories }) => (
+    <Service post={post} category={category} allCategories={allCategories} />
+  ),
+  "dang-ky-hoi-vien": ({ post, category, allCategories }) => (
+    <MemberRegistration post={post} category={category} allCategories={allCategories} />
+  ),
+  "ho-so-thi-truong": ({ post, category, allCategories }) => (
+    <MarketProfile post={post} category={category} allCategories={allCategories} />
+  ),
+  "loi-ich-hoi-vien-vcci": ({ category, allCategories }) => (
+    <MemberBenefits category={category} allCategories={allCategories} />
+  ),
+  "phap-che": ({ category, allCategories }) => <PhapChe category={category} allCategories={allCategories} />,
+  "giay-chung-nhan-gcn-va-chung-tu-thuong-mai-cttm": ({ category, allCategories }) => (
+    <CertificateTradeDocument category={category} allCategories={allCategories} />
+  ),
+  "quy-trinh-tiep-nhan-ho-so-cap-gcn-va-xac-nhan-cttm": ({ category, allCategories }) => (
+    <Procedure category={category} allCategories={allCategories} />
+  ),
+  "bieu-mau-gcn-va-noi-dung-khai-bao-gcn-cttm": ({ category, allCategories }) => (
+    <Forms category={category} allCategories={allCategories} />
+  ),
+  "phi-cap-gcn-va-xac-nhan-cttm": ({ category, allCategories }) => (
+    <Fees category={category} allCategories={allCategories} />
+  ),
+  "diem-cap-va-thoi-gian-cap-gcn-va-xac-nhan-cttm": ({ category, allCategories }) => (
+    <Locations category={category} allCategories={allCategories} />
+  ),
+  "thong-tin-lien-he": ({ category, allCategories }) => <Contact category={category} allCategories={allCategories} />,
+  "danh-ba-hoi-vien": ({ category, allCategories }) => (
+    <MemberDirectory category={category} allCategories={allCategories} />
+  ),
+  "so-do-to-chuc": ({ category, allCategories }) => <SoDoToChuc category={category} allCategories={allCategories} />,
+};
+
+const VISIBLE_POST_FILTERS = "is_hidden==false,is_active==true";
+
 const getSlugFromPath = (value?: string | null) => {
-  const normalizedPath = normalizePath(value);
-  const segments = normalizedPath.split("/").filter(Boolean);
-  const lastSegment = segments.at(-1);
+  const lastSegment = normalizePath(value).split("/").filter(Boolean).at(-1);
   if (!lastSegment) return "";
   try {
     return decodeURIComponent(lastSegment).trim();
@@ -45,28 +97,26 @@ const getSlugFromPath = (value?: string | null) => {
   }
 };
 
+const sortByOrder = (a: DynamicCategoryRouteItem, b: DynamicCategoryRouteItem) =>
+  (a.sort_order ?? Number.MAX_SAFE_INTEGER) - (b.sort_order ?? Number.MAX_SAFE_INTEGER);
+
 export default function DynamicPageClient() {
   const params = useParams();
-  const slug = Array.isArray(params.slug) ? params.slug : [params.slug];
-  const path = slug.join("/");
-  const routePath = `/${path}`;
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const postId = searchParams.get("id")?.trim() ?? "";
-  const preferredCategoryId = searchParams.get("categoryId")?.trim() ?? "";
+  const slug = Array.isArray(params.slug) ? params.slug : [params.slug];
+  const routePath = normalizePath(`/${slug.join("/")}`);
+  const endingSlug = getSlugFromPath(routePath);
+  const renderDesignedPage = DESIGNED_PAGES[endingSlug];
 
-  // Detect ending slug for static pages (multi-depth support: /abc, /x/abc, /x/y/abc)
-  const endingSlug = slug.length > 0 ? String(slug[slug.length - 1] ?? "") : "";
-  const isStaticPage = [
-    "an-pham", "thu-vien-tai-lieu", "ve-vcci-hcm", "dich-vu-cung-cap",
-    "dang-ky-hoi-vien", "ho-so-thi-truong", "loi-ich-hoi-vien-vcci",
-    "phap-che", "giay-chung-nhan-gcn-va-chung-tu-thuong-mai-cttm",
-    "quy-trinh-tiep-nhan-ho-so-cap-gcn-va-xac-nhan-cttm",
-    "bieu-mau-gcn-va-noi-dung-khai-bao-gcn-cttm", "phi-cap-gcn-va-xac-nhan-cttm",
-    "diem-cap-va-thoi-gian-cap-gcn-va-xac-nhan-cttm", "thong-tin-lien-he",
-    "danh-ba-hoi-vien", "so-do-to-chuc",
-  ].includes(endingSlug);
+  // Trang (page_config) theo đường dẫn
+  const { data: pageConfigData, isLoading: pageConfigLoading } = useGetApiV10PageConfig({
+    page: 1,
+    pageSize: 1,
+    filters: `path==${routePath},is_active==true`,
+  });
+  const pageConfig = (pageConfigData?.responseData?.rows?.[0] ?? null) as DynamicPageConfigRouteItem | null;
 
+  // Menu header (chỉ dùng cho menu con / breadcrumb, không còn gắn bài viết)
   const { data: categoryData, isLoading: categoryLoading } = useGetApiV10Category({
     page: 1,
     pageSize: 200,
@@ -78,96 +128,58 @@ export default function DynamicPageClient() {
     () =>
       ((categoryData?.responseData?.rows ?? []) as unknown as DynamicCategoryRouteItem[])
         .filter((item) => item.id && item.name && item.type)
-        .sort((a, b) => (a.sort_order ?? Number.MAX_SAFE_INTEGER) - (b.sort_order ?? Number.MAX_SAFE_INTEGER)),
+        .sort(sortByOrder),
     [categoryData],
   );
 
   const matchedCategory = useMemo(
-    () => allCategories.find((item) => normalizePath(item.url) === normalizePath(routePath)) ?? null,
+    () => allCategories.find((item) => normalizePath(item.url) === routePath) ?? null,
     [allCategories, routePath],
   );
 
-  const needsCategory = ["an-pham", "thu-vien-tai-lieu", "ve-vcci-hcm", "dich-vu-cung-cap", "dang-ky-hoi-vien", "ho-so-thi-truong"].includes(endingSlug);
+  // Bài viết gắn vào trang: lấy bài đầu tiên + tổng số để quyết định hiển thị chi tiết hay danh sách
+  const { data: pagePostsData, isLoading: pagePostsLoading } = useGetApiV10Post(
+    {
+      page: 1,
+      pageSize: 1,
+      sortField: "published_at",
+      sortOrder: "desc",
+      priorityFeatured: false,
+      filters: `page_config.id==${pageConfig?.id ?? ""},${VISIBLE_POST_FILTERS}`,
+    },
+    { query: { enabled: Boolean(pageConfig?.id) } },
+  );
+  const pagePostCount = Number(pagePostsData?.responseData?.count ?? 0);
+  const firstPagePost = (pagePostsData?.responseData?.rows?.[0] ?? null) as unknown as DynamicPostItem | null;
 
-  // Fetch post detail by id or slug (for news articles)
-  const postSlug = getSlugFromPath(routePath);
-  const detailFilters = postId
-    ? `id==${postId},is_hidden==false,is_active==true,type==news`
-    : postSlug
-      ? `slug==${postSlug},is_hidden==false,is_active==true,type==news`
-      : undefined;
-
+  // Không phải trang -> thử tìm bài viết theo slug
+  const isPostRoute = !pageConfigLoading && !pageConfig && !renderDesignedPage;
   const { data: detailData, isLoading: detailLoading } = useGetApiV10Post(
     {
       page: 1,
       pageSize: 1,
-      sortField: "published_at",
-      sortOrder: "desc",
-      filters: detailFilters,
+      filters: `slug==${endingSlug},${VISIBLE_POST_FILTERS},type==news`,
     },
-    {
-      query: {
-        enabled: !isStaticPage && !needsCategory && Boolean(detailFilters) && !categoryLoading && (Boolean(postId) || !matchedCategory),
-      },
-    },
+    { query: { enabled: isPostRoute && Boolean(endingSlug) } },
   );
-
   const detailPost = (detailData?.responseData?.rows?.[0] ?? null) as unknown as DynamicPostItem | null;
 
-  const resolvedCategory = useMemo(
-    () =>
-      (preferredCategoryId
-        ? allCategories.find((item) => item.id === preferredCategoryId)
-        : undefined) ??
-      matchedCategory ??
-      (detailPost
-        ? allCategories.find((cat) => detailPost.categories?.some((c) => c.id === cat.id))
-        : null),
-    [preferredCategoryId, matchedCategory, detailPost, allCategories],
-  );
+  // Mục menu nhóm (type "category", không phải trang) -> chuyển tới mục con đầu tiên
+  const groupRedirectUrl = useMemo(() => {
+    if (pageConfig || matchedCategory?.type !== "category" || slug.length !== 1) return null;
+    return allCategories.filter((item) => item.parent_id === matchedCategory.id).sort(sortByOrder)[0]?.url ?? null;
+  }, [allCategories, matchedCategory, pageConfig, slug.length]);
 
-  // Fetch single page post (for type === "page")
-  const singlePageFilters = matchedCategory?.id
-    ? `category.id==${matchedCategory.id},is_hidden==false,is_active==true,type==page`
-    : undefined;
-
-  const { data: singlePageData } = useGetApiV10Post(
-    {
-      page: 1,
-      pageSize: 1,
-      sortField: "published_at",
-      sortOrder: "desc",
-      filters: singlePageFilters,
-    },
-    {
-      query: {
-        enabled: Boolean(matchedCategory?.id) && matchedCategory?.type === "page",
-      },
-    },
-  );
-
-  const singlePagePost = (singlePageData?.responseData?.rows?.[0] ?? null) as unknown as DynamicPostItem | null;
-
-  // Redirect: if URL is /hoi-vien (1 segment) and type === "category" → redirect to first child
   useEffect(() => {
-    if (!matchedCategory || matchedCategory.type !== "category") return;
+    if (groupRedirectUrl) router.replace(groupRedirectUrl);
+  }, [groupRedirectUrl, router]);
 
-    const firstChild = allCategories
-      .filter((item) => item.parent_id === matchedCategory.id)
-      .sort((a, b) => (a.sort_order ?? Number.MAX_SAFE_INTEGER) - (b.sort_order ?? Number.MAX_SAFE_INTEGER))[0];
-
-    if (slug.length === 1 && firstChild?.url) {
-      router.replace(firstChild.url);
-    }
-  }, [matchedCategory, allCategories, router, slug.length]);
-
-
-  // all page components
   const isLoading =
+    pageConfigLoading ||
     categoryLoading ||
-    detailLoading ||
-    (resolvedCategory?.type === "page" && !singlePagePost) ||
-    resolvedCategory?.type === "category";
+    (Boolean(pageConfig?.id) && pagePostsLoading) ||
+    (isPostRoute && detailLoading) ||
+    Boolean(groupRedirectUrl);
 
   if (isLoading) {
     return (
@@ -177,155 +189,21 @@ export default function DynamicPageClient() {
     );
   }
 
-  switch (endingSlug) {
-    case "an-pham":
-      return (
-        <AnPham
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "thu-vien-tai-lieu":
-      return (
-        <ThuVienTaiLieu
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "ve-vcci-hcm":
-      return (
-        <AboutVcciHcm
-          post={singlePagePost}
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "dich-vu-cung-cap":
-      return (
-        <Service
-          post={singlePagePost}
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "dang-ky-hoi-vien":
-      return (
-        <MemberRegistration
-          post={singlePagePost}
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "ho-so-thi-truong":
-      return (
-        <MarketProfile
-          post={singlePagePost}
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "loi-ich-hoi-vien-vcci":
-      return (
-        <MemberBenefits
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "phap-che":
-      return (
-        <PhapChe
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "giay-chung-nhan-gcn-va-chung-tu-thuong-mai-cttm":
-      return (
-        <CertificateTradeDocument
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "quy-trinh-tiep-nhan-ho-so-cap-gcn-va-xac-nhan-cttm":
-      return (
-        <Procedure
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "bieu-mau-gcn-va-noi-dung-khai-bao-gcn-cttm":
-      return (
-        <Forms
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "phi-cap-gcn-va-xac-nhan-cttm":
-      return (
-        <Fees
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "diem-cap-va-thoi-gian-cap-gcn-va-xac-nhan-cttm":
-      return (
-        <Locations
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "thong-tin-lien-he":
-      return (
-        <Contact
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "danh-ba-hoi-vien":
-      return (
-        <MemberDirectory
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
-    case "so-do-to-chuc":
-      return (
-        <SoDoToChuc
-          category={matchedCategory}
-          allCategories={allCategories}
-        />
-      );
+  if (pageConfig?.type === "content") {
+    if (pagePostCount === 1 && firstPagePost) {
+      return <InformationPage post={firstPagePost} category={matchedCategory} allCategories={allCategories} />;
+    }
+    return (
+      <NewsPage key={pageConfig.id} page={pageConfig} category={matchedCategory} allCategories={allCategories} />
+    );
+  }
+
+  if (renderDesignedPage) {
+    return renderDesignedPage({ pageConfig, post: firstPagePost, category: matchedCategory, allCategories });
   }
 
   if (detailPost) {
-    return (
-      <NewsDetailPage
-        post={detailPost}
-        category={resolvedCategory ?? null}
-        allCategories={allCategories}
-      />
-    );
-  }
-
-  if (resolvedCategory?.type === "page") {
-    if (!singlePagePost) return notFound();
-
-    return (
-      <InformationPage
-        post={singlePagePost}
-        category={resolvedCategory}
-        allCategories={allCategories}
-      />
-    );
-  }
-
-  if (resolvedCategory?.type === "news") {
-    return (
-      <NewsPage
-        key={resolvedCategory.id}
-        category={resolvedCategory}
-        allCategories={allCategories}
-      />
-    );
+    return <NewsDetailPage post={detailPost} category={matchedCategory} />;
   }
 
   return notFound();

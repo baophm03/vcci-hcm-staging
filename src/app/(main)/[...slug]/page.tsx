@@ -6,8 +6,7 @@ import {
   stripHtml,
 } from "./templates/data";
 import { getApiV10Post, getApiV10PostId } from "@/api/vcci-news/endpoints/post";
-import { getApiV10Category } from "@/api/vcci-news/endpoints/category";
-import { categoryFallbackRows } from "@/mockdata/categories";
+import { getApiV10PageConfig } from "@/api/vcci-news/endpoints/page-config";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 import DynamicPageClient from "./DynamicPageClient";
 
@@ -173,29 +172,19 @@ export async function generateMetadata({
     };
   }
 
-  // Try to find a matching category for non-post routes
-  let categoryTitle = "";
+  // Trang (page_config) khớp đường dẫn
+  let pageTitle = "";
+  let pageDescription = "";
   if (!postId) {
-    try {
-      const response = await getApiV10Category({
-        page: 1,
-        pageSize: 200,
-        sortField: "sort_order",
-        sortOrder: "asc",
-      }).catch(() => ({
-        responseData: {
-          count: categoryFallbackRows.length,
-          page: 1,
-          pageSize: 50,
-          rows: categoryFallbackRows as any[],
-        },
-      }));
-      const result = (response.responseData ?? {}) as { rows?: any[] };
-      const categories = (result.rows ?? []).filter((item: any) => item.type !== "category");
-      const matched = categories.find((item: any) => item.url === path || `/${item.slug}` === path);
-      if (matched) categoryTitle = matched.name;
-    } catch {
-      // ignore
+    const response = await getApiV10PageConfig({
+      page: 1,
+      pageSize: 1,
+      filters: `path==${path},is_active==true`,
+    }).catch(() => null);
+    const matched = response?.responseData?.rows?.[0];
+    if (matched) {
+      pageTitle = matched.name;
+      pageDescription = matched.description?.trim() ?? "";
     }
   }
 
@@ -204,7 +193,7 @@ export async function generateMetadata({
     if (postId) {
       const response = await getApiV10PostId(postId).catch(() => null);
       post = (response?.responseData ?? null) as unknown as DynamicPostItem | null;
-    } else {
+    } else if (!pageTitle) {
       const slugFromPath = path.split("/").filter(Boolean).pop() ?? "";
       if (slugFromPath) {
         const response = await getApiV10Post({
@@ -221,10 +210,10 @@ export async function generateMetadata({
   }
 
   if (!post || !post.title) {
-    const title = categoryTitle || "VCCI HCM";
+    const title = pageTitle || "VCCI HCM";
     return {
       title,
-      description: "Liên đoàn Thương mại và Công nghiệp Việt Nam - Chi nhánh khu vực TP.HCM",
+      description: pageDescription || "Liên đoàn Thương mại và Công nghiệp Việt Nam - Chi nhánh khu vực TP.HCM",
       alternates: { canonical: `${links.siteURL.replace(/\/+$/, "")}${path}` },
     };
   }

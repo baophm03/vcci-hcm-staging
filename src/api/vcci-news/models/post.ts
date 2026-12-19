@@ -7,6 +7,7 @@
  */
 import type { PostContentStructure } from './postContentStructure';
 import type { PostEventDates } from './postEventDates';
+import type { PostPageConfigsItem } from './postPageConfigsItem';
 
 export interface Post {
   id?: string;
@@ -33,5 +34,6 @@ export interface Post {
   participation_fee?: string;
   content_structure?: PostContentStructure;
   event_dates?: PostEventDates;
+  page_configs?: PostPageConfigsItem[];
   check?: boolean;
 }

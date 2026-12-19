@@ -29,7 +29,7 @@ const buildSectionParams = (now: Date, options?: { skipDateFilter?: boolean }) =
   sortOrder: "asc" as const,
   priorityFeatured: false,
   filters: [
-    `category.id==(${SU_KIEN_CATEGORY_ID}|${DAO_TAO_CATEGORY_ID})`,
+    `page_config.id==(${SU_KIEN_CATEGORY_ID}|${DAO_TAO_CATEGORY_ID})`,
     "is_hidden==false",
     "is_active==true",
     "type==news",
@@ -86,7 +86,7 @@ const pickUpcomingEvents = (items: EventItem[], now: number) => {
 
 const toEventItem = (post: RawEventCalendarPost): EventItem => {
   const title = String(post.title ?? "").trim();
-  const categories = post.categories ?? [];
+  const categories = post.page_configs ?? [];
   const contentText = String(
     post.content_structure?.post_content?.[0]?.content ??
     post.summary ??
@@ -117,13 +117,13 @@ const toEventItem = (post: RawEventCalendarPost): EventItem => {
 /** Lấy url danh mục sự kiện/đào tạo từ chính danh sách posts, fallback nếu không có. */
 const resolveSectionLink = (posts: RawEventCalendarPost[]) => {
   for (const post of posts) {
-    const category = post.categories?.find(
+    const category = post.page_configs?.find(
       (item) =>
         (item?.id === SU_KIEN_CATEGORY_ID || item?.id === DAO_TAO_CATEGORY_ID) &&
-        item?.url &&
-        item.url !== "#",
+        item?.path &&
+        item.path !== "#",
     );
-    if (category?.url) return normalizeLink(category.url, SECTION_LINK_FALLBACK);
+    if (category?.path) return normalizeLink(category.path, SECTION_LINK_FALLBACK);
   }
   return SECTION_LINK_FALLBACK;
 };
@@ -166,13 +166,13 @@ const fetchEventPosts = async (): Promise<{
     console.warn("[Events] CMS unavailable, falling back to mock data", error);
 
     const mockPosts = MOCK_HOME_POSTS.filter((item) =>
-      item.categories.some((category) => isEventCategoryId(category.id)),
+      item.page_configs.some((category) => isEventCategoryId(category.id)),
     );
     const mockSectionLink =
       mockPosts
-        .flatMap((item) => item.categories)
-        .find((category) => isEventCategoryId(category.id) && category.url !== "#")
-        ?.url ?? SECTION_LINK_FALLBACK;
+        .flatMap((item) => item.page_configs)
+        .find((category) => isEventCategoryId(category.id) && category.path !== "#")
+        ?.path ?? SECTION_LINK_FALLBACK;
 
     return {
       posts: pickUpcomingEvents(mockPosts.map((item) => ({
@@ -186,7 +186,7 @@ const fetchEventPosts = async (): Promise<{
         contentText: item.contentText,
         summary: item.summary,
         excerpt: stripHtml(item.contentText || item.summary),
-        categoryName: item.categories[0]?.name ?? "",
+        categoryName: item.page_configs[0]?.name ?? "",
         thumbnail: item.thumbnail,
       })), Date.now()),
       sectionLink: mockSectionLink,

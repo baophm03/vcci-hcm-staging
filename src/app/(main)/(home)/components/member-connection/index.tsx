@@ -30,7 +30,7 @@ const CONNECTION_POSTS_PARAMS = {
   sortOrder: "desc",
   priorityFeatured: false,
   filters: [
-    `category.id==${KET_NOI_HOI_VIEN_CATEGORY_ID}`,
+    `page_config.id==${KET_NOI_HOI_VIEN_CATEGORY_ID}`,
     "is_hidden==false",
     "is_active==true",
     "type==news",
@@ -62,7 +62,7 @@ const toConnectionPost = (post: RawConnectionPost): MemberConnectionPost => {
     ),
     createdAt: String(post.created_at ?? ""),
     publishedAt: String(post.published_at ?? post.published_at ?? post.created_at ?? ""),
-    categoryName: String(post.categories?.[0]?.name ?? ""),
+    categoryName: String(post.page_configs?.[0]?.name ?? ""),
     thumbnail: { url: resolvePostThumbnail(post), alt: title },
   };
 };
@@ -70,17 +70,17 @@ const toConnectionPost = (post: RawConnectionPost): MemberConnectionPost => {
 /** Link danh mục Kết nối hội viên từ chính posts, fallback nếu không có. */
 const resolveSectionLink = (posts: RawConnectionPost[]) => {
   for (const post of posts) {
-    const category = post.categories?.find(
-      (item) => item?.id === KET_NOI_HOI_VIEN_CATEGORY_ID && item?.url && item.url !== "#",
+    const category = post.page_configs?.find(
+      (item) => item?.id === KET_NOI_HOI_VIEN_CATEGORY_ID && item?.path && item.path !== "#",
     );
-    if (category?.url) return normalizeLink(category.url, SECTION_LINK_FALLBACK);
+    if (category?.path) return normalizeLink(category.path, SECTION_LINK_FALLBACK);
   }
   return SECTION_LINK_FALLBACK;
 };
 
 const toMockConnectionPosts = (): MemberConnectionPost[] =>
   MOCK_HOME_POSTS.filter((item) =>
-    item.categories.some((category) => category.id === KET_NOI_HOI_VIEN_CATEGORY_ID),
+    item.page_configs.some((category) => category.id === KET_NOI_HOI_VIEN_CATEGORY_ID),
   )
     .slice(0, PAGE_SIZE)
     .map((item) => ({
@@ -89,7 +89,7 @@ const toMockConnectionPosts = (): MemberConnectionPost[] =>
       externalLink: item.externalLink,
       createdAt: item.createdAt,
       publishedAt: item.publishedAt,
-      categoryName: item.categories[0]?.name ?? "",
+      categoryName: item.page_configs[0]?.name ?? "",
       thumbnail: item.thumbnail,
     }));
 

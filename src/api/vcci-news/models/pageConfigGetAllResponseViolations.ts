@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type DeleteApiV10PostCategoryPostIdParams = {
-category_id: string;
-};
+/**
+ * @nullable
+ */
+export type PageConfigGetAllResponseViolations = { [key: string]: unknown } | null;

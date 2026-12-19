@@ -28,5 +28,7 @@ export interface PostMutate {
   participation_fee?: string;
   content_structure?: PostMutateContentStructure;
   event_dates?: PostMutateEventDates;
+  /** Danh sách trang gắn bài viết (phần tử đầu là trang chính). [] để gỡ hết. */
+  page_config_ids?: string[];
   check?: boolean;
 }

@@ -72,7 +72,7 @@ const toNewsPostItem = (post: RawNewsPost): NewsPostItem => {
     ),
     createdAt: String(post.created_at ?? ""),
     publishedAt: String(post.published_at ?? post.published_at ?? post.created_at ?? ""),
-    categoryName: String(post.categories?.[0]?.name ?? ""),
+    categoryName: String(post.page_configs?.[0]?.name ?? ""),
     thumbnail: { url: resolvePostThumbnail(post), alt: title },
   };
 };
@@ -84,14 +84,14 @@ const resolveSectionLink = (
   aliases: readonly string[],
 ) => {
   for (const post of posts) {
-    const category = post.categories?.find(
+    const category = post.page_configs?.find(
       (item) =>
         item?.id === categoryId &&
-        item?.url &&
-        item.url !== "#" &&
-        item.url !== "/",
+        item?.path &&
+        item.path !== "#" &&
+        item.path !== "/",
     );
-    if (category?.url) return normalizeLink(category.url, NEWS_SECTION_LINK_FALLBACK);
+    if (category?.path) return normalizeLink(category.path, NEWS_SECTION_LINK_FALLBACK);
   }
 
   // Fallback: khớp theo tên/slug alias.
@@ -106,17 +106,16 @@ const resolveSectionLink = (
       .replace(/^-+|-+$/g, ""),
   );
   for (const post of posts) {
-    const category = post.categories?.find(
+    const category = post.page_configs?.find(
       (item) =>
-        item?.url &&
-        item.url !== "#" &&
-        item.url !== "/" &&
+        item?.path &&
+        item.path !== "#" &&
+        item.path !== "/" &&
         aliasSlugs.some((slug) =>
-          (item.slug ?? "").toLowerCase().includes(slug) ||
-          item.url!.toLowerCase().includes(slug),
+          item.path!.toLowerCase().includes(slug),
         ),
     );
-    if (category?.url) return normalizeLink(category.url, NEWS_SECTION_LINK_FALLBACK);
+    if (category?.path) return normalizeLink(category.path, NEWS_SECTION_LINK_FALLBACK);
   }
 
   return NEWS_SECTION_LINK_FALLBACK;
@@ -127,7 +126,7 @@ const matchesNewsAliases = (
   categoryId: string,
   aliases: readonly string[],
 ) =>
-  item.categories.some(
+  item.page_configs.some(
     (category) =>
       category.id === categoryId ||
       aliases.some((alias) => category.name.toLowerCase() === alias.toLowerCase()),
@@ -157,7 +156,7 @@ const toNewsTabResult = (
         contentText: item.contentText,
         createdAt: item.createdAt,
         publishedAt: item.publishedAt,
-        categoryName: item.categories[0]?.name ?? "",
+        categoryName: item.page_configs[0]?.name ?? "",
         thumbnail: item.thumbnail,
       })),
       sectionLink: NEWS_SECTION_LINK_FALLBACK,
@@ -182,7 +181,7 @@ function useNewsTabPosts(key: NewsCategoryKey) {
       sortOrder: "desc",
       priorityFeatured: false,
       filters: [
-        `category.id==${categoryId}`,
+        `page_config.id==${categoryId}`,
         "is_hidden==false",
         "is_active==true",
         "type==news",

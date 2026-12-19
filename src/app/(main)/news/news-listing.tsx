@@ -133,7 +133,7 @@ export default function NewsListing() {
                     const date = formatPostDate(
                       item.published_at ?? item.published_at ?? item.created_at,
                     );
-                    const categoryName = item.categories?.[0]?.name ?? "";
+                    const categoryName = item.page_configs?.[0]?.name ?? "";
                     const excerpt = stripHtml(item.summary) || "";
 
                     return (

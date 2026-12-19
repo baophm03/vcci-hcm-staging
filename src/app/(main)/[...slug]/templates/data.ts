@@ -3,20 +3,20 @@ import Links from "@/links";
 import type {
   DynamicCategoryMenuItem,
   DynamicCategoryRouteItem,
-  DynamicCategoryType,
+  DynamicPageConfigRouteItem,
 } from "./types";
 import type {
   DynamicPostContentSection,
   DynamicPostItem,
+  DynamicPostPageConfigItem,
   DynamicPostThumbnail,
   DynamicPostUser,
 } from "@/api/vcci-news/types/post";
 
-type RawPostCategory = {
+type RawPostPageConfig = {
   id?: string | null;
   name?: string | null;
-  slug?: string | null;
-  url?: string | null;
+  path?: string | null;
   type?: string | null;
 };
 
@@ -69,7 +69,7 @@ type RawPostItem = {
   status?: string | null;
   type?: string | null;
   thumbnail?: RawPostThumbnail | null;
-  categories?: RawPostCategory[] | null;
+  page_configs?: RawPostPageConfig[] | null;
   creator?: RawPostUser;
   editor?: RawPostUser;
   content_structure?: {
@@ -138,11 +138,6 @@ const getSlugFromPath = (value?: string | null) => {
   } catch {
     return lastSegment.trim();
   }
-};
-
-const normalizeCategoryType = (value?: string | null): DynamicCategoryType | null => {
-  if (value === "category" || value === "page" || value === "news") return value;
-  return null;
 };
 
 const sortCategories = (items: DynamicCategoryRouteItem[]) =>
@@ -238,14 +233,13 @@ export const mapPost = (item: RawPostItem): DynamicPostItem => ({
   status: String(item.status ?? ""),
   type: String(item.type ?? ""),
   thumbnail: (item.thumbnail ?? null) as DynamicPostThumbnail,
-  categories: (item.categories ?? [])
-    .filter((category) => category?.id && category?.name)
-    .map((category) => ({
-      id: String(category.id),
-      name: String(category.name),
-      slug: String(category.slug ?? ""),
-      url: normalizePath(category.url),
-      type: String(category.type ?? ""),
+  page_configs: (item.page_configs ?? [])
+    .filter((pageConfig) => pageConfig?.id && pageConfig?.name)
+    .map((pageConfig) => ({
+      id: String(pageConfig.id),
+      name: String(pageConfig.name),
+      path: normalizePath(pageConfig.path),
+      type: String(pageConfig.type ?? ""),
     })),
   content_structure: {
     post_content: mapPostContentSections(item),
@@ -337,49 +331,21 @@ export async function fetchDynamicPostBySlug(path: string) {
   return result.rows[0] ?? null;
 }
 
-export function findDisplayCategoryForPost(
+/**
+ * Trang dùng để hiển thị nhãn cho bài viết: ưu tiên trang đang xem, sau đó trang chính (gắn đầu tiên).
+ */
+export function findDisplayPageForPost(
   post: DynamicPostItem | null,
-  activeCategory: DynamicCategoryRouteItem | null,
-  categories: DynamicCategoryRouteItem[] = [],
-) {
+  activePage?: Pick<DynamicPageConfigRouteItem, "id" | "name" | "path" | "type"> | null,
+): DynamicPostPageConfigItem | null {
   if (!post) return null;
 
-  if (activeCategory) {
-    const matchedPostCategory =
-      post.categories.find((item) => item.id === activeCategory.id) ??
-      post.categories.find((item) => normalizePath(item.url) === normalizePath(activeCategory.url));
-
-    if (matchedPostCategory) {
-      return {
-        id: matchedPostCategory.id,
-        name: matchedPostCategory.name,
-        url: normalizePath(matchedPostCategory.url),
-        type: matchedPostCategory.type,
-      };
-    }
-
-    const matchedTreeCategory = categories.find((item) => item.id === activeCategory.id);
-    if (matchedTreeCategory) {
-      return {
-        id: matchedTreeCategory.id,
-        name: matchedTreeCategory.name,
-        url: normalizePath(matchedTreeCategory.url),
-        type: matchedTreeCategory.type,
-      };
-    }
-  }
-
-  const firstCategory = post.categories[0];
-  if (firstCategory) {
-    return {
-      id: firstCategory.id,
-      name: firstCategory.name,
-      url: normalizePath(firstCategory.url),
-      type: firstCategory.type,
-    };
-  }
-
-  return null;
+  const matched = activePage ? post.page_configs.find((item) => item.id === activePage.id) : undefined;
+  if (matched) return matched;
+  if (post.page_configs[0]) return post.page_configs[0];
+  return activePage
+    ? { id: activePage.id, name: activePage.name, path: normalizePath(activePage.path), type: activePage.type }
+    : null;
 }
 
 export function buildDynamicCategoryMenu(
@@ -546,8 +512,8 @@ export function getDynamicPostBodyHtml(post: DynamicPostItem | null) {
   return structuredContent || post.summary?.trim() || "";
 }
 
-export function matchesDynamicPostCategory(post: DynamicPostItem, categoryId: string) {
-  return post.categories.some((category) => category.id === categoryId);
+export function matchesDynamicPostPage(post: DynamicPostItem, pageConfigId: string) {
+  return post.page_configs.some((pageConfig) => pageConfig.id === pageConfigId);
 }
 
 export function isDynamicPostVisible(post: DynamicPostItem) {

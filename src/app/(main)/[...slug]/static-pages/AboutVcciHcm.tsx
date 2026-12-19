@@ -103,7 +103,7 @@ type AboutVcciHcmProps = {
 
 export default function AboutVcciHcm({ post, category, allCategories }: AboutVcciHcmProps) {
   const tinVcciFilters = [
-    `category.id==${TIN_VCCI_CATEGORY_ID}`,
+    `page_config.id==${TIN_VCCI_CATEGORY_ID}`,
     "is_hidden==false",
     "is_active==true",
     "type==news",

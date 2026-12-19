@@ -9,7 +9,7 @@ import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 
 type InformationPageProps = {
   post: DynamicPostItem;
-  category: DynamicCategoryRouteItem;
+  category: DynamicCategoryRouteItem | null;
   allCategories: DynamicCategoryRouteItem[];
 };
 

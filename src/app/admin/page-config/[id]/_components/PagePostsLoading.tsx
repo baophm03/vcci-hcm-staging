@@ -5,7 +5,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-export function HeaderCategoryPostsLoading() {
+export function PagePostsLoading() {
   return Array.from({ length: 3 }).map((_, index) => (
     <TableRow
       key={`loading-${index}`}

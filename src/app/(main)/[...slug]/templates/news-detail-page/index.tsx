@@ -3,7 +3,7 @@
 import dayjs from "dayjs";
 import { EventsCalendar } from "@/components/base/events-calendar";
 import SidebarAdvertisements from "@/components/shared/sidebar-advertisements";
-import { findDisplayCategoryForPost } from "../data";
+import { findDisplayPageForPost } from "../data";
 import { renderPostSummary } from "./components/post-summary-content";
 import PostContent from "@/components/shared/post-content";
 import { PostTextSection } from "@/components/shared/post-content/components/text-section";
@@ -14,16 +14,14 @@ import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 type NewsDetailPageProps = {
   post: DynamicPostItem;
   category: DynamicCategoryRouteItem | null;
-  allCategories: DynamicCategoryRouteItem[];
 };
 
 export default function NewsDetailPage({
   post,
   category,
-  allCategories,
 }: NewsDetailPageProps) {
   const publishedDate = dayjs(post.published_at ?? post.published_at ?? post.created_at).format("DD/MM/YYYY");
-  const primaryCategory = findDisplayCategoryForPost(post, category, allCategories)?.name || category?.name || "Tin tức";
+  const primaryCategory = findDisplayPageForPost(post)?.name || category?.name || "Tin tức";
 
   return (
     <div className="min-h-screen bg-white">

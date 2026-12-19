@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ChevronDown,
+  FileStack,
   ImagePlus,
   Layers,
   LayoutDashboard,
@@ -62,6 +63,11 @@ const navigation: NavItem[] = [
     name: "Cấu hình danh mục",
     href: "/admin/header-config",
     icon: Layers,
+  },
+  {
+    name: "Cấu hình trang",
+    href: "/admin/page-config",
+    icon: FileStack,
   },
   {
     name: "Quản lý bài viết",

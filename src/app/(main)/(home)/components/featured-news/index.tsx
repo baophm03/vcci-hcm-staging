@@ -52,7 +52,7 @@ const toFeaturedNewsItem = (post: RawPostWithContentAndThumbnail): FeaturedNewsI
     ),
     createdAt: String(post.created_at ?? ""),
     publishedAt: String(post.published_at ?? post.published_at ?? post.created_at ?? ""),
-    categoryName: String(post.categories?.[0]?.name ?? ""),
+    categoryName: String(post.page_configs?.[0]?.name ?? ""),
     thumbnail: { url: resolvePostThumbnail(post), alt: title },
   };
 };
@@ -60,10 +60,10 @@ const toFeaturedNewsItem = (post: RawPostWithContentAndThumbnail): FeaturedNewsI
 /** Link danh mục Tin VCCI lấy từ chính danh sách posts, fallback nếu không có. */
 const resolveSectionLink = (posts: RawPostWithContentAndThumbnail[]) => {
   for (const post of posts) {
-    const category = post.categories?.find(
-      (item) => item?.id === TIN_VCCI_CATEGORY_ID && item?.url && item.url !== "#",
+    const category = post.page_configs?.find(
+      (item) => item?.id === TIN_VCCI_CATEGORY_ID && item?.path && item.path !== "#",
     );
-    if (category?.url) return normalizeLink(category.url, SECTION_LINK_FALLBACK);
+    if (category?.path) return normalizeLink(category.path, SECTION_LINK_FALLBACK);
   }
   return SECTION_LINK_FALLBACK;
 };
@@ -91,9 +91,9 @@ const fetchFeaturedNewsPosts = async (): Promise<{
     ).slice(0, PAGE_SIZE);
     const mockSectionLink =
       mockPosts
-        .flatMap((item) => item.categories)
-        .find((category) => category.id === TIN_VCCI_CATEGORY_ID && category.url !== "#")
-        ?.url ?? SECTION_LINK_FALLBACK;
+        .flatMap((item) => item.page_configs)
+        .find((category) => category.id === TIN_VCCI_CATEGORY_ID && category.path !== "#")
+        ?.path ?? SECTION_LINK_FALLBACK;
 
     return {
       posts: mockPosts.map((item) => ({
@@ -102,7 +102,7 @@ const fetchFeaturedNewsPosts = async (): Promise<{
         externalLink: item.externalLink,
         createdAt: item.createdAt,
         publishedAt: item.publishedAt,
-        categoryName: item.categories[0]?.name ?? "",
+        categoryName: item.page_configs[0]?.name ?? "",
         thumbnail: item.thumbnail,
       })),
       sectionLink: mockSectionLink,

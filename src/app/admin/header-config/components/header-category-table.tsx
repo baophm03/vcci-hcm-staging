@@ -199,8 +199,6 @@ export function HeaderCategoryTable({
               const isProtectedHomeCategory = item.id === PROTECTED_HOME_CATEGORY_ID;
               const canCreateChild =
                 !isProtectedHomeCategory && !item.parent_id && item.type === "category";
-              const canManagePosts =
-                !isProtectedHomeCategory && (item.type === "page" || item.type === "news");
               return (
                 <AdminRowActions
                   actions={[
@@ -210,15 +208,6 @@ export function HeaderCategoryTable({
                           kind: "edit" as const,
                           label: "Chỉnh sửa danh mục",
                           onClick: () => onEdit(item),
-                        },
-                      ]
-                      : []),
-                    ...(canManagePosts
-                      ? [
-                        {
-                          kind: "manage" as const,
-                          label: "Quản lý bài viết",
-                          href: `/admin/header-config/${item.id}`,
                         },
                       ]
                       : []),

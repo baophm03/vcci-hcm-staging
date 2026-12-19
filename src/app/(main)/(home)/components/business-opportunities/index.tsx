@@ -20,7 +20,7 @@ const SECTION_PARAMS = {
   sortOrder: "desc",
   priorityFeatured: false,
   filters: [
-    `category.id==${CATEGORY_ID}`,
+    `page_config.id==${CATEGORY_ID}`,
     "is_hidden==false",
     "is_active==true",
     "type==news",
@@ -54,9 +54,9 @@ const toBusinessOpportunityItem = (post: RawPost): BusinessOpportunityItem => {
 
 /** Đọc URL category "Cơ hội kinh doanh" từ bài viết đầu tiên (nếu có). */
 const resolveSectionLink = (posts: RawPost[]) => {
-  const categoryUrl = posts[0]?.categories?.find(
-    (category) => category?.url && category.url !== "#",
-  )?.url;
+  const categoryUrl = posts[0]?.page_configs?.find(
+    (category) => category?.path && category.path !== "#",
+  )?.path;
 
   return categoryUrl ? normalizeLink(categoryUrl) : SECTION_LINK_FALLBACK;
 };
@@ -84,7 +84,7 @@ const fetchBusinessOpportunityPosts = async (): Promise<{
     );
 
     const mockPosts = MOCK_HOME_POSTS.filter((item) =>
-      item.categories.some((category) => category.id === CATEGORY_ID),
+      item.page_configs.some((category) => category.id === CATEGORY_ID),
     );
 
     return {
@@ -96,9 +96,9 @@ const fetchBusinessOpportunityPosts = async (): Promise<{
         publishedAt: item.publishedAt,
       })),
       sectionLink:
-        mockPosts[0]?.categories.find(
-          (category) => category.id === CATEGORY_ID && category.url !== "#",
-        )?.url ?? SECTION_LINK_FALLBACK,
+        mockPosts[0]?.page_configs.find(
+          (category) => category.id === CATEGORY_ID && category.path !== "#",
+        )?.path ?? SECTION_LINK_FALLBACK,
     };
   }
 };

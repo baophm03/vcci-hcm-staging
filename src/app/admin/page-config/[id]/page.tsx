@@ -22,30 +22,25 @@ import {
   useDeleteApiV10PostId,
   useGetApiV10Post,
 } from "@/api/vcci-news/endpoints/post";
-import { useGetApiV10CategoryTree } from "@/api/vcci-news/endpoints/category";
+import { useGetApiV10PageConfigId } from "@/api/vcci-news/endpoints/page-config";
 import {
   ADMIN_NEWS_TYPE_LABELS,
   type AdminNewsItem,
 } from "@/api/vcci-news/types/post";
-import { normalizeUser } from "@/lib/utils/cms-user";
-import { normalizeDateTimeInput } from "@/lib/utils/datetime";
-import { parsePostContent, parseLegacyPostContent } from "@/lib/utils/post-content";
-import links from "@/links";
-import type { HeaderCategoryTreeItem } from "@/api/vcci-news/types/header-config";
-import { HeaderCategoryPostsLoading } from "./_components/HeaderCategoryPostsLoading";
-import {
-  PAGE_SIZE,
-  flattenTree,
-  formatDateTime,
-} from "./_components/utils";
+import { mapPostRowToAdminNewsItem } from "@/lib/utils/admin-news";
+import { PAGE_CONFIG_TYPE_LABELS } from "../_components/types";
+import { PagePostsLoading } from "./_components/PagePostsLoading";
+import { PAGE_SIZE, formatDateTime } from "./_components/utils";
 
-export default function HeaderCategoryPostsPage() {
+export default function PageConfigPostsPage() {
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const categoryId = String(params.categoryId ?? "");
-  const { data: treeResponse, isLoading: isTreeLoading } = useGetApiV10CategoryTree();
+  const pageConfigId = String(params.id ?? "");
+  const pageConfigQuery = useGetApiV10PageConfigId(pageConfigId, {
+    query: { enabled: Boolean(pageConfigId) },
+  });
   const { mutateAsync: deletePost, isPending: isDeletingPost } = useDeleteApiV10PostId();
   const [search, setSearch] = useState(() => searchParams.get("q") ?? "");
   const [deleteTarget, setDeleteTarget] = useState<AdminNewsItem | null>(null);
@@ -58,11 +53,11 @@ export default function HeaderCategoryPostsPage() {
   const apiFilters = useMemo(() => {
     const keyword = search.trim();
     const filters = [
-      `category.id==${categoryId}`,
+      `page_config.id==${pageConfigId}`,
       keyword ? `title@=${keyword}|slug@=${keyword}` : "",
     ].filter(Boolean).join(",");
     return filters.trim() || undefined;
-  }, [categoryId, search]);
+  }, [pageConfigId, search]);
 
   const postsQuery = useGetApiV10Post({
     page,
@@ -74,54 +69,13 @@ export default function HeaderCategoryPostsPage() {
 
   const postsResponse = (postsQuery.data ?? {}) as { responseData?: { rows?: any[]; count?: number } };
   const items: AdminNewsItem[] = useMemo(
-    () =>
-      (postsResponse.responseData?.rows ?? []).map((item: any): AdminNewsItem => {
-        const structuredContent = parsePostContent(item.content_structure);
-        const postContent = structuredContent.length > 0 ? structuredContent : parseLegacyPostContent(item.content);
-        const categories = Array.isArray(item.categories) ? item.categories : [];
-        const primaryCategory = categories[0] ?? null;
-        const primaryCategoryType = primaryCategory?.type ?? null;
-        return {
-          id: item.id ?? "",
-          title: item.title ?? "",
-          slug: item.slug ?? "",
-          summary: item.summary ?? "",
-          type: item.type === "page" || primaryCategoryType === "post" || primaryCategoryType === "page" ? "baiviettrang" : "tintuc",
-          header_category_id: primaryCategory?.id ?? "",
-          category_ids: categories.map((c: any) => c.id),
-          tagsearch_values: [],
-          is_featured: Boolean(item.is_featured),
-          thumbnail: item.thumbnail?.id ? {
-            id: item.thumbnail.id,
-            name: item.thumbnail.original ?? item.thumbnail.path ?? "thumbnail",
-            alt: item.thumbnail.original ?? item.thumbnail.path ?? "thumbnail",
-            url: links.resolveImageUrl(item.thumbnail.path),
-          } : null,
-          is_hidden: Boolean(item.is_hidden),
-          created_at: item.created_at ?? "",
-          updated_at: item.updated_at ?? "",
-          published_at: normalizeDateTimeInput(item.published_at ?? item.published_at),
-          expired_at: normalizeDateTimeInput(item.expired_at),
-          started_at: normalizeDateTimeInput(item.started_at),
-          ended_at: normalizeDateTimeInput(item.ended_at),
-          registration_deadline: normalizeDateTimeInput(item.registration_deadline),
-          location: item.location ?? "",
-          participation_fee: item.participation_fee ?? "",
-          event_dates: Array.isArray(item.event_dates) ? item.event_dates.filter((d: any): d is string => typeof d === "string") : [],
-          post_content: postContent,
-          creator: normalizeUser(item.creator),
-          editor: normalizeUser(item.editor),
-        };
-      }),
+    () => (postsResponse.responseData?.rows ?? []).map((item: any) => mapPostRowToAdminNewsItem(item)),
     [postsResponse.responseData],
   );
   const total = postsResponse.responseData?.count ?? 0;
 
-  const headerTree: HeaderCategoryTreeItem[] = useMemo(
-    () => (treeResponse?.responseData ?? []) as unknown as HeaderCategoryTreeItem[],
-    [treeResponse],
-  );
-  const ready = !isTreeLoading && !postsQuery.isLoading;
+  const pageConfig = pageConfigQuery.data?.responseData ?? null;
+  const ready = !pageConfigQuery.isLoading && !postsQuery.isLoading;
 
   const listQueryString = useMemo(() => {
     const nextParams = new URLSearchParams();
@@ -142,29 +96,12 @@ export default function HeaderCategoryPostsPage() {
     [listQueryString, pathname],
   );
 
-  const flatCategories = useMemo(() => {
-    return flattenTree(headerTree);
-  }, [headerTree]);
-
-  const category = useMemo(
-    () => flatCategories.find((item) => item.id === categoryId) ?? null,
-    [categoryId, flatCategories],
-  );
-
-  const canManagePosts = Boolean(
-    category && (category.type === "page" || category.type === "news"),
-  );
-
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const isSinglePostCategory = category?.type === "page";
-  const createHref = `/admin/news/new`;
+  const createHref = `/admin/news/new?pageConfigId=${pageConfigId}`;
 
   useEffect(() => {
-    if (!ready) return;
-    if (!category || !canManagePosts) {
-      router.replace("/admin/header-config");
-    }
-  }, [canManagePosts, category, ready, router]);
+    if (ready && !pageConfig) router.replace("/admin/page-config");
+  }, [pageConfig, ready, router]);
 
   useEffect(() => {
     const nextPath = listQueryString ? `${pathname}?${listQueryString}` : pathname;
@@ -229,10 +166,10 @@ export default function HeaderCategoryPostsPage() {
     }
   };
 
-  if (!ready || !category || !canManagePosts) {
+  if (!ready || !pageConfig) {
     return (
       <div className="rounded-2xl border border-[#063e8e]/15 bg-white p-8 text-center text-sm text-gray-700 shadow-sm">
-        Đang tải dữ liệu danh mục...
+        Đang tải dữ liệu trang...
       </div>
     );
   }
@@ -247,43 +184,43 @@ export default function HeaderCategoryPostsPage() {
           asChild
           className="border-[#063e8e]/15 bg-white text-gray-700 hover:bg-[#063e8e]/10 hover:text-[#063e8e]"
         >
-          <Link href="/admin/header-config">
+          <Link href="/admin/page-config">
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
 
         <div>
           <h1 className="text-xl font-semibold text-[#063e8e]">
-            Quản lý bài viết: {category.name}
+            Quản lý bài viết: {pageConfig.name}
           </h1>
           <p className="text-sm text-gray-700">
-            {isSinglePostCategory
-              ? "Danh mục bài viết trang chỉ quản lý một bài viết duy nhất thuộc danh mục hiển thị này."
-              : "Quản lý toàn bộ bài viết thuộc danh mục hiển thị tương ứng trong quản lý bài viết."}
+            <span className="font-mono">{pageConfig.path}</span> · {PAGE_CONFIG_TYPE_LABELS[pageConfig.type]}
+            {pageConfig.type === "content"
+              ? " — trang có đúng 1 bài sẽ hiển thị chi tiết bài, nhiều bài sẽ hiển thị danh sách."
+              : " — giao diện thiết kế sẵn, có thể dùng nội dung bài viết gắn vào."}
           </p>
         </div>
       </div>
 
-      {category.type === "news" ? <AdminStatsGrid items={stats} /> : null}
+      <AdminStatsGrid items={stats} />
 
       <AdminTableLayout
         searchValue={search}
-        searchPlaceholder="Tìm kiếm bài viết thuộc danh mục..."
-        actionLabel={isSinglePostCategory ? "Thêm bài viết trang" : "Thêm bài viết"}
+        searchPlaceholder="Tìm kiếm bài viết thuộc trang..."
+        actionLabel="Thêm bài viết"
         actionIcon={<Plus className="mr-2 h-4 w-4" />}
-        actionDisabled={isSinglePostCategory && total >= 1}
         onSearchChange={setSearch}
         onActionClick={() =>
-          router.push(`${createHref}?returnTo=${encodeURIComponent(listPath)}`)
+          router.push(`${createHref}&returnTo=${encodeURIComponent(listPath)}`)
         }
       >
         <AdminDataTable
           rows={items}
           getRowKey={(item) => item.id}
           isLoading={!ready}
-          loadingRows={<HeaderCategoryPostsLoading />}
+          loadingRows={<PagePostsLoading />}
           emptyText={
-            total === 0 ? "Danh mục này chưa có bài viết nào." : "Không có bài viết nào phù hợp."
+            total === 0 ? "Trang này chưa có bài viết nào." : "Không có bài viết nào phù hợp."
           }
           tableClassName="min-w-[900px] table-fixed"
           columns={[

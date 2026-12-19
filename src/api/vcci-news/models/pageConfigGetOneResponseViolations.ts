@@ -6,9 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type PostApiV10PostCategory200AllOfResponseData = {
-  post_id?: string;
-  category_id?: string;
-  created_at?: string;
-  created_by?: string;
-};
+/**
+ * @nullable
+ */
+export type PageConfigGetOneResponseViolations = { [key: string]: unknown } | null;

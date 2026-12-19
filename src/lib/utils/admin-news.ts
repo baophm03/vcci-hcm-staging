@@ -1,8 +1,13 @@
 import { toCmsSlug } from "@/lib/utils/cms-slug";
+import { normalizeUser } from "@/lib/utils/cms-user";
+import { normalizeDateTimeInput } from "@/lib/utils/datetime";
+import { parseLegacyPostContent, parsePostContent } from "@/lib/utils/post-content";
+import links from "@/links";
 import {
   ADMIN_NEWS_TYPE_OPTIONS,
   type AdminNewsFormValues,
   type AdminNewsItem,
+  type AdminNewsPageConfigRef,
   type AdminNewsType,
 } from "@/api/vcci-news/types/post";
 
@@ -11,8 +16,7 @@ export const EMPTY_ADMIN_NEWS_FORM: AdminNewsFormValues = {
   slug: "",
   summary: "",
   type: "tintuc",
-  header_category_id: "",
-  category_ids: [],
+  page_config_ids: [],
   tagsearch_values: [],
   is_featured: false,
   thumbnail: null,
@@ -62,7 +66,7 @@ export function cloneAdminNewsFormValues(item?: AdminNewsItem | null): AdminNews
   if (!item) {
     return {
       ...EMPTY_ADMIN_NEWS_FORM,
-      category_ids: [],
+      page_config_ids: [],
       tagsearch_values: [],
       post_content: [],
     };
@@ -73,8 +77,7 @@ export function cloneAdminNewsFormValues(item?: AdminNewsItem | null): AdminNews
     slug: item.slug,
     summary: item.summary,
     type: item.type,
-    header_category_id: item.header_category_id,
-    category_ids: [...item.category_ids],
+    page_config_ids: [...item.page_config_ids],
     tagsearch_values: [...(item.tagsearch_values ?? [])],
     is_featured: item.is_featured ?? false,
     thumbnail: item.thumbnail ? { ...item.thumbnail } : null,
@@ -97,5 +100,55 @@ export function cloneAdminNewsFormValues(item?: AdminNewsItem | null): AdminNews
         image: { ...image.image },
       })),
     })),
+  };
+}
+
+const toPageConfigRefs = (value: unknown): AdminNewsPageConfigRef[] =>
+  (Array.isArray(value) ? value : [])
+    .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object")
+    .map((item) => ({
+      id: String(item.id ?? ""),
+      name: String(item.name ?? ""),
+      path: String(item.path ?? ""),
+      type: String(item.type ?? ""),
+    }))
+    .filter((item) => item.id);
+
+/** Map 1 post từ API (GET /post, GET /post/{id}) sang AdminNewsItem cho màn quản trị. */
+export function mapPostRowToAdminNewsItem(item: any, tagsearchValues: string[] = []): AdminNewsItem {
+  const structuredContent = parsePostContent(item.content_structure);
+  const postContent = structuredContent.length > 0 ? structuredContent : parseLegacyPostContent(item.content);
+  const pageConfigs = toPageConfigRefs(item.page_configs);
+
+  return {
+    id: item.id ?? "",
+    title: item.title ?? "",
+    slug: item.slug ?? "",
+    summary: item.summary ?? "",
+    type: item.type === "page" ? "baiviettrang" : "tintuc",
+    page_config_ids: pageConfigs.map((page) => page.id),
+    page_configs: pageConfigs,
+    tagsearch_values: tagsearchValues,
+    is_featured: Boolean(item.is_featured),
+    thumbnail: item.thumbnail?.id ? {
+      id: item.thumbnail.id,
+      name: item.thumbnail.original ?? item.thumbnail.path ?? "thumbnail",
+      alt: item.thumbnail.original ?? item.thumbnail.path ?? "thumbnail",
+      url: links.resolveImageUrl(item.thumbnail.path),
+    } : null,
+    is_hidden: Boolean(item.is_hidden),
+    created_at: item.created_at ?? "",
+    updated_at: item.updated_at ?? "",
+    published_at: normalizeDateTimeInput(item.published_at),
+    expired_at: normalizeDateTimeInput(item.expired_at),
+    started_at: normalizeDateTimeInput(item.started_at),
+    ended_at: normalizeDateTimeInput(item.ended_at),
+    registration_deadline: normalizeDateTimeInput(item.registration_deadline),
+    location: item.location ?? "",
+    participation_fee: item.participation_fee ?? "",
+    event_dates: Array.isArray(item.event_dates) ? item.event_dates.filter((d: any): d is string => typeof d === "string") : [],
+    post_content: postContent,
+    creator: normalizeUser(item.creator),
+    editor: normalizeUser(item.editor),
   };
 }

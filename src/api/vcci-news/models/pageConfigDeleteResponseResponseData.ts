@@ -6,9 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type PostApiV10PostCategoryPostIdBulk200AllOfResponseDataItem = {
-  post_id?: string;
-  category_id?: string;
-  created_at?: string;
-  created_by?: string;
+export type PageConfigDeleteResponseResponseData = {
+  id: string;
 };
