@@ -73,7 +73,7 @@ const view = (module: Modules): PermissionCheck => ({ module, action: "VIEW" });
 export const ADMIN_ROUTE_PERMISSIONS: Record<string, PermissionCheck[]> = {
   "/admin/dashboard": [view("DASHBOARD")],
   "/admin/base-config": [view("SITE_INFORMATION"), view("LOGOS"), view("BANNERS")],
-  "/admin/header-config": [view("CATEGORIES")],
+  "/admin/header-config": [view("HEADER_CONFIGS")],
   "/admin/page-config": [view("PAGE_CONFIGS")],
   "/admin/news": [view("POSTS")],
   "/admin/tags": [view("TAGS")],

@@ -3,6 +3,9 @@
  * được module qua route group lồng `(main)/(home)`. Các component home tự định nghĩa
  * type mapper riêng và map shape của mock data này sang type của chúng.
  */
+import { toCmsSlug } from "@/lib/utils/cms-slug";
+import { postPath } from "@/lib/utils/route-path";
+
 export type HomePostPageConfig = {
   id: string;
   name: string;
@@ -13,7 +16,7 @@ export type HomePostPageConfig = {
 export type HomePostItem = {
   id: string;
   title: string;
-  externalLink: string;
+  path: string;
   summary: string;
   contentText: string;
   createdAt: string;
@@ -60,26 +63,14 @@ const CATEGORY_IDS = {
   lienKetNhanh: "d7f05384-b1b4-428e-b9b3-37e0e1b0cecd",
 } as const;
 
-const CATEGORY_URLS = {
-  tinVcci: "/thong-tin-truyen-thong/tin-vcci",
-  tinKinhTe: "/thong-tin-truyen-thong/tin-kinh-te",
-  chuyenDe: "/thong-tin-truyen-thong/chuyen-de",
-  suKien: "/hoat-dong/su-kien",
-  daoTao: "/hoat-dong/dao-tao",
-  coHoiKinhDoanh: "/hoat-dong/co-hoi-kinh-doanh",
-  chinhSachPhapLuat: "/thong-tin-truyen-thong/chinh-sach-phap-luat",
-  ketNoiHoiVien: "/hoi-vien/ket-noi-hoi-vien",
-  lienKetNhanh: "/lien-ket-nhanh",
-} as const;
-
 const HERO_IMAGE = "/home/Standard-Banner-1-2024.png.webp";
 const SIDE_IMAGE = "/home/eCarAid_web_banner_600x400.webp";
 const MEMBER_IMAGE = "/home/20-2048x1365.webp";
 
-const buildPageConfig = (id: string, name: string, path: string): HomePostPageConfig => ({
+const buildPageConfig = (id: string, name: string, slug: string): HomePostPageConfig => ({
   id,
   name,
-  path,
+  path: `/${slug}`,
   type: "content",
 });
 
@@ -91,7 +82,6 @@ type BuildPostParams = {
   categoryId: string;
   categoryName: string;
   categorySlug: string;
-  categoryUrl: string;
   thumbnailUrl: string;
   publishedAt: string;
   isFeatured?: boolean;
@@ -104,7 +94,7 @@ type BuildPostParams = {
 const buildPost = (params: BuildPostParams): HomePostItem => ({
   id: params.id,
   title: params.title,
-  externalLink: `/bai-viet/${params.id}`,
+  path: postPath(toCmsSlug(params.title)),
   summary: params.summary,
   contentText: params.content,
   createdAt: params.publishedAt,
@@ -121,7 +111,7 @@ const buildPost = (params: BuildPostParams): HomePostItem => ({
   status: "published",
   type: "news",
   eventDates: [],
-  page_configs: [buildPageConfig(params.categoryId, params.categoryName, params.categoryUrl)],
+  page_configs: [buildPageConfig(params.categoryId, params.categoryName, params.categorySlug)],
   thumbnail: {
     url: params.thumbnailUrl,
     alt: params.title,
@@ -188,7 +178,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.tinVcci,
     categoryName: "Tin VCCI",
     categorySlug: "tin-vcci",
-    categoryUrl: CATEGORY_URLS.tinVcci,
     thumbnailUrl: HERO_IMAGE,
     publishedAt: "2026-04-06T19:09:00.000Z",
     isFeatured: true,
@@ -212,7 +201,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.tinKinhTe,
     categoryName: "Tin Kinh tế",
     categorySlug: "tin-kinh-te",
-    categoryUrl: CATEGORY_URLS.tinKinhTe,
     thumbnailUrl: SIDE_IMAGE,
     publishedAt: "2026-04-05T19:39:00.000Z",
     isFeatured: true,
@@ -235,7 +223,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.chuyenDe,
     categoryName: "Chuyên đề",
     categorySlug: "chuyen-de",
-    categoryUrl: CATEGORY_URLS.chuyenDe,
     thumbnailUrl: HERO_IMAGE,
     publishedAt: "2026-03-25T16:09:00.000Z",
     isFeatured: true,
@@ -263,7 +250,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.tinVcci,
     categoryName: "Tin VCCI",
     categorySlug: "tin-vcci",
-    categoryUrl: CATEGORY_URLS.tinVcci,
     thumbnailUrl: HERO_IMAGE,
     publishedAt: "2026-04-06T19:09:00.000Z",
   }),
@@ -285,7 +271,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.tinVcci,
     categoryName: "Tin VCCI",
     categorySlug: "tin-vcci",
-    categoryUrl: CATEGORY_URLS.tinVcci,
     thumbnailUrl: SIDE_IMAGE,
     publishedAt: "2026-03-25T16:09:00.000Z",
   }),
@@ -306,7 +291,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.tinVcci,
     categoryName: "Tin VCCI",
     categorySlug: "tin-vcci",
-    categoryUrl: CATEGORY_URLS.tinVcci,
     thumbnailUrl: HERO_IMAGE,
     publishedAt: "2026-03-15T08:00:00.000Z",
   }),
@@ -333,7 +317,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.tinKinhTe,
     categoryName: "Tin Kinh tế",
     categorySlug: "tin-kinh-te",
-    categoryUrl: CATEGORY_URLS.tinKinhTe,
     thumbnailUrl: SIDE_IMAGE,
     publishedAt: "2026-04-05T19:39:00.000Z",
   }),
@@ -355,7 +338,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.tinKinhTe,
     categoryName: "Tin Kinh tế",
     categorySlug: "tin-kinh-te",
-    categoryUrl: CATEGORY_URLS.tinKinhTe,
     thumbnailUrl: HERO_IMAGE,
     publishedAt: "2026-03-28T10:00:00.000Z",
   }),
@@ -377,7 +359,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.tinKinhTe,
     categoryName: "Tin Kinh tế",
     categorySlug: "tin-kinh-te",
-    categoryUrl: CATEGORY_URLS.tinKinhTe,
     thumbnailUrl: SIDE_IMAGE,
     publishedAt: "2026-03-20T09:30:00.000Z",
   }),
@@ -403,7 +384,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.chuyenDe,
     categoryName: "Chuyên đề",
     categorySlug: "chuyen-de",
-    categoryUrl: CATEGORY_URLS.chuyenDe,
     thumbnailUrl: HERO_IMAGE,
     publishedAt: "2026-03-25T16:09:00.000Z",
   }),
@@ -425,7 +405,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.chuyenDe,
     categoryName: "Chuyên đề",
     categorySlug: "chuyen-de",
-    categoryUrl: CATEGORY_URLS.chuyenDe,
     thumbnailUrl: SIDE_IMAGE,
     publishedAt: "2026-03-12T11:00:00.000Z",
   }),
@@ -453,7 +432,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.suKien,
     categoryName: "Sự kiện",
     categorySlug: "su-kien",
-    categoryUrl: CATEGORY_URLS.suKien,
     thumbnailUrl: HERO_IMAGE,
     publishedAt: "2026-04-01T08:00:00.000Z",
     startedAt: "2026-08-20T08:00:00.000Z",
@@ -481,7 +459,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.suKien,
     categoryName: "Sự kiện",
     categorySlug: "su-kien",
-    categoryUrl: CATEGORY_URLS.suKien,
     thumbnailUrl: SIDE_IMAGE,
     publishedAt: "2026-03-15T09:00:00.000Z",
     startedAt: "2026-09-10T08:30:00.000Z",
@@ -514,7 +491,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.chinhSachPhapLuat,
     categoryName: "Thông tin Chính sách và Pháp luật",
     categorySlug: "thong-tin-chinh-sach-va-phap-luat",
-    categoryUrl: CATEGORY_URLS.chinhSachPhapLuat,
     thumbnailUrl: HERO_IMAGE,
     publishedAt: "2026-04-01T07:00:00.000Z",
   }),
@@ -539,7 +515,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.chinhSachPhapLuat,
     categoryName: "Thông tin Chính sách và Pháp luật",
     categorySlug: "thong-tin-chinh-sach-va-phap-luat",
-    categoryUrl: CATEGORY_URLS.chinhSachPhapLuat,
     thumbnailUrl: SIDE_IMAGE,
     publishedAt: "2026-03-18T10:00:00.000Z",
   }),
@@ -565,7 +540,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.lienKetNhanh,
     categoryName: "Liên kết nhanh",
     categorySlug: "lien-ket-nhanh",
-    categoryUrl: CATEGORY_URLS.lienKetNhanh,
     thumbnailUrl: HERO_IMAGE,
     publishedAt: "2026-03-01T08:00:00.000Z",
   }),
@@ -586,7 +560,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.lienKetNhanh,
     categoryName: "Liên kết nhanh",
     categorySlug: "lien-ket-nhanh",
-    categoryUrl: CATEGORY_URLS.lienKetNhanh,
     thumbnailUrl: SIDE_IMAGE,
     publishedAt: "2026-03-01T09:00:00.000Z",
   }),
@@ -613,7 +586,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.daoTao,
     categoryName: "Đào tạo",
     categorySlug: "dao-tao",
-    categoryUrl: CATEGORY_URLS.daoTao,
     thumbnailUrl: HERO_IMAGE,
     publishedAt: "2026-03-20T08:00:00.000Z",
   }),
@@ -636,7 +608,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.daoTao,
     categoryName: "Đào tạo",
     categorySlug: "dao-tao",
-    categoryUrl: CATEGORY_URLS.daoTao,
     thumbnailUrl: SIDE_IMAGE,
     publishedAt: "2026-03-15T09:00:00.000Z",
   }),
@@ -665,7 +636,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.coHoiKinhDoanh,
     categoryName: "Cơ hội kinh doanh",
     categorySlug: "co-hoi-kinh-doanh",
-    categoryUrl: CATEGORY_URLS.coHoiKinhDoanh,
     thumbnailUrl: HERO_IMAGE,
     publishedAt: "2026-03-25T08:00:00.000Z",
   }),
@@ -690,7 +660,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.coHoiKinhDoanh,
     categoryName: "Cơ hội kinh doanh",
     categorySlug: "co-hoi-kinh-doanh",
-    categoryUrl: CATEGORY_URLS.coHoiKinhDoanh,
     thumbnailUrl: SIDE_IMAGE,
     publishedAt: "2026-03-18T10:00:00.000Z",
   }),
@@ -719,7 +688,6 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
     categoryId: CATEGORY_IDS.ketNoiHoiVien,
     categoryName: "Kết nối hội viên",
     categorySlug: "ket-noi-hoi-vien",
-    categoryUrl: CATEGORY_URLS.ketNoiHoiVien,
     thumbnailUrl: MEMBER_IMAGE,
     publishedAt: "2026-03-20T08:00:00.000Z",
   }),
@@ -754,28 +722,25 @@ type ShortPostParams = {
 
 const CATEGORY_LABELS: Record<
   ShortPostParams["categoryKey"],
-  { name: string; slug: string; url: string }
+  { name: string; slug: string }
 > = {
-  tinVcci: { name: "Tin VCCI", slug: "tin-vcci", url: CATEGORY_URLS.tinVcci },
-  tinKinhTe: { name: "Tin Kinh tế", slug: "tin-kinh-te", url: CATEGORY_URLS.tinKinhTe },
-  chuyenDe: { name: "Chuyên đề", slug: "chuyen-de", url: CATEGORY_URLS.chuyenDe },
-  suKien: { name: "Sự kiện", slug: "su-kien", url: CATEGORY_URLS.suKien },
+  tinVcci: { name: "Tin VCCI", slug: "tin-vcci" },
+  tinKinhTe: { name: "Tin Kinh tế", slug: "tin-kinh-te" },
+  chuyenDe: { name: "Chuyên đề", slug: "chuyen-de" },
+  suKien: { name: "Sự kiện", slug: "su-kien" },
   chinhSachPhapLuat: {
     name: "Thông tin Chính sách và Pháp luật",
     slug: "thong-tin-chinh-sach-va-phap-luat",
-    url: CATEGORY_URLS.chinhSachPhapLuat,
   },
-  lienKetNhanh: { name: "Liên kết nhanh", slug: "lien-ket-nhanh", url: CATEGORY_URLS.lienKetNhanh },
-  daoTao: { name: "Đào tạo", slug: "dao-tao", url: CATEGORY_URLS.daoTao },
+  lienKetNhanh: { name: "Liên kết nhanh", slug: "lien-ket-nhanh" },
+  daoTao: { name: "Đào tạo", slug: "dao-tao" },
   coHoiKinhDoanh: {
     name: "Cơ hội kinh doanh",
     slug: "co-hoi-kinh-doanh",
-    url: CATEGORY_URLS.coHoiKinhDoanh,
   },
   ketNoiHoiVien: {
     name: "Kết nối hội viên",
     slug: "ket-noi-hoi-vien",
-    url: CATEGORY_URLS.ketNoiHoiVien,
   },
 };
 
@@ -789,7 +754,6 @@ const buildShortPost = (p: ShortPostParams): HomePostItem => {
     categoryId: CATEGORY_IDS[p.categoryKey],
     categoryName: label.name,
     categorySlug: label.slug,
-    categoryUrl: label.url,
     thumbnailUrl: p.thumbnailUrl,
     publishedAt: p.publishedAt,
     startedAt: p.startedAt,

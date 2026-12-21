@@ -8,11 +8,8 @@ import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 import type { RawEventCalendarPost } from "@/api/vcci-news/types/post-raw";
 import type { PagedResult } from "@/api/vcci-news/types/paged-result";
 import type { GetApiV10PostParams } from "@/api/vcci-news/models/getApiV10PostParams";
-import {
-  buildPostLink,
-  normalizeLink,
-  resolveAssetUrl,
-} from "@/lib/utils/post";
+import { resolveAssetUrl } from "@/lib/utils/post";
+import { normalizePath, postPath } from "@/lib/utils/route-path";
 import { MOCK_HOME_POSTS } from "@/mockdata/home-posts";
 import { useCallback, useMemo } from "react";
 
@@ -28,7 +25,7 @@ export type EventCalendarPageConfig = {
 export type EventCalendarItem = {
   id: string;
   title: string;
-  externalLink: string;
+  path: string;
   summary: string;
   contentText: string;
   createdAt: string;
@@ -64,22 +61,18 @@ const mapRawPostToEventCalendarItem = (item: RawHomePost): EventCalendarItem => 
     .map((pageConfig) => ({
       id: String(pageConfig.id),
       name: String(pageConfig.name),
-      path: normalizeLink(pageConfig.path, "#"),
+      path: normalizePath(pageConfig.path),
       type: String(pageConfig.type ?? ""),
     }));
 
   const thumbnailPath = item.thumbnail?.path ?? item.thumbnail?.original ?? null;
   const title = String(item.title ?? "").trim();
-  const externalLink = buildPostLink(
-    item.slug ? `/${item.slug}` : (title ? `/${title}` : undefined),
-    item.id ? String(item.id) : "",
-    "#",
-  );
+  const path = postPath(item.slug);
 
   return {
     id: String(item.id ?? ""),
     title,
-    externalLink,
+    path,
     summary: String(item.summary ?? item.content ?? ""),
     contentText: String(
       item.content_structure?.post_content?.[0]?.content ??

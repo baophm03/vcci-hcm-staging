@@ -1,6 +1,6 @@
 "use client";
 
-import { toSlug } from "@/mockdata/header-config";
+import { toCmsSlug } from "@/lib/utils/cms-slug";
 import type {
   HeaderCategoryPostItem,
   HeaderCategoryPostFormValues,
@@ -205,7 +205,7 @@ export function createHeaderCategoryPostId() {
 }
 
 export function makeHeaderCategoryPostSlug(title: string) {
-  return toSlug(title);
+  return toCmsSlug(title);
 }
 
 export function getHeaderCategoryPostSeed() {

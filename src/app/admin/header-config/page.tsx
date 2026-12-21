@@ -2,31 +2,29 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  useDeleteApiV10CategoryId,
-  useGetApiV10CategoryTree,
-  usePostApiV10Category,
-  usePutApiV10CategoryId,
-} from "@/api/vcci-news/endpoints/category";
+  useDeleteApiV10HeaderConfigId,
+  useGetApiV10HeaderConfigTree,
+  usePostApiV10HeaderConfig,
+  usePutApiV10HeaderConfigId,
+} from "@/api/vcci-news/endpoints/header-config";
 import { toast } from "sonner";
 import {
-  HeaderCategoryDeleteDialog,
-  HeaderCategoryFlatRow,
-  HeaderCategoryFormDialog,
-  HeaderCategoryFormValues,
-  HeaderCategoryFormMode,
-  HeaderCategoryStats,
-  HeaderCategoryTable,
+  HeaderConfigDeleteDialog,
+  HeaderConfigFlatRow,
+  HeaderConfigFormDialog,
+  HeaderConfigFormValues,
+  HeaderConfigFormMode,
+  HeaderConfigStats,
+  HeaderConfigTable,
 } from "./components";
-import { toSlug } from "@/lib/utils/header-category";
 import type {
-  HeaderCategoryItem,
-  HeaderCategoryTreeItem,
+  HeaderConfigItem,
+  HeaderConfigTreeItem,
 } from "@/api/vcci-news/types/header-config";
 
-const EMPTY_HEADER_CATEGORY_FORM: HeaderCategoryFormValues = {
+const EMPTY_HEADER_CONFIG_FORM: HeaderConfigFormValues = {
   name: "",
   name_en: "",
-  slug: "",
   url: "",
   sort_order: "1",
   parent_id: "",
@@ -35,18 +33,17 @@ const EMPTY_HEADER_CATEGORY_FORM: HeaderCategoryFormValues = {
 
 const PROTECTED_HOME_CATEGORY_ID = "root-home";
 
-function isProtectedHomeCategory(itemId?: string | null) {
+function isProtectedHomeItem(itemId?: string | null) {
   return itemId === PROTECTED_HOME_CATEGORY_ID;
 }
 
-function toFormValues(item?: HeaderCategoryItem | null): HeaderCategoryFormValues {
-  if (!item) return EMPTY_HEADER_CATEGORY_FORM;
+function toFormValues(item?: HeaderConfigItem | null): HeaderConfigFormValues {
+  if (!item) return EMPTY_HEADER_CONFIG_FORM;
 
   return {
     id: item.id,
     name: item.name,
     name_en: item.name_en ?? "",
-    slug: item.slug,
     url: item.url ?? "",
     sort_order: String(item.sort_order),
     parent_id: item.parent_id ?? "",
@@ -60,11 +57,11 @@ function useHeaderConfigModule() {
     isLoading,
     error,
     refetch: refetchTree,
-  } = useGetApiV10CategoryTree();
-  const [tree, setTree] = useState<HeaderCategoryTreeItem[]>([]);
+  } = useGetApiV10HeaderConfigTree();
+  const [tree, setTree] = useState<HeaderConfigTreeItem[]>([]);
 
   useEffect(() => {
-    const treeData = (treeResponse?.responseData ?? []) as unknown as HeaderCategoryTreeItem[];
+    const treeData = (treeResponse?.responseData ?? []) as unknown as HeaderConfigTreeItem[];
     setTree(treeData);
   }, [treeResponse]);
 
@@ -83,19 +80,19 @@ function useHeaderConfigModule() {
 
 export default function HeaderConfigPage() {
   const { tree, isReady, reload } = useHeaderConfigModule();
-  const { mutateAsync: createCategory, isPending: isCreatingCategory } = usePostApiV10Category();
-  const { mutateAsync: updateCategory, isPending: isUpdatingCategory } = usePutApiV10CategoryId();
-  const { mutateAsync: deleteCategory, isPending: isDeletingCategory } = useDeleteApiV10CategoryId();
-  const isMutating = isCreatingCategory || isUpdatingCategory || isDeletingCategory;
+  const { mutateAsync: createHeaderConfig, isPending: isCreatingHeaderConfig } = usePostApiV10HeaderConfig();
+  const { mutateAsync: updateHeaderConfig, isPending: isUpdatingHeaderConfig } = usePutApiV10HeaderConfigId();
+  const { mutateAsync: deleteHeaderConfig, isPending: isDeletingHeaderConfig } = useDeleteApiV10HeaderConfigId();
+  const isMutating = isCreatingHeaderConfig || isUpdatingHeaderConfig || isDeletingHeaderConfig;
 
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [search, setSearch] = useState("");
-  const [formMode, setFormMode] = useState<HeaderCategoryFormMode>("create");
+  const [formMode, setFormMode] = useState<HeaderConfigFormMode>("create");
   const [formOpen, setFormOpen] = useState(false);
-  const [formValues, setFormValues] = useState<HeaderCategoryFormValues>(
-    EMPTY_HEADER_CATEGORY_FORM,
+  const [formValues, setFormValues] = useState<HeaderConfigFormValues>(
+    EMPTY_HEADER_CONFIG_FORM,
   );
-  const [deleteTarget, setDeleteTarget] = useState<HeaderCategoryTreeItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<HeaderConfigTreeItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -104,7 +101,7 @@ export default function HeaderConfigPage() {
     setExpanded((previous) => {
       const next = { ...previous };
 
-      const walk = (nodes: HeaderCategoryTreeItem[]) => {
+      const walk = (nodes: HeaderConfigTreeItem[]) => {
         nodes.forEach((item) => {
           if (!(item.id in next)) {
             next[item.id] = true;
@@ -122,9 +119,9 @@ export default function HeaderConfigPage() {
   }, [isReady, tree]);
 
   const flatRows = useMemo(() => {
-    const rows: HeaderCategoryFlatRow[] = [];
+    const rows: HeaderConfigFlatRow[] = [];
 
-    const walk = (nodes: HeaderCategoryTreeItem[], depth = 0) => {
+    const walk = (nodes: HeaderConfigTreeItem[], depth = 0) => {
       nodes.forEach((item) => {
         rows.push({ ...item, depth, parentId: item.parent_id });
         if (item.children.length > 0) {
@@ -148,7 +145,7 @@ export default function HeaderConfigPage() {
       const matchesSearch =
         !keyword ||
         row.name.toLowerCase().includes(keyword) ||
-        row.slug.toLowerCase().includes(keyword);
+        (row.url ?? "").toLowerCase().includes(keyword);
 
       if (!matchesSearch) return false;
       if (row.depth === 0) return true;
@@ -164,8 +161,8 @@ export default function HeaderConfigPage() {
     });
   }, [expanded, flatRows, search]);
 
-  const categoryParentOptions = useMemo(
-    () => tree.filter((item) => !isProtectedHomeCategory(item.id)),
+  const headerConfigParentOptions = useMemo(
+    () => tree.filter((item) => !isProtectedHomeItem(item.id)),
     [tree],
   );
 
@@ -181,16 +178,16 @@ export default function HeaderConfigPage() {
 
   const openCreateRoot = () => {
     setFormMode("create");
-    setFormValues(EMPTY_HEADER_CATEGORY_FORM);
+    setFormValues(EMPTY_HEADER_CONFIG_FORM);
     setFormOpen(true);
   };
 
-  const openCreateChild = (item: HeaderCategoryTreeItem) => {
-    if (item.parent_id || isProtectedHomeCategory(item.id)) return;
+  const openCreateChild = (item: HeaderConfigTreeItem) => {
+    if (item.parent_id || isProtectedHomeItem(item.id)) return;
 
     setFormMode("create");
     setFormValues({
-      ...EMPTY_HEADER_CATEGORY_FORM,
+      ...EMPTY_HEADER_CONFIG_FORM,
       parent_id: item.id,
       sort_order: String(item.children.length + 1),
     });
@@ -198,8 +195,8 @@ export default function HeaderConfigPage() {
     setFormOpen(true);
   };
 
-  const openEdit = (item: HeaderCategoryTreeItem) => {
-    if (isProtectedHomeCategory(item.id)) return;
+  const openEdit = (item: HeaderConfigTreeItem) => {
+    if (isProtectedHomeItem(item.id)) return;
 
     const fullItem = itemMap.get(item.id) ?? null;
     setFormMode("edit");
@@ -210,7 +207,7 @@ export default function HeaderConfigPage() {
   const handleSubmit = async () => {
     if (isSubmitting || isMutating) return;
 
-    if (isProtectedHomeCategory(formValues.id)) {
+    if (isProtectedHomeItem(formValues.id)) {
       return;
     }
 
@@ -219,20 +216,15 @@ export default function HeaderConfigPage() {
       return;
     }
 
-    if (!formValues.slug.trim()) {
-      toast.error("Slug danh mục là bắt buộc");
-      return;
-    }
-
     const url = formValues.url.trim();
     if (!url.startsWith("/") && !/^https?:\/\//i.test(url)) {
-      toast.error('Đường dẫn phải bắt đầu bằng "/" hoặc "http(s)://"');
+      toast.error('Liên kết phải bắt đầu bằng "/" hoặc "http(s)://"');
       return;
     }
 
     if (formValues.parent_id) {
       const parent = tree.find((item) => item.id === formValues.parent_id);
-      if (!parent || parent.parent_id || isProtectedHomeCategory(parent.id)) {
+      if (!parent || parent.parent_id || isProtectedHomeItem(parent.id)) {
         toast.error("Danh mục cha không hợp lệ");
         return;
       }
@@ -251,23 +243,22 @@ export default function HeaderConfigPage() {
       const payload = {
         name: formValues.name.trim(),
         name_en: formValues.name_en.trim() || null,
-        slug: formValues.slug.trim() || toSlug(formValues.name),
         url,
         sort_order: Number(formValues.sort_order) || 1,
         parent_id: formValues.parent_id || undefined,
       };
 
       if (formMode === "create") {
-        await createCategory({ data: payload });
+        await createHeaderConfig({ data: payload });
         toast.success("Tạo danh mục thành công");
       } else if (formValues.id) {
-        await updateCategory({ id: formValues.id, data: payload });
+        await updateHeaderConfig({ id: formValues.id, data: payload });
         toast.success("Cập nhật danh mục thành công");
       }
 
       await reload();
       setFormOpen(false);
-      setFormValues(EMPTY_HEADER_CATEGORY_FORM);
+      setFormValues(EMPTY_HEADER_CONFIG_FORM);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Không thể lưu danh mục");
     } finally {
@@ -278,7 +269,7 @@ export default function HeaderConfigPage() {
   const handleDelete = async () => {
     if (!deleteTarget || isSubmitting || isMutating) return;
 
-    if (isProtectedHomeCategory(deleteTarget.id)) {
+    if (isProtectedHomeItem(deleteTarget.id)) {
       setDeleteTarget(null);
       return;
     }
@@ -286,7 +277,7 @@ export default function HeaderConfigPage() {
     setIsSubmitting(true);
 
     try {
-      await deleteCategory({ id: deleteTarget.id });
+      await deleteHeaderConfig({ id: deleteTarget.id });
       toast.success("Xóa danh mục thành công");
       setDeleteTarget(null);
       await reload();
@@ -323,13 +314,13 @@ export default function HeaderConfigPage() {
         </div>
       </div>
 
-      <HeaderCategoryStats
+      <HeaderConfigStats
         total={flatRows.length}
         root={flatRows.filter((item) => !item.parentId).length}
         nested={flatRows.filter((item) => item.parentId).length}
       />
 
-      <HeaderCategoryTable
+      <HeaderConfigTable
         rows={visibleRows}
         expanded={expanded}
         isLoading={!isReady}
@@ -344,18 +335,18 @@ export default function HeaderConfigPage() {
         onDelete={setDeleteTarget}
       />
 
-      <HeaderCategoryFormDialog
+      <HeaderConfigFormDialog
         mode={formMode}
         open={formOpen}
         values={formValues}
-        parentOptions={categoryParentOptions}
+        parentOptions={headerConfigParentOptions}
         canChangeParent={canChangeParent}
         onOpenChange={setFormOpen}
         onValuesChange={setFormValues}
         onSubmit={() => void handleSubmit()}
       />
 
-      <HeaderCategoryDeleteDialog
+      <HeaderConfigDeleteDialog
         target={deleteTarget}
         open={!!deleteTarget}
         onOpenChange={(open) => {

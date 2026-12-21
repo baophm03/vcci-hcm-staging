@@ -145,7 +145,7 @@ export default function AdminVideosPage() {
             },
             {
               key: "url",
-              header: "Link URL",
+              header: "Liên kết",
               headerClassName: "w-[420px]",
               cellClassName: "text-sm text-gray-700",
               cell: (item) => (

@@ -57,7 +57,7 @@ export function VideoFormDialog({
     }
 
     if (!form.url.trim()) {
-      toast.error("Vui lòng nhập link URL");
+      toast.error("Vui lòng nhập liên kết video");
       return;
     }
 
@@ -92,7 +92,7 @@ export function VideoFormDialog({
 
           <div className="space-y-1.5">
             <Label className="text-gray-700">
-              Link URL <span className="text-red-500">*</span>
+              Liên kết <span className="text-red-500">*</span>
             </Label>
             <Input
               value={form.url}

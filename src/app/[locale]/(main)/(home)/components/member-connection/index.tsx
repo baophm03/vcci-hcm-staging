@@ -4,10 +4,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 import type { RawPostWithContentAndThumbnail } from "@/api/vcci-news/types/post-raw";
 import {
-  buildPostLink,
-  normalizeLink,
   resolvePostThumbnail,
 } from "@/lib/utils/post";
+import { postPath } from "@/lib/utils/route-path";
 import { MOCK_HOME_POSTS } from "@/mockdata/home-posts";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -40,10 +39,7 @@ const toConnectionPost = (post: RawConnectionPost, locale: string): MemberConnec
   return {
     id: String(post.id ?? ""),
     title,
-    externalLink: buildPostLink(
-      post.slug ? `/${post.slug}` : (title ? `/${title}` : undefined),
-      post.id ? String(post.id) : "",
-    ),
+    path: postPath(post.slug),
     createdAt: String(post.created_at ?? ""),
     publishedAt: String(post.published_at ?? post.published_at ?? post.created_at ?? ""),
     categoryName: localizedName(post.page_configs?.[0], locale),
@@ -51,26 +47,25 @@ const toConnectionPost = (post: RawConnectionPost, locale: string): MemberConnec
   };
 };
 
-/** Link danh mục Kết nối hội viên từ chính posts, fallback nếu không có. */
 const resolveSectionLink = (posts: RawConnectionPost[]) => {
   for (const post of posts) {
-    const category = post.page_configs?.find(
-      (item) => item?.id === KET_NOI_HOI_VIEN_CATEGORY_ID && item?.path && item.path !== "#",
+    const pageConfig = post.page_configs?.find(
+      (item) => item?.id === KET_NOI_HOI_VIEN_CATEGORY_ID && item?.path,
     );
-    if (category?.path) return normalizeLink(category.path, SECTION_LINK_FALLBACK);
+    if (pageConfig?.path) return pageConfig.path;
   }
   return SECTION_LINK_FALLBACK;
 };
 
 const toMockConnectionPosts = (): MemberConnectionPost[] =>
   MOCK_HOME_POSTS.filter((item) =>
-    item.page_configs.some((category) => category.id === KET_NOI_HOI_VIEN_CATEGORY_ID),
+    item.page_configs.some((pageConfig) => pageConfig.id === KET_NOI_HOI_VIEN_CATEGORY_ID),
   )
     .slice(0, PAGE_SIZE)
     .map((item) => ({
       id: item.id,
       title: item.title,
-      externalLink: item.externalLink,
+      path: item.path,
       createdAt: item.createdAt,
       publishedAt: item.publishedAt,
       categoryName: item.page_configs[0]?.name ?? "",
@@ -155,7 +150,7 @@ export async function MemberConnection() {
 
             <div className="hidden gap-4 md:grid md:grid-cols-2 xl:hidden">
               {connectionPosts.map((item) => (
-                <Link key={item.id} href={item.externalLink} className={CONNECTION_CARD_LINK_CLASS}>
+                <Link key={item.id} href={item.path} className={CONNECTION_CARD_LINK_CLASS}>
                   {renderConnectionCard(item, "aspect-[16/10] overflow-hidden")}
                 </Link>
               ))}

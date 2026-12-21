@@ -54,7 +54,7 @@ export function PageConfigFilterCombobox({
       >
         <Command className="bg-white text-gray-700">
           <CommandInput
-            placeholder="Tìm trang theo tên hoặc đường dẫn"
+            placeholder="Tìm trang theo tên hoặc đường dẫn trang"
             className="text-gray-700 placeholder:text-gray-500"
           />
           <CommandList className="max-h-72">

@@ -273,7 +273,7 @@ export function EventsCalendar({
                         {items.map((item) => (
                           <Link
                             key={item.id}
-                            href={item.externalLink || "#"}
+                            href={item.path || "#"}
                             className="block rounded-[14px] border border-[#e3ebf8] bg-[#fbfdff] px-3.5 py-3 transition-colors hover:border-[#c9d7ee] hover:bg-white"
                           >
                             <div className="flex items-start gap-2.5">
@@ -354,7 +354,7 @@ export function EventsCalendar({
                   />
                   <div className="min-w-0 space-y-1">
                     <Link
-                      href={item.externalLink || "#"}
+                      href={item.path || "#"}
                       className="line-clamp-2 text-[13px] font-semibold leading-5 text-[#1f3768] hover:text-[#24469c]"
                     >
                       {item.title}

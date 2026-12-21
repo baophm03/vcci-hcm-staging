@@ -12,7 +12,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { fieldClassName, slugifyTag } from "./utils";
+import { toCmsSlug } from "@/lib/utils/cms-slug";
+import { fieldClassName } from "./utils";
 import type { TagFormValues } from "./types";
 
 interface TagFormDialogProps {
@@ -36,7 +37,7 @@ export function TagFormDialog({
     onFormValuesChange((previous) => ({
       ...previous,
       name: value,
-      slug: slugifyTag(value),
+      slug: toCmsSlug(value),
     }));
   };
 
@@ -72,7 +73,7 @@ export function TagFormDialog({
               onChange={(event) =>
                 onFormValuesChange((previous) => ({
                   ...previous,
-                  slug: slugifyTag(event.target.value),
+                  slug: toCmsSlug(event.target.value),
                 }))
               }
               placeholder="slug-tag"

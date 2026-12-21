@@ -63,7 +63,7 @@ export function PageConfigFormDialog({
             {formValues.id ? "Chỉnh sửa trang" : "Thêm trang"}
           </DialogTitle>
           <DialogDescription className="text-gray-700">
-            Khai báo trang của website. Bài viết được gắn vào trang, header chỉ cần trỏ link tới đường dẫn của trang.
+            Khai báo trang của website. Bài viết được gắn vào trang, header chỉ cần trỏ liên kết tới đường dẫn trang.
           </DialogDescription>
         </DialogHeader>
 
@@ -94,7 +94,7 @@ export function PageConfigFormDialog({
 
             <div>
               <Label className="mb-1.5 block text-gray-700">
-                Đường dẫn <span className="text-red-600">*</span>
+                Đường dẫn trang <span className="text-red-600">*</span>
               </Label>
               <div className="flex items-center">
                 <span className="rounded-l-xl border border-r-0 border-[#063e8e]/15 bg-[#f8fbff] px-3 py-2 font-mono text-sm text-gray-500">
@@ -108,8 +108,8 @@ export function PageConfigFormDialog({
                 />
               </div>
               <p className="mt-1 text-xs text-gray-500">
-                Chỉ hỗ trợ đường dẫn 1 cấp, dạng /abc (không hỗ trợ /abc/xyz). Chỉ gồm chữ không dấu, số và - _ . ~.
-                Đổi đường dẫn cần cập nhật lại link ở header.
+                Đường dẫn trang chỉ có 1 cấp, dạng /abc (không hỗ trợ /abc/xyz), gồm chữ không dấu, số và - _ . ~; không trùng slug bài tin tức.
+                Đổi đường dẫn trang cần cập nhật lại liên kết ở header.
               </p>
             </div>
 

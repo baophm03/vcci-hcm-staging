@@ -1,4 +1,3 @@
-import { toCmsSlug } from "@/lib/utils/cms-slug";
 import { normalizeUser } from "@/lib/utils/cms-user";
 import { normalizeDateTimeInput } from "@/lib/utils/datetime";
 import { parseLegacyPostContent, parsePostContent } from "@/lib/utils/post-content";
@@ -34,10 +33,6 @@ export const EMPTY_ADMIN_NEWS_FORM: AdminNewsFormValues = {
   event_dates: [],
   post_content: [],
 };
-
-export function slugifyAdminNews(value: string) {
-  return toCmsSlug(value);
-}
 
 export function resolveAdminNewsType(value?: string | null): AdminNewsType | undefined {
   if (!value) return undefined;

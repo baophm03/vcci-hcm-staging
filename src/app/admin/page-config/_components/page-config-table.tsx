@@ -43,7 +43,7 @@ export function PageConfigTable({
   return (
     <AdminTableLayout
       searchValue={search}
-      searchPlaceholder="Tìm theo tên hoặc đường dẫn..."
+      searchPlaceholder="Tìm theo tên hoặc đường dẫn trang..."
       actionLabel="Thêm trang"
       actionIcon={<Plus className="mr-2 h-4 w-4" />}
       actionDisabled={!isReady}
@@ -76,7 +76,7 @@ export function PageConfigTable({
           },
           {
             key: "path",
-            header: "Đường dẫn",
+            header: "Đường dẫn trang",
             cellClassName: "px-4 font-mono text-sm text-gray-700",
             cell: (item) => item.path,
           },

@@ -20,7 +20,7 @@ const NEWS_SECTION_LINK_FALLBACK = "/hoat-dong/tin-tuc";
 export type NewsPostItem = {
   id: string;
   title: string;
-  externalLink: string;
+  path: string;
   summary: string;
   contentText: string;
   createdAt: string;
@@ -118,7 +118,7 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.02fr)_minmax(320px,0.98fr)]">
           {featuredArticle ? (
             <Link
-              href={featuredArticle.externalLink}
+              href={featuredArticle.path}
               className="group block cursor-pointer overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white shadow-[0_8px_24px_rgba(31,59,124,0.08)]"
             >
               <div className="relative aspect-[1.4/1] overflow-hidden">
@@ -166,7 +166,7 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
               return news ? (
                 <Link
                   key={news.id}
-                  href={news.externalLink}
+                  href={news.path}
                   className="group flex cursor-pointer items-center gap-3 p-3.5 rounded-[16px] border border-[#dbe4f2] bg-white shadow-[0_8px_24px_rgba(31,59,124,0.08)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(31,59,124,0.12)]"
                 >
                   <div className="h-22 w-22 shrink-0 overflow-hidden rounded-md">
@@ -224,7 +224,7 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
       <div className="flex flex-col gap-4 lg:hidden">
         {featuredArticle ? (
           <Link
-            href={featuredArticle.externalLink}
+            href={featuredArticle.path}
             className="group block cursor-pointer overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white shadow-[0_8px_24px_rgba(31,59,124,0.08)]"
           >
             <div className="relative aspect-[16/9] overflow-hidden">
@@ -272,7 +272,7 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
             return news ? (
               <Link
                 key={news.id}
-                href={news.externalLink}
+                href={news.path}
                 className="group flex cursor-pointer items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-3 py-3 shadow-[0_8px_24px_rgba(31,59,124,0.08)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(31,59,124,0.12)]"
               >
                 <div className="h-16 w-16 shrink-0 overflow-hidden rounded-md">

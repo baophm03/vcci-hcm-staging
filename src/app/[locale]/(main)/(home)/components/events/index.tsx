@@ -6,11 +6,10 @@ import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 import type { RawEventCalendarPost } from "@/api/vcci-news/types/post-raw";
 import type { PagedResult } from "@/api/vcci-news/types/paged-result";
 import {
-  buildPostLink,
-  normalizeLink,
   resolvePostThumbnail,
   stripHtml,
 } from "@/lib/utils/post";
+import { postPath } from "@/lib/utils/route-path";
 import { MOCK_HOME_POSTS } from "@/mockdata/home-posts";
 import dayjs from "dayjs";
 import { ChevronRight } from "lucide-react";
@@ -22,10 +21,8 @@ const SU_KIEN_CATEGORY_ID = "b85f6710-bcbc-4c0b-8b3a-09fff0e5e51a";
 const DAO_TAO_CATEGORY_ID = "36df7021-9a74-43d6-9084-0d5ed347b7f4";
 const SECTION_LINK_FALLBACK = "/hoat-dong/su-kien";
 const DISPLAY_SIZE = 5;
-// Lấy dư số bài để sau khi lọc "sắp diễn ra" vẫn đủ 5 thẻ hiển thị.
 const FETCH_SIZE = 15;
 
-/** Multi-category filter (OR) — sắp xếp & lọc hoàn toàn ở BE. */
 const buildSectionParams = (now: Date, options?: { skipDateFilter?: boolean }) => ({
   page: 1,
   pageSize: FETCH_SIZE,
@@ -37,8 +34,6 @@ const buildSectionParams = (now: Date, options?: { skipDateFilter?: boolean }) =
     "is_hidden==false",
     "is_active==true",
     "type==news",
-    // Lọc trước ở BE: chỉ lấy sự kiện có started_at từ hiện tại trở đi,
-    // bài không có started_at (NULL) bị loại tự nhiên ở đây.
     ...(options?.skipDateFilter ? [] : [`started_at>=${dayjs(now).format("YYYY-MM-DD")}`]),
   ].join(","),
 });
@@ -46,34 +41,27 @@ const buildSectionParams = (now: Date, options?: { skipDateFilter?: boolean }) =
 type EventItem = {
   id: string;
   title: string;
-  externalLink: string;
+  path: string;
   createdAt: string;
   publishedAt: string;
   startedAt: string;
   endedAt: string;
   contentText: string;
   summary: string;
-  /** Text đã strip HTML (caption/figure/img/tag/entity). */
   excerpt: string;
   categoryName: string;
   thumbnail: { url: string; alt: string } | null;
 };
 
-/** Ngày dùng để sắp xếp sự kiện: ưu tiên started_at, fallback published_at rồi created_at. */
 const eventSortDate = (item: EventItem) => {
   const value = item.startedAt || item.publishedAt || item.createdAt;
   const timestamp = dayjs(value).valueOf();
   return Number.isFinite(timestamp) ? timestamp : Number.MAX_SAFE_INTEGER;
 };
 
-/** Sự kiện sắp diễn ra gần nhất đứng đầu; bài thiếu ngày hợp lệ xếp cuối. */
 const sortEventItems = (items: EventItem[]) =>
   [...items].sort((a, b) => eventSortDate(a) - eventSortDate(b));
 
-/**
- * Sự kiện còn hiệu lực từ hiện tại trở đi: dùng ended_at nếu có (sự kiện nhiều ngày),
- * không có thì dùng started_at. Bài thiếu cả hai coi là không xác định.
- */
 const isUpcomingEvent = (item: EventItem, now: number) => {
   const endValue = item.endedAt || item.startedAt;
   if (!endValue) return false;
@@ -81,7 +69,6 @@ const isUpcomingEvent = (item: EventItem, now: number) => {
   return Number.isFinite(endAt) && endAt >= now;
 };
 
-/** Lọc sự kiện sắp tới, sort gần nhất trước; nếu không còn bài nào hợp lệ thì fallback sang bài không có ngày. */
 const pickUpcomingEvents = (items: EventItem[], now: number) => {
   const upcoming = sortEventItems(items.filter((item) => isUpcomingEvent(item, now)));
   if (upcoming.length) return upcoming.slice(0, DISPLAY_SIZE);
@@ -102,10 +89,7 @@ const toEventItem = (post: RawEventCalendarPost, locale: string): EventItem => {
   return {
     id: String(post.id ?? ""),
     title,
-    externalLink: buildPostLink(
-      post.slug ? `/${post.slug}` : (title ? `/${title}` : undefined),
-      post.id ? String(post.id) : "",
-    ),
+    path: postPath(post.slug),
     createdAt: String(post.created_at ?? ""),
     publishedAt: String(post.published_at ?? post.published_at ?? post.created_at ?? ""),
     startedAt: String(post.started_at ?? ""),
@@ -118,20 +102,17 @@ const toEventItem = (post: RawEventCalendarPost, locale: string): EventItem => {
   };
 };
 
-/** Lấy url danh mục sự kiện/đào tạo từ chính danh sách posts, fallback nếu không có. */
 const resolveSectionLink = (posts: RawEventCalendarPost[]) => {
   for (const post of posts) {
-    const category = post.page_configs?.find(
+    const pageConfig = post.page_configs?.find(
       (item) =>
         (item?.id === SU_KIEN_CATEGORY_ID || item?.id === DAO_TAO_CATEGORY_ID) &&
-        item?.path &&
-        item.path !== "#",
+        item?.path,
     );
-    if (category?.path) return normalizeLink(category.path, SECTION_LINK_FALLBACK);
+    if (pageConfig?.path) return pageConfig.path;
   }
   return SECTION_LINK_FALLBACK;
 };
-
 
 const isEventCategoryId = (id?: string | null) =>
   id === SU_KIEN_CATEGORY_ID || id === DAO_TAO_CATEGORY_ID;
@@ -145,8 +126,6 @@ const fetchEventPosts = async (locale: string): Promise<{
     const rows =
       (response as PagedResult<RawEventCalendarPost> | undefined)?.responseData?.rows ?? [];
     if (rows.length === 0) {
-      // BE chưa áp dụng filter theo ngày -> thử lại không có điều kiện lọc,
-      // để sự kiện cũ không làm mất sự kiện đang sắp diễn ra.
       const fallbackResponse = await getApiV10Post(
         withPostLanguage(buildSectionParams(new Date(), { skipDateFilter: true }), locale),
       );
@@ -160,8 +139,6 @@ const fetchEventPosts = async (locale: string): Promise<{
       };
     }
 
-    // BE đã lọc started_at >= hôm nay, lọc lại phía client để bao phủ ended_at
-    // của sự kiện nhiều ngày và bảo đảm đủ số lượng hiển thị.
     return {
       posts: pickUpcomingEvents(rows.map((post) => toEventItem(post, locale)), Date.now()),
       sectionLink: resolveSectionLink(rows),
@@ -170,19 +147,18 @@ const fetchEventPosts = async (locale: string): Promise<{
     console.warn("[Events] CMS unavailable, falling back to mock data", error);
 
     const mockPosts = MOCK_HOME_POSTS.filter((item) =>
-      item.page_configs.some((category) => isEventCategoryId(category.id)),
+      item.page_configs.some((pageConfig) => isEventCategoryId(pageConfig.id)),
     );
     const mockSectionLink =
       mockPosts
         .flatMap((item) => item.page_configs)
-        .find((category) => isEventCategoryId(category.id) && category.path !== "#")
-        ?.path ?? SECTION_LINK_FALLBACK;
+        .find((pageConfig) => isEventCategoryId(pageConfig.id))?.path ?? SECTION_LINK_FALLBACK;
 
     return {
       posts: pickUpcomingEvents(mockPosts.map((item) => ({
         id: item.id,
         title: item.title,
-        externalLink: item.externalLink,
+        path: item.path,
         createdAt: item.createdAt,
         publishedAt: item.publishedAt,
         startedAt: item.startedAt,
@@ -242,7 +218,6 @@ export function EventsSkeleton() {
 export async function Events() {
   const t = await getTranslations("Home");
   const { posts, sectionLink } = await fetchEventPosts(await getLocale());
-  // BE chỉ sort theo started_at, chưa loại sự kiện đã diễn ra -> lọc + sort lại phía client.
   const eventItems = pickUpcomingEvents(posts, Date.now());
   const [featuredEvent, ...sideEvents] = eventItems;
   const sideSlots = Array.from({ length: 4 }, (_, index) => sideEvents[index] ?? null);
@@ -271,7 +246,7 @@ export async function Events() {
       <div className="grid items-stretch gap-3 md:grid-cols-[minmax(0,1.02fr)_minmax(270px,0.98fr)]">
         {featuredEvent ? (
           <Link
-            href={featuredEvent.externalLink}
+            href={featuredEvent.path}
             className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[14px] bg-white text-[#20408f] shadow-[0_14px_28px_rgba(10,39,95,0.18)]"
           >
             <div className="relative h-[180px] overflow-hidden md:h-[220px] xl:h-[248px]">
@@ -318,7 +293,7 @@ export async function Events() {
             item ? (
               <Link
                 key={item.id}
-                href={item.externalLink}
+                href={item.path}
                 className="group flex flex-1 cursor-pointer items-center gap-3 rounded-[14px] bg-white/10 p-2.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] backdrop-blur-sm transition-colors hover:bg-white/14"
               >
                 <div className="h-[64px] w-[64px] shrink-0 overflow-hidden rounded-md">

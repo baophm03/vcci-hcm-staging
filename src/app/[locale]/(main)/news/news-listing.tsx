@@ -10,10 +10,10 @@ import SidebarAdvertisements from "@/components/shared/sidebar-advertisements";
 import SidebarSearchForm from "@/components/shared/sidebar-search-form";
 import { Button } from "@/components/ui/button";
 import {
-  buildDynamicPostHref,
   getDynamicPostSeoImage,
   stripHtml,
-} from "../[...slug]/templates/helpers";
+} from "../[...path]/templates/helpers";
+import { postPath } from "@/lib/utils/route-path";
 import { readPageParam, readSearchParam } from "@/lib/utils/search-params";
 
 const PAGE_SIZE = 10;
@@ -122,7 +122,7 @@ export default async function NewsListing({ searchParams: searchParamsPromise }:
                       className="border-b border-[#eceff3] pb-8 last:border-b-0"
                     >
                       <Link
-                        href={buildDynamicPostHref(item.slug, item.id)}
+                        href={postPath(item.slug)}
                         className="group grid items-center gap-5 sm:grid-cols-[250px_minmax(0,1fr)]"
                       >
                         <div className="relative aspect-[25/15] overflow-hidden rounded-md bg-[#edf1f5] sm:aspect-[5/3]">
