@@ -171,8 +171,8 @@ const buildPostsSitemap = async (chunk: number): Promise<MetadataRoute.Sitemap> 
   return entries;
 };
 
-export default async function sitemap({ id = 0 }: { id?: number } = {}): Promise<MetadataRoute.Sitemap> {
-  const chunk = Math.max(0, Number(id) || 0);
+export default async function sitemap({ id }: { id: Promise<string> }): Promise<MetadataRoute.Sitemap> {
+  const chunk = Math.max(0, Number(await id) || 0);
 
   if (chunk === 0) return buildStaticSitemap();
   return buildPostsSitemap(chunk - 1);
