@@ -8,10 +8,9 @@ import type {
 } from "@/api/vcci-news/types/post-raw";
 import type { PagedResult } from "@/api/vcci-news/types/paged-result";
 import {
-  buildPostLink,
-  normalizeLink,
   resolvePostThumbnail,
 } from "@/lib/utils/post";
+import { postPath } from "@/lib/utils/route-path";
 import { MOCK_HOME_POSTS } from "@/mockdata/home-posts";
 import dayjs from "dayjs";
 import { ChevronRight } from "lucide-react";
@@ -24,7 +23,6 @@ const TIN_VCCI_CATEGORY_ID = "b89b2ba6-a699-47cb-87e4-0643aea549a9";
 const SECTION_LINK_FALLBACK = "/hoat-dong/tin-tuc";
 const PAGE_SIZE = 3;
 
-/** Featured posts: is_featured==true, ưu tiên bài featured, sort created_at desc ở BE. */
 const SECTION_PARAMS = {
   page: 1,
   pageSize: PAGE_SIZE,
@@ -37,7 +35,7 @@ const SECTION_PARAMS = {
 type FeaturedNewsItem = {
   id: string;
   title: string;
-  externalLink: string;
+  path: string;
   createdAt: string;
   publishedAt: string;
   categoryName: string;
@@ -50,10 +48,7 @@ const toFeaturedNewsItem = (post: RawPostWithContentAndThumbnail, locale: string
   return {
     id: String(post.id ?? ""),
     title,
-    externalLink: buildPostLink(
-      post.slug ? `/${post.slug}` : (title ? `/${title}` : undefined),
-      post.id ? String(post.id) : "",
-    ),
+    path: postPath(post.slug),
     createdAt: String(post.created_at ?? ""),
     publishedAt: String(post.published_at ?? post.published_at ?? post.created_at ?? ""),
     categoryName: localizedName(post.page_configs?.[0], locale),
@@ -61,17 +56,15 @@ const toFeaturedNewsItem = (post: RawPostWithContentAndThumbnail, locale: string
   };
 };
 
-/** Link danh mục Tin VCCI lấy từ chính danh sách posts, fallback nếu không có. */
 const resolveSectionLink = (posts: RawPostWithContentAndThumbnail[]) => {
   for (const post of posts) {
-    const category = post.page_configs?.find(
-      (item) => item?.id === TIN_VCCI_CATEGORY_ID && item?.path && item.path !== "#",
+    const pageConfig = post.page_configs?.find(
+      (item) => item?.id === TIN_VCCI_CATEGORY_ID && item?.path,
     );
-    if (category?.path) return normalizeLink(category.path, SECTION_LINK_FALLBACK);
+    if (pageConfig?.path) return pageConfig.path;
   }
   return SECTION_LINK_FALLBACK;
 };
-
 
 const fetchFeaturedNewsPosts = async (locale: string): Promise<{
   posts: FeaturedNewsItem[];
@@ -96,14 +89,13 @@ const fetchFeaturedNewsPosts = async (locale: string): Promise<{
     const mockSectionLink =
       mockPosts
         .flatMap((item) => item.page_configs)
-        .find((category) => category.id === TIN_VCCI_CATEGORY_ID && category.path !== "#")
-        ?.path ?? SECTION_LINK_FALLBACK;
+        .find((pageConfig) => pageConfig.id === TIN_VCCI_CATEGORY_ID)?.path ?? SECTION_LINK_FALLBACK;
 
     return {
       posts: mockPosts.map((item) => ({
         id: item.id,
         title: item.title,
-        externalLink: item.externalLink,
+        path: item.path,
         createdAt: item.createdAt,
         publishedAt: item.publishedAt,
         categoryName: item.page_configs[0]?.name ?? "",
@@ -195,7 +187,7 @@ export async function FeaturedNews() {
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           {primaryItem ? (
             <Link
-              href={primaryItem.externalLink}
+              href={primaryItem.path}
               className="group relative block cursor-pointer overflow-hidden rounded-[16px] bg-[#0d2f5f] shadow-[0_16px_32px_rgba(28,52,120,0.2)] md:rounded-[16px] md:min-h-[320px] lg:min-h-[380px]"
             >
               <div className="relative h-full min-h-[195px] md:min-h-[320px] lg:min-h-[380px]">
@@ -241,7 +233,7 @@ export async function FeaturedNews() {
                 item ? (
                   <Link
                     key={item.id}
-                    href={item.externalLink}
+                    href={item.path}
                     className="group relative block cursor-pointer overflow-hidden rounded-[16px] bg-[#27447f] shadow-[0_16px_32px_rgba(28,52,120,0.2)] min-h-[165px]"
                   >
                     <div className="relative flex h-full min-h-[165px]">

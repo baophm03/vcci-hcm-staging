@@ -179,7 +179,7 @@ export function AdvertisementList({
       return;
     }
     if (!form.link.trim()) {
-      toast.error("Vui lòng nhập đường link");
+      toast.error("Vui lòng nhập liên kết");
       return;
     }
 
@@ -367,7 +367,7 @@ export function AdvertisementList({
           },
           {
             key: "link",
-            header: "Link",
+            header: "Liên kết",
             align: "left",
             cell: (ad) => (
               <a
@@ -492,7 +492,7 @@ export function AdvertisementList({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Đường link *</Label>
+              <Label className="text-sm font-medium">Liên kết *</Label>
               <Input
                 value={form.link}
                 onChange={(e) => setForm((prev) => ({ ...prev, link: e.target.value }))}

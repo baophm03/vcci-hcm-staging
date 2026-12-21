@@ -24,7 +24,7 @@ import { useGetApiV10File, useGetApiV10FileId } from "@/api/vcci-news/endpoints/
 import { useGetApiV10Video } from "@/api/vcci-news/endpoints/video";
 import { useGetApiV10Contact } from "@/api/vcci-news/endpoints/contact";
 import { useGetApiV10NewsletterSubscription } from "@/api/vcci-news/endpoints/newsletter-subscription";
-import { useGetApiV10CategoryTree } from "@/api/vcci-news/endpoints/category";
+import { useGetApiV10HeaderConfigTree } from "@/api/vcci-news/endpoints/header-config";
 import { useGetApiV10Banner } from "@/api/vcci-news/endpoints/banner";
 import { useGetApiV10SiteInformation } from "@/api/vcci-news/endpoints/site-information";
 import { resolveCmsFileUrl, toAdminMediaItem } from "@/lib/utils/file";
@@ -136,7 +136,7 @@ export default function AdminDashboardPage() {
     sortField: "created_at",
     sortOrder: "desc",
   });
-  const categoryTreeQuery = useGetApiV10CategoryTree();
+  const headerConfigTreeQuery = useGetApiV10HeaderConfigTree();
   const bannersQuery = useGetApiV10Banner({
     page: 1,
     pageSize: 200,
@@ -169,22 +169,22 @@ export default function AdminDashboardPage() {
   const newsletterCount = extractCount(newsletterQuery.data);
   const bannerCount = extractCount(bannersQuery.data);
 
-  const categoryTree = useMemo(
+  const headerConfigTree = useMemo(
     () => {
-      const raw = (categoryTreeQuery.data as any)?.responseData;
+      const raw = (headerConfigTreeQuery.data as any)?.responseData;
       return Array.isArray(raw) ? raw : [];
     },
-    [categoryTreeQuery.data],
+    [headerConfigTreeQuery.data],
   );
 
-  const headerCategoryCount = useMemo(() => {
+  const headerConfigCount = useMemo(() => {
     const walk = (nodes: any[]): number =>
       nodes.reduce(
         (total, node) => total + 1 + walk(Array.isArray(node?.children) ? node.children : []),
         0,
       );
-    return walk(categoryTree);
-  }, [categoryTree]);
+    return walk(headerConfigTree);
+  }, [headerConfigTree]);
 
   const siteInfo = useMemo(
     () =>
@@ -224,8 +224,8 @@ export default function AdminDashboardPage() {
       },
       {
         title: "Danh mục menu header",
-        value: String(headerCategoryCount),
-        description: `${headerCategoryCount} mục điều hướng`,
+        value: String(headerConfigCount),
+        description: `${headerConfigCount} mục điều hướng`,
         icon: FolderTree,
         href: "/admin/header-config",
       },
@@ -237,7 +237,7 @@ export default function AdminDashboardPage() {
         href: "/admin/contact-management/newsletter-emails",
       },
     ];
-  }, [activeBanners, bannerCount, fileCount, headerCategoryCount, newsletterCount, videoCount]);
+  }, [activeBanners, bannerCount, fileCount, headerConfigCount, newsletterCount, videoCount]);
 
   const shortcuts = useMemo<DashboardShortcut[]>(
     () => [

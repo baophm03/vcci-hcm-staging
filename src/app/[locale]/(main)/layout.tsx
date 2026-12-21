@@ -6,21 +6,21 @@ import ScrollToTopButton from "@/components/layout/main/ScrollToTopButton";
 import { buildHeaderMenuTree } from "@/components/layout/main/menu-tree";
 import { getApiV10Logo } from "@/api/vcci-news/endpoints/logo";
 import { getApiV10SiteInformation } from "@/api/vcci-news/endpoints/site-information";
-import type { Category } from "@/api/vcci-news/models/category";
+import type { HeaderConfig } from "@/api/vcci-news/models/headerConfig";
 import type { Logo } from "@/api/vcci-news/models/logo";
-import { loadCategoryRows } from "@/lib/server/cms";
-import { getCategoryFallbackResponse } from "@/mockdata/categories";
+import { loadHeaderConfigRows } from "@/lib/server/cms";
+import { getHeaderConfigFallbackResponse } from "@/mockdata/header-config-rows";
 
 export default async function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [locale, categoryRows, logoResponse, siteInformationResponse] = await Promise.all([
+  const [locale, headerConfigRows, logoResponse, siteInformationResponse] = await Promise.all([
     getLocale(),
-    loadCategoryRows(),
+    loadHeaderConfigRows(),
     getApiV10Logo({ page: 1, pageSize: 1, sortField: "updated_at", sortOrder: "desc" }).catch(() => null),
     getApiV10SiteInformation().catch(() => null),
   ]);
 
   const menuItems = buildHeaderMenuTree(
-    categoryRows ?? (getCategoryFallbackResponse().responseData.rows as unknown as Category[]),
+    headerConfigRows ?? (getHeaderConfigFallbackResponse().responseData.rows as unknown as HeaderConfig[]),
     locale,
   );
 

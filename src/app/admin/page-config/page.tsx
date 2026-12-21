@@ -91,11 +91,11 @@ export default function AdminPageConfigPage() {
 
     const path = normalizePagePath(formValues.path);
     if (path === "/") {
-      toast.error("Đường dẫn là bắt buộc");
+      toast.error("Đường dẫn trang là bắt buộc");
       return;
     }
     if (!PATH_PATTERN.test(path)) {
-      toast.error("Đường dẫn chỉ hỗ trợ 1 cấp dạng /abc, gồm chữ không dấu, số và các ký tự - _ . ~");
+      toast.error("Đường dẫn trang chỉ có 1 cấp dạng /abc, gồm chữ không dấu, số và các ký tự - _ . ~");
       return;
     }
 

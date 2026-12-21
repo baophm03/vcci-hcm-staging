@@ -268,7 +268,7 @@ export function BrandingTab() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Link website</Label>
+                    <Label>Liên kết website</Label>
                     <Input
                       value={websiteLink}
                       onChange={(event) => setWebsiteLink(event.target.value)}

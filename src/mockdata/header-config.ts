@@ -1,25 +1,23 @@
 "use client";
 
-import { toCmsSlug } from "@/lib/utils/cms-slug";
 import type {
-  HeaderCategoryItem,
-  HeaderCategoryTreeItem,
+  HeaderConfigItem,
+  HeaderConfigTreeItem,
   HeaderArticleCategoryOption,
 } from "@/api/vcci-news/types/header-config";
 
 export type {
-  HeaderCategoryItem,
-  HeaderCategoryTreeItem,
+  HeaderConfigItem,
+  HeaderConfigTreeItem,
   HeaderArticleCategoryOption,
 } from "@/api/vcci-news/types/header-config";
 
 export const HEADER_CONFIG_STORAGE_KEY = "vcci-news.header-config.data.v1";
 
-export const headerCategorySeed: HeaderCategoryItem[] = [
+export const headerConfigSeed: HeaderConfigItem[] = [
   {
     id: "root-home",
     name: "Trang chủ",
-    slug: "",
     url: "/",
     sort_order: 1,
     is_article: false,
@@ -32,7 +30,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
   {
     id: "intro",
     name: "Giới thiệu",
-    slug: "gioi-thieu",
     url: "/gioi-thieu",
     sort_order: 2,
     is_article: false,
@@ -45,7 +42,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
   {
     id: "intro-about",
     name: "Về VCCI News",
-    slug: "ve-vcci-news",
     url: "/gioi-thieu/ve-vcci-news",
     sort_order: 1,
     is_article: false,
@@ -58,7 +54,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
   {
     id: "intro-org",
     name: "Cơ cấu tổ chức",
-    slug: "co-cau-to-chuc",
     url: "/gioi-thieu/co-cau-to-chuc",
     sort_order: 2,
     is_article: false,
@@ -71,7 +66,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
   {
     id: "activity",
     name: "Hoạt động",
-    slug: "hoat-dong",
     url: "/hoat-dong",
     sort_order: 3,
     is_article: false,
@@ -84,7 +78,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
   {
     id: "activity-news",
     name: "Tin tức",
-    slug: "tin-tuc",
     url: "/hoat-dong/tin-tuc",
     sort_order: 1,
     is_article: true,
@@ -101,7 +94,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
   {
     id: "activity-events",
     name: "Sự kiện",
-    slug: "su-kien",
     url: "/hoat-dong/su-kien",
     sort_order: 2,
     is_article: true,
@@ -114,7 +106,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
   {
     id: "library",
     name: "Thư viện ảnh",
-    slug: "thu-vien-anh",
     url: "/thu-vien-anh",
     sort_order: 4,
     is_article: false,
@@ -127,7 +118,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
   {
     id: "library-highlight",
     name: "Album nổi bật",
-    slug: "album-noi-bat",
     url: "/thu-vien-anh/album-noi-bat",
     sort_order: 1,
     is_article: true,
@@ -146,15 +136,12 @@ export const headerArticleCategoryOptions: HeaderArticleCategoryOption[] = [
   { id: "cat-policy", name: "Chính sách" },
 ];
 
-export function toSlug(value: string) {
-  return toCmsSlug(value);
-}
 
 
-export function createHeaderCategoryId() {
+export function createHeaderConfigId() {
   return `menu-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function getHeaderCategorySeed() {
-  return headerCategorySeed;
+export function getHeaderConfigSeed() {
+  return headerConfigSeed;
 }

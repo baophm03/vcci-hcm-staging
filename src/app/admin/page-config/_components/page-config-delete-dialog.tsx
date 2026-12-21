@@ -23,7 +23,7 @@ export function PageConfigDeleteDialog({
         target ? (
           <>
             Bạn có chắc chắn muốn xóa trang <strong>{target.name}</strong> ({target.path})? Các bài viết
-            đang gắn vào trang này sẽ được gỡ liên kết (bài viết không bị xóa).
+            đang gắn vào trang này sẽ được gỡ khỏi trang (bài viết không bị xóa).
           </>
         ) : (
           ""

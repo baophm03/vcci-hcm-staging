@@ -8,11 +8,11 @@ import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 import { LinkPagination } from "@/components/base/link-pagination";
 import SidebarAdvertisements from "@/components/shared/sidebar-advertisements";
 import {
-  buildDynamicPostHref,
   getDynamicPostExcerpt,
   getDynamicPostSeoImage,
   mapPost,
-} from "../[...slug]/templates/helpers";
+} from "../[...path]/templates/helpers";
+import { postPath } from "@/lib/utils/route-path";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 import SidebarSearchForm from "@/components/shared/sidebar-search-form";
 
@@ -50,7 +50,7 @@ function SearchResultItem({ item, index, locale }: { item: DynamicPostItem; inde
   return (
     <article className="border-b border-[#eceff3] pb-8 last:border-b-0">
       <Link
-        href={buildDynamicPostHref(item.slug, item.id)}
+        href={postPath(item.slug)}
         className="group grid gap-5 sm:grid-cols-[250px_minmax(0,1fr)]"
       >
         <div className="overflow-hidden rounded-md bg-[#edf1f5]">

@@ -31,7 +31,7 @@ export const PAGE_CONFIG_TYPE_LABELS: Record<PageConfigType, string> = {
 };
 
 export const PAGE_CONFIG_TYPE_DESCRIPTIONS: Record<PageConfigType, string> = {
-  designed: "Giao diện do lập trình dựng sẵn theo đường dẫn (có thể dùng nội dung bài viết gắn vào).",
+  designed: "Giao diện do lập trình dựng sẵn theo đường dẫn trang (có thể dùng nội dung bài viết gắn vào).",
   information: "Hiển thị chi tiết 1 bài viết gắn vào trang (bài mới nhất nếu gắn nhiều bài).",
   news: "Hiển thị danh sách tất cả bài viết gắn vào trang.",
 };

@@ -123,13 +123,13 @@ export function SocialTab() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label>Link URL</Label>
+                    <Label>Liên kết</Label>
                     <Input
                       value={item.url}
                       onChange={(event) =>
                         change(item.id, "url", event.target.value)
                       }
-                      placeholder={`Nhập link ${item.label}...`}
+                      placeholder={`Nhập liên kết ${item.label}...`}
                       className={fieldClassName}
                     />
                   </div>

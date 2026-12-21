@@ -1,8 +1,7 @@
-export interface HeaderCategoryItem {
+export interface HeaderConfigItem {
   id: string;
   name: string;
   name_en?: string | null;
-  slug: string;
   url?: string | null;
   sort_order: number;
   is_article?: boolean;
@@ -15,8 +14,8 @@ export interface HeaderCategoryItem {
   updated_at?: string;
 }
 
-export interface HeaderCategoryTreeItem extends HeaderCategoryItem {
-  children: HeaderCategoryTreeItem[];
+export interface HeaderConfigTreeItem extends HeaderConfigItem {
+  children: HeaderConfigTreeItem[];
 }
 
 export interface HeaderArticleCategoryOption {

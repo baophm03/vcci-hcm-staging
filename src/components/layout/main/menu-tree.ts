@@ -1,5 +1,5 @@
 import { localizedName } from "@/lib/i18n/localize";
-import type { Category } from "@/api/vcci-news/models/category";
+import type { HeaderConfig } from "@/api/vcci-news/models/headerConfig";
 
 export type HeaderMenuItem = {
   id: string;
@@ -9,12 +9,12 @@ export type HeaderMenuItem = {
   children: HeaderMenuItem[];
 };
 
-function normalizeCategoryUrl(url?: string | null) {
+function normalizeHeaderUrl(url?: string | null) {
   if (!url) return "#";
   return url.startsWith("/") ? url : `/${url}`;
 }
 
-export function buildHeaderMenuTree(rows: Category[] | undefined, locale: string) {
+export function buildHeaderMenuTree(rows: HeaderConfig[] | undefined, locale: string) {
   if (!rows?.length) return [];
 
   const itemMap = new Map<string, HeaderMenuItem>();
@@ -34,7 +34,7 @@ export function buildHeaderMenuTree(rows: Category[] | undefined, locale: string
     itemMap.set(item.id, {
       id: item.id,
       name: localizedName(item, locale) || item.name,
-      url: normalizeCategoryUrl(item.url),
+      url: normalizeHeaderUrl(item.url),
       sort_order: item.sort_order ?? null,
       children: [],
     });

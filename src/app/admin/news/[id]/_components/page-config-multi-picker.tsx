@@ -51,7 +51,7 @@ export function PageConfigMultiPicker({
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Tìm trang theo tên hoặc đường dẫn"
+            placeholder="Tìm trang theo tên hoặc đường dẫn trang"
             disabled={disabled}
             className={fieldClassName}
           />

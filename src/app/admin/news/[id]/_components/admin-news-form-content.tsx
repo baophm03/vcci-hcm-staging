@@ -60,8 +60,8 @@ import {
   cloneAdminNewsFormValues,
   mapPostRowToAdminNewsItem,
   resolveAdminNewsType,
-  slugifyAdminNews,
 } from "@/lib/utils/admin-news";
+import { toCmsSlug } from "@/lib/utils/cms-slug";
 import { toIsoWithLocalOffset } from "@/lib/utils/datetime";
 import { usePageConfigOptions } from "../../../page-config/_components/use-page-config-options";
 import {
@@ -414,7 +414,7 @@ export function AdminNewsFormContent() {
       return {
         ...current,
         title: value,
-        slug: slugifyAdminNews(value),
+        slug: toCmsSlug(value),
       };
     });
   };
@@ -486,7 +486,7 @@ export function AdminNewsFormContent() {
     try {
       const payload = {
         title: form.title.trim(),
-        slug: slugifyAdminNews(form.slug.trim()),
+        slug: toCmsSlug(form.slug.trim()),
         summary: form.summary,
         type: form.type === "baiviettrang" ? "page" : "news",
         language: form.language,
@@ -639,12 +639,20 @@ export function AdminNewsFormContent() {
               <Label className="mb-1.5 block text-gray-700">
                 Slug <span className="text-red-600">*</span>
               </Label>
-              <Input
-                value={form.slug}
-                onChange={(event) => handleField("slug", event.target.value)}
-                placeholder="slug-bai-viet"
-                className={fieldClassName}
-              />
+              <div className="flex items-center">
+                <span className="rounded-l-xl border border-r-0 border-[#063e8e]/15 bg-[#f8fbff] px-3 py-2 font-mono text-sm text-gray-500">
+                  /
+                </span>
+                <Input
+                  value={form.slug}
+                  onChange={(event) => handleField("slug", event.target.value)}
+                  placeholder="slug-bai-viet"
+                  className={`${fieldClassName} rounded-l-none font-mono`}
+                />
+              </div>
+              <p className="mt-1 text-xs text-gray-500">
+                Đường dẫn bài viết là /&lt;slug&gt;. Bài tin tức không được trùng đường dẫn trang.
+              </p>
             </div>
           </div>
         </FormSection>

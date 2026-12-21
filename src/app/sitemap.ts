@@ -2,13 +2,12 @@ import type { MetadataRoute } from "next";
 import links from "@links/index";
 import { getApiV10PageConfig } from "@/api/vcci-news/endpoints/page-config";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
-import { DESIGNED_PAGE_SLUGS } from "@/app/[locale]/(main)/[...slug]/designed-pages/metadata";
+import { normalizePath, postPath } from "@/lib/utils/route-path";
 
 const SITE_URL = links.siteURL.replace(/\/+$/, "");
 
-const STATIC_PAGE_SLUGS = [...DESIGNED_PAGE_SLUGS, "site-map", "video"];
+const STATIC_ROUTE_PATHS = ["/news", "/video"];
 
-// Mỗi file sitemap con chứa tối đa 2.000 bài (giới hạn của Google: 50.000 URL/file)
 const POSTS_PER_SITEMAP = 2000;
 const POST_PAGE_SIZE = 100;
 const POST_PAGES_PER_SITEMAP = POSTS_PER_SITEMAP / POST_PAGE_SIZE;
@@ -16,12 +15,6 @@ const POST_PAGE_RETRIES = 3;
 const RETRY_DELAY_MS = 1500;
 
 const POST_FILTERS = "is_hidden==false,is_active==true,type==news";
-
-const normalizePath = (value?: string | null) => {
-  const trimmed = value?.trim() ?? "";
-  if (!trimmed || trimmed === "/") return "/";
-  return `/${trimmed.replace(/^\/+|\/+$/g, "")}`;
-};
 
 const toIso = (value?: string | null) => {
   if (!value) return undefined;
@@ -108,9 +101,9 @@ const buildStaticSitemap = async (): Promise<MetadataRoute.Sitemap> => {
     },
   ];
 
-  for (const slug of STATIC_PAGE_SLUGS) {
+  for (const path of STATIC_ROUTE_PATHS) {
     entries.push({
-      url: `${SITE_URL}/${slug}`,
+      url: `${SITE_URL}${path}`,
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.6,
@@ -127,12 +120,12 @@ const buildStaticSitemap = async (): Promise<MetadataRoute.Sitemap> => {
 
   const pageConfigRows = pageConfigResponse?.responseData?.rows ?? [];
 
-  const seenPagePaths = new Set(entries.map((entry) => entry.url));
+  const seenPageUrls = new Set(entries.map((entry) => entry.url));
   for (const pageConfig of pageConfigRows) {
     const path = normalizePath(pageConfig.path);
     const url = `${SITE_URL}${path}`;
-    if (path === "/" || seenPagePaths.has(url)) continue;
-    seenPagePaths.add(url);
+    if (path === "/" || seenPageUrls.has(url)) continue;
+    seenPageUrls.add(url);
 
     entries.push({
       url,
@@ -155,7 +148,6 @@ const buildPostsSitemap = async (chunk: number): Promise<MetadataRoute.Sitemap> 
 
   for (let page = startPage; page <= endPage; page++) {
     const response = await fetchPostPage(page);
-    // Dừng khi một page fail hết retry để không lệch thứ tự phân trang
     if (!response) break;
 
     const rows = response?.responseData?.rows ?? [];
@@ -168,7 +160,7 @@ const buildPostsSitemap = async (chunk: number): Promise<MetadataRoute.Sitemap> 
       seenPostSlugs.add(slug);
 
       entries.push({
-        url: `${SITE_URL}${post.language === "en" ? "/en" : ""}/${slug}`,
+        url: `${SITE_URL}${post.language === "en" ? "/en" : ""}${postPath(slug)}`,
         lastModified: toIso(post.updated_at) ?? toIso(post.published_at) ?? now,
         changeFrequency: "weekly",
         priority: 0.7,

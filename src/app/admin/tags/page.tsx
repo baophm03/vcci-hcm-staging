@@ -16,7 +16,7 @@ import { TagDeleteDialog } from "./_components/tag-delete-dialog";
 import { TagFormDialog } from "./_components/tag-form-dialog";
 import { TagsTable } from "./_components/tags-table";
 import { EMPTY_FORM, PAGE_SIZE, type TagFormValues } from "./_components/types";
-import { slugifyTag } from "./_components/utils";
+import { toCmsSlug } from "@/lib/utils/cms-slug";
 
 export default function AdminTagsPage() {
   const [items, setItems] = useState<TagItem[]>([]);
@@ -92,7 +92,7 @@ export default function AdminTagsPage() {
 
     const payload = {
       name: formValues.name.trim(),
-      slug: formValues.slug.trim() || slugifyTag(formValues.name),
+      slug: formValues.slug.trim() || toCmsSlug(formValues.name),
     };
 
     setIsSubmitting(true);

@@ -6,7 +6,7 @@ const MEMBER_CONNECTION_FALLBACK_IMAGE = "/home/20-2048x1365.webp";
 export type MemberConnectionPost = {
   id: string;
   title: string;
-  externalLink: string;
+  path: string;
   createdAt: string;
   publishedAt: string;
   categoryName: string;

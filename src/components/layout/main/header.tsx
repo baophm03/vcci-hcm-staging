@@ -212,12 +212,12 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
               onWheel={handleDesktopMenuWheel}
             >
               <div className="flex w-max min-w-full items-center justify-end gap-4 whitespace-nowrap pr-1 xl:gap-6">
-                {menuItems.map((category) => (
+                {menuItems.map((item) => (
                   <MenuItem
-                    key={category.id}
-                    title={category.name}
-                    link={category.url}
-                    items={category.children.map((child) => ({
+                    key={item.id}
+                    title={item.name}
+                    link={item.url}
+                    items={item.children.map((child) => ({
                       title: child.name,
                       link: child.url,
                     }))}
@@ -288,21 +288,21 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
             />
 
             <div className="pb-6">
-              {menuItems.map((category) => (
+              {menuItems.map((item) => (
                 <div
-                  key={category.id}
+                  key={item.id}
                   className="border-t border-slate-100 first:border-t-0"
                 >
                   <Link
-                    href={category.url || "#"}
+                    href={item.url || "#"}
                     className="block px-5 py-3 text-[15px] font-medium text-slate-700 transition hover:bg-slate-50 hover:text-[#2f57ff]"
                     onClick={() => setToggleMenu(false)}
                   >
-                    {category.name}
+                    {item.name}
                   </Link>
-                  {category.children.length > 0 ? (
+                  {item.children.length > 0 ? (
                     <div className="pb-2 pl-8 pr-5">
-                      {category.children.map((child) => (
+                      {item.children.map((child) => (
                         <Link
                           key={child.id}
                           href={child.url || "#"}

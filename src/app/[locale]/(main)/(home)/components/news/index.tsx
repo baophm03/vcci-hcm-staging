@@ -3,10 +3,9 @@ import { localizedName, postLanguageFilter } from "@/lib/i18n/localize";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 import type { RawPostWithContentAndThumbnail } from "@/api/vcci-news/types/post-raw";
 import {
-  buildPostLink,
-  normalizeLink,
   resolvePostThumbnail,
 } from "@/lib/utils/post";
+import { postPath } from "@/lib/utils/route-path";
 import { MOCK_HOME_POSTS } from "@/mockdata/home-posts";
 import { NewsTabs, type NewsPostItem, type NewsTabResult } from "./components/news-tabs";
 
@@ -35,10 +34,7 @@ const toNewsPostItem = (post: RawNewsPost, locale: string): NewsPostItem => {
   return {
     id: String(post.id ?? ""),
     title,
-    externalLink: buildPostLink(
-      post.slug ? `/${post.slug}` : (title ? `/${title}` : undefined),
-      post.id ? String(post.id) : "",
-    ),
+    path: postPath(post.slug),
     summary: String(post.summary ?? post.content ?? ""),
     contentText: String(
       post.content_structure?.post_content?.[0]?.content ??
@@ -53,24 +49,20 @@ const toNewsPostItem = (post: RawNewsPost, locale: string): NewsPostItem => {
   };
 };
 
-/** Link danh mục tương ứng từ chính posts, fallback nếu không có. */
 const resolveSectionLink = (
   posts: RawNewsPost[],
   categoryId: string,
   aliases: readonly string[],
 ) => {
   for (const post of posts) {
-    const category = post.page_configs?.find(
+    const pageConfig = post.page_configs?.find(
       (item) =>
         item?.id === categoryId &&
-        item?.path &&
-        item.path !== "#" &&
-        item.path !== "/",
+        item?.path,
     );
-    if (category?.path) return normalizeLink(category.path, NEWS_SECTION_LINK_FALLBACK);
+    if (pageConfig?.path) return pageConfig.path;
   }
 
-  // Fallback: khớp theo tên/slug alias.
   const aliasSlugs = aliases.map((alias) =>
     alias
       .trim()
@@ -82,16 +74,14 @@ const resolveSectionLink = (
       .replace(/^-+|-+$/g, ""),
   );
   for (const post of posts) {
-    const category = post.page_configs?.find(
+    const pageConfig = post.page_configs?.find(
       (item) =>
         item?.path &&
-        item.path !== "#" &&
-        item.path !== "/" &&
         aliasSlugs.some((slug) =>
           item.path!.toLowerCase().includes(slug),
         ),
     );
-    if (category?.path) return normalizeLink(category.path, NEWS_SECTION_LINK_FALLBACK);
+    if (pageConfig?.path) return pageConfig.path;
   }
 
   return NEWS_SECTION_LINK_FALLBACK;
@@ -103,9 +93,9 @@ const matchesNewsAliases = (
   aliases: readonly string[],
 ) =>
   item.page_configs.some(
-    (category) =>
-      category.id === categoryId ||
-      aliases.some((alias) => category.name.toLowerCase() === alias.toLowerCase()),
+    (pageConfig) =>
+      pageConfig.id === categoryId ||
+      aliases.some((alias) => pageConfig.name.toLowerCase() === alias.toLowerCase()),
   );
 
 const toNewsTabResult = (
@@ -119,7 +109,6 @@ const toNewsTabResult = (
       ?.responseData?.rows ?? [];
 
   if (rows.length === 0) {
-    // Fallback mock khi BE lỗi hoặc trả rỗng.
     const mockPosts = MOCK_HOME_POSTS.filter((item) =>
       matchesNewsAliases(item, categoryId, aliases),
     ).slice(0, NEWS_PAGE_SIZE);
@@ -128,7 +117,7 @@ const toNewsTabResult = (
       posts: mockPosts.map((item) => ({
         id: item.id,
         title: item.title,
-        externalLink: item.externalLink,
+        path: item.path,
         summary: item.summary,
         contentText: item.contentText,
         createdAt: item.createdAt,
