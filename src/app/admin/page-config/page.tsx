@@ -95,7 +95,7 @@ export default function AdminPageConfigPage() {
       return;
     }
     if (!PATH_PATTERN.test(path)) {
-      toast.error("Đường dẫn chỉ gồm chữ không dấu, số và các ký tự - _ . ~ /");
+      toast.error("Đường dẫn chỉ hỗ trợ 1 cấp dạng /abc, gồm chữ không dấu, số và các ký tự - _ . ~");
       return;
     }
 

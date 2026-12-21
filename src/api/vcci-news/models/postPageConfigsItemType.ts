@@ -12,5 +12,6 @@ export type PostPageConfigsItemType = typeof PostPageConfigsItemType[keyof typeo
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const PostPageConfigsItemType = {
   designed: 'designed',
-  content: 'content',
+  information: 'information',
+  news: 'news',
 } as const;

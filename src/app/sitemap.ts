@@ -2,28 +2,11 @@ import type { MetadataRoute } from "next";
 import links from "@links/index";
 import { getApiV10PageConfig } from "@/api/vcci-news/endpoints/page-config";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
+import { DESIGNED_PAGE_SLUGS } from "@/app/[locale]/(main)/[...slug]/designed-pages/metadata";
 
 const SITE_URL = links.siteURL.replace(/\/+$/, "");
 
-const STATIC_PAGE_SLUGS = [
-  "an-pham",
-  "thu-vien-tai-lieu",
-  "ve-vcci-hcm",
-  "dich-vu-cung-cap",
-  "dang-ky-hoi-vien",
-  "ho-so-thi-truong",
-  "loi-ich-hoi-vien-vcci",
-  "phap-che",
-  "giay-chung-nhan-gcn-va-chung-tu-thuong-mai-cttm",
-  "quy-trinh-tiep-nhan-ho-so-cap-gcn-va-xac-nhan-cttm",
-  "bieu-mau-gcn-va-noi-dung-khai-bao-gcn-cttm",
-  "phi-cap-gcn-va-xac-nhan-cttm",
-  "diem-cap-va-thoi-gian-cap-gcn-va-xac-nhan-cttm",
-  "thong-tin-lien-he",
-  "danh-ba-hoi-vien",
-  "site-map",
-  "video",
-];
+const STATIC_PAGE_SLUGS = [...DESIGNED_PAGE_SLUGS, "site-map", "video"];
 
 // Mỗi file sitemap con chứa tối đa 2.000 bài (giới hạn của Google: 50.000 URL/file)
 const POSTS_PER_SITEMAP = 2000;
@@ -45,7 +28,6 @@ const toIso = (value?: string | null) => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 };
-
 
 type PostRow = {
   id?: string | null;
@@ -126,7 +108,6 @@ const buildStaticSitemap = async (): Promise<MetadataRoute.Sitemap> => {
     },
   ];
 
-  // Trang tĩnh
   for (const slug of STATIC_PAGE_SLUGS) {
     entries.push({
       url: `${SITE_URL}/${slug}`,
@@ -136,7 +117,6 @@ const buildStaticSitemap = async (): Promise<MetadataRoute.Sitemap> => {
     });
   }
 
-  // Trang (page_config)
   const pageConfigResponse = await getApiV10PageConfig({
     page: 1,
     pageSize: 1000,

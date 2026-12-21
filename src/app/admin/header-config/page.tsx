@@ -17,7 +17,6 @@ import {
   HeaderCategoryStats,
   HeaderCategoryTable,
 } from "./components";
-import { buildStaticLink } from "@/lib/utils/header-link";
 import { toSlug } from "@/lib/utils/header-category";
 import type {
   HeaderCategoryItem,
@@ -28,9 +27,9 @@ const EMPTY_HEADER_CATEGORY_FORM: HeaderCategoryFormValues = {
   name: "",
   name_en: "",
   slug: "",
+  url: "",
   sort_order: "1",
   parent_id: "",
-  type: "page",
   description: "",
 };
 
@@ -48,9 +47,9 @@ function toFormValues(item?: HeaderCategoryItem | null): HeaderCategoryFormValue
     name: item.name,
     name_en: item.name_en ?? "",
     slug: item.slug,
+    url: item.url ?? "",
     sort_order: String(item.sort_order),
     parent_id: item.parent_id ?? "",
-    type: item.type,
     description: item.description ?? "",
   };
 }
@@ -63,12 +62,10 @@ function useHeaderConfigModule() {
     refetch: refetchTree,
   } = useGetApiV10CategoryTree();
   const [tree, setTree] = useState<HeaderCategoryTreeItem[]>([]);
-  const [rootStaticLink, setRootStaticLink] = useState("/");
 
   useEffect(() => {
     const treeData = (treeResponse?.responseData ?? []) as unknown as HeaderCategoryTreeItem[];
     setTree(treeData);
-    setRootStaticLink("/");
   }, [treeResponse]);
 
   useEffect(() => {
@@ -79,14 +76,13 @@ function useHeaderConfigModule() {
 
   return {
     tree,
-    rootStaticLink,
     isReady: !isLoading,
     reload: refetchTree,
   };
 }
 
 export default function HeaderConfigPage() {
-  const { tree, rootStaticLink, isReady, reload } = useHeaderConfigModule();
+  const { tree, isReady, reload } = useHeaderConfigModule();
   const { mutateAsync: createCategory, isPending: isCreatingCategory } = usePostApiV10Category();
   const { mutateAsync: updateCategory, isPending: isUpdatingCategory } = usePutApiV10CategoryId();
   const { mutateAsync: deleteCategory, isPending: isDeletingCategory } = useDeleteApiV10CategoryId();
@@ -169,7 +165,7 @@ export default function HeaderConfigPage() {
   }, [expanded, flatRows, search]);
 
   const categoryParentOptions = useMemo(
-    () => tree.filter((item) => item.type === "category"),
+    () => tree.filter((item) => !isProtectedHomeCategory(item.id)),
     [tree],
   );
 
@@ -190,14 +186,13 @@ export default function HeaderConfigPage() {
   };
 
   const openCreateChild = (item: HeaderCategoryTreeItem) => {
-    if (item.parent_id || item.type !== "category") return;
+    if (item.parent_id || isProtectedHomeCategory(item.id)) return;
 
     setFormMode("create");
     setFormValues({
       ...EMPTY_HEADER_CATEGORY_FORM,
       parent_id: item.id,
       sort_order: String(item.children.length + 1),
-      type: "page",
     });
     setExpanded((previous) => ({ ...previous, [item.id]: true }));
     setFormOpen(true);
@@ -210,21 +205,6 @@ export default function HeaderConfigPage() {
     setFormMode("edit");
     setFormValues(toFormValues(fullItem));
     setFormOpen(true);
-  };
-
-  const resolveParentContext = (parentId: string) => {
-    if (!parentId) {
-      return {
-        apiParentId: "",
-        parentStaticLink: rootStaticLink,
-      };
-    }
-
-    const parent = itemMap.get(parentId);
-    return {
-      apiParentId: parent?.id ?? "",
-      parentStaticLink: parent?.url ?? rootStaticLink,
-    };
   };
 
   const handleSubmit = async () => {
@@ -244,17 +224,18 @@ export default function HeaderConfigPage() {
       return;
     }
 
+    const url = formValues.url.trim();
+    if (!url.startsWith("/") && !/^https?:\/\//i.test(url)) {
+      toast.error('Đường dẫn phải bắt đầu bằng "/" hoặc "http(s)://"');
+      return;
+    }
+
     if (formValues.parent_id) {
       const parent = tree.find((item) => item.id === formValues.parent_id);
-      if (!parent || parent.type !== "category") {
+      if (!parent || parent.parent_id || isProtectedHomeCategory(parent.id)) {
         toast.error("Danh mục cha không hợp lệ");
         return;
       }
-    }
-
-    if (formValues.parent_id && formValues.type === "category") {
-      toast.error("Danh mục con không được có thể loại Danh mục");
-      return;
     }
 
     if (editingItem && editingItem.children.length > 0 && formValues.parent_id) {
@@ -264,13 +245,6 @@ export default function HeaderConfigPage() {
       return;
     }
 
-    if (editingItem && editingItem.children.length > 0 && formValues.type !== "category") {
-      toast.error("Danh mục đang có danh mục con phải giữ thể loại Danh mục");
-      return;
-    }
-
-    const parentContext = resolveParentContext(formValues.parent_id);
-
     setIsSubmitting(true);
 
     try {
@@ -278,10 +252,9 @@ export default function HeaderConfigPage() {
         name: formValues.name.trim(),
         name_en: formValues.name_en.trim() || null,
         slug: formValues.slug.trim() || toSlug(formValues.name),
-        url: buildStaticLink(formValues.slug.trim(), parentContext.parentStaticLink),
+        url,
         sort_order: Number(formValues.sort_order) || 1,
-        parent_id: parentContext.apiParentId || undefined,
-        type: formValues.type === "category" ? "category" : formValues.type === "news" ? "news" : "page",
+        parent_id: formValues.parent_id || undefined,
       };
 
       if (formMode === "create") {

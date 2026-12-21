@@ -4,13 +4,13 @@ import { Suspense, use } from "react";
 import { FeaturedNews, FeaturedNewsSkeleton } from "./components/featured-news";
 import { Advertisements } from "./components/advertisements";
 import { HorizontalAdBanner } from "./components/horizontal-ad-banner";
-import { News } from "./components/news";
+import { News, NewsSkeleton } from "./components/news";
 import { Events, EventsSkeleton } from "./components/events";
 import { BusinessOpportunities, BusinessOpportunitiesSkeleton } from "./components/business-opportunities";
 import { PolicyAndLaws, PolicyAndLawsSkeleton } from "./components/policies-and-laws";
 import { EventsCalendar } from "@/components/base/events-calendar";
-import { Banner } from "./components/banner";
-import { FeaturedMembers } from "./components/featured-members";
+import { Banner, BannerSkeleton } from "./components/banner";
+import { FeaturedMembers, FeaturedMembersSkeleton } from "./components/featured-members";
 import { MemberConnection, MemberConnectionSkeleton } from "./components/member-connection";
 import { Videos, VideosSkeleton } from "./components/videos";
 import { Partners } from "./components/partners";
@@ -27,15 +27,18 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
       <h1 className="sr-only">
         {t("siteTitle")}
       </h1>
-      <Banner />
-      {/* contents */}
+      <Suspense fallback={<BannerSkeleton />}>
+        <Banner />
+      </Suspense>
       <div className="container mx-auto px-3 sm:px-6 lg:px-10 space-y-6">
         <Suspense fallback={<FeaturedNewsSkeleton />}>
           <FeaturedNews />
         </Suspense>
 
         <section className="flex flex-col xl:flex-row pb-8 gap-5 mb-0">
-          <News />
+          <Suspense fallback={<NewsSkeleton />}>
+            <News />
+          </Suspense>
           <Advertisements count={3} startIndex={0} />
         </section >
 
@@ -65,7 +68,9 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
         </div >
 
         <section className="flex flex-col gap-5 pb-8 xl:flex-row xl:items-stretch">
-          <FeaturedMembers />
+          <Suspense fallback={<FeaturedMembersSkeleton />}>
+            <FeaturedMembers />
+          </Suspense>
           <Suspense fallback={<MemberConnectionSkeleton />}>
             <MemberConnection />
           </Suspense>
