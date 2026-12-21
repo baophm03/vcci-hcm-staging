@@ -21,7 +21,5 @@ export interface CategoryMutate {
   /** @nullable */
   thumbnail_id?: string | null;
   /** @nullable */
-  type?: string | null;
-  /** @nullable */
   parent_id?: string | null;
 }

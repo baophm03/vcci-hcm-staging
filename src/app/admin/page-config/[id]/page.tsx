@@ -28,7 +28,7 @@ import {
   type AdminNewsItem,
 } from "@/api/vcci-news/types/post";
 import { mapPostRowToAdminNewsItem } from "@/lib/utils/admin-news";
-import { PAGE_CONFIG_TYPE_LABELS } from "../_components/types";
+import { PAGE_CONFIG_TYPE_DESCRIPTIONS, PAGE_CONFIG_TYPE_LABELS } from "../_components/types";
 import { PagePostsLoading } from "./_components/PagePostsLoading";
 import { PAGE_SIZE, formatDateTime } from "./_components/utils";
 
@@ -195,9 +195,7 @@ export default function PageConfigPostsPage() {
           </h1>
           <p className="text-sm text-gray-700">
             <span className="font-mono">{pageConfig.path}</span> · {PAGE_CONFIG_TYPE_LABELS[pageConfig.type]}
-            {pageConfig.type === "content"
-              ? " — trang có đúng 1 bài sẽ hiển thị chi tiết bài, nhiều bài sẽ hiển thị danh sách."
-              : " — giao diện thiết kế sẵn, có thể dùng nội dung bài viết gắn vào."}
+            {PAGE_CONFIG_TYPE_DESCRIPTIONS[pageConfig.type] ? ` — ${PAGE_CONFIG_TYPE_DESCRIPTIONS[pageConfig.type]}` : null}
           </p>
         </div>
       </div>

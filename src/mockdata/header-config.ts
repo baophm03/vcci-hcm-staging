@@ -2,14 +2,12 @@
 
 import { toCmsSlug } from "@/lib/utils/cms-slug";
 import type {
-  HeaderCategoryType,
   HeaderCategoryItem,
   HeaderCategoryTreeItem,
   HeaderArticleCategoryOption,
 } from "@/api/vcci-news/types/header-config";
 
 export type {
-  HeaderCategoryType,
   HeaderCategoryItem,
   HeaderCategoryTreeItem,
   HeaderArticleCategoryOption,
@@ -24,7 +22,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
     slug: "",
     url: "/",
     sort_order: 1,
-    type: "page",
     is_article: false,
     parent_id: null,
     level: 1,
@@ -38,7 +35,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
     slug: "gioi-thieu",
     url: "/gioi-thieu",
     sort_order: 2,
-    type: "category",
     is_article: false,
     parent_id: null,
     level: 1,
@@ -52,7 +48,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
     slug: "ve-vcci-news",
     url: "/gioi-thieu/ve-vcci-news",
     sort_order: 1,
-    type: "page",
     is_article: false,
     parent_id: "intro",
     level: 2,
@@ -66,7 +61,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
     slug: "co-cau-to-chuc",
     url: "/gioi-thieu/co-cau-to-chuc",
     sort_order: 2,
-    type: "page",
     is_article: false,
     parent_id: "intro",
     level: 2,
@@ -80,7 +74,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
     slug: "hoat-dong",
     url: "/hoat-dong",
     sort_order: 3,
-    type: "category",
     is_article: false,
     parent_id: null,
     level: 1,
@@ -94,7 +87,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
     slug: "tin-tuc",
     url: "/hoat-dong/tin-tuc",
     sort_order: 1,
-    type: "news",
     is_article: true,
     parent_id: "activity",
     level: 2,
@@ -112,7 +104,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
     slug: "su-kien",
     url: "/hoat-dong/su-kien",
     sort_order: 2,
-    type: "news",
     is_article: true,
     parent_id: "activity",
     level: 2,
@@ -126,7 +117,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
     slug: "thu-vien-anh",
     url: "/thu-vien-anh",
     sort_order: 4,
-    type: "category",
     is_article: false,
     parent_id: null,
     level: 1,
@@ -140,7 +130,6 @@ export const headerCategorySeed: HeaderCategoryItem[] = [
     slug: "album-noi-bat",
     url: "/thu-vien-anh/album-noi-bat",
     sort_order: 1,
-    type: "news",
     is_article: true,
     parent_id: "library",
     level: 2,
@@ -161,18 +150,6 @@ export function toSlug(value: string) {
   return toCmsSlug(value);
 }
 
-export function getHeaderCategoryTypeLabel(type: HeaderCategoryType) {
-  switch (type) {
-    case "category":
-      return "Danh mục";
-    case "page":
-      return "Bài viết trang";
-    case "news":
-      return "Tin tức";
-    default:
-      return type;
-  }
-}
 
 export function createHeaderCategoryId() {
   return `menu-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;

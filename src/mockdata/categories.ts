@@ -10,7 +10,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
     "updated_at": "2026-05-19T07:10:47.564Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "69b4c7e7-28ea-41f2-97f4-988fe702a8a3",
     "sort_order": 6,
     "thumbnail": null
@@ -24,7 +23,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-16T14:12:23.732Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "23dc501f-93bb-41d7-b05e-ace02a65cfd7",
     "sort_order": 3,
     "thumbnail": null
@@ -38,7 +36,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
     "updated_at": "2026-05-19T07:10:32.998Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "69b4c7e7-28ea-41f2-97f4-988fe702a8a3",
     "sort_order": 5,
     "thumbnail": null
@@ -52,7 +49,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-16T14:12:24.075Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "23dc501f-93bb-41d7-b05e-ace02a65cfd7",
     "sort_order": 5,
     "thumbnail": null
@@ -66,7 +62,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-16T14:12:23.915Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "c66f9e44-8422-4a67-a1e5-f90e3445d87e",
     "sort_order": 4,
     "thumbnail": null
@@ -80,7 +75,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
     "updated_at": "2026-05-19T07:10:21.291Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "69b4c7e7-28ea-41f2-97f4-988fe702a8a3",
     "sort_order": 4,
     "thumbnail": null
@@ -94,7 +88,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-19T05:56:44.774Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "23dc501f-93bb-41d7-b05e-ace02a65cfd7",
     "sort_order": 4,
     "thumbnail": null
@@ -108,7 +101,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:17:18.677Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "23dc501f-93bb-41d7-b05e-ace02a65cfd7",
     "sort_order": 6,
     "thumbnail": null
@@ -122,7 +114,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-16T14:12:23.763Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "23dc501f-93bb-41d7-b05e-ace02a65cfd7",
     "sort_order": 2,
     "thumbnail": null
@@ -136,7 +127,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
     "updated_at": "2026-05-19T07:10:00.759Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "69b4c7e7-28ea-41f2-97f4-988fe702a8a3",
     "sort_order": 2,
     "thumbnail": null
@@ -150,7 +140,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-16T14:12:23.795Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "23dc501f-93bb-41d7-b05e-ace02a65cfd7",
     "sort_order": 1,
     "thumbnail": null
@@ -164,7 +153,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-16T14:12:23.883Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "c66f9e44-8422-4a67-a1e5-f90e3445d87e",
     "sort_order": 3,
     "thumbnail": null
@@ -178,7 +166,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:14:15.491Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "bd4f75ef-27b8-4f02-9ba8-9fc3112c7cfe",
     "sort_order": 1,
     "thumbnail": null
@@ -192,7 +179,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:10:43.096Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "category",
     "parent_id": null,
     "sort_order": 8,
     "thumbnail": null
@@ -206,7 +192,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:10:18.140Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "category",
     "parent_id": null,
     "sort_order": 6,
     "thumbnail": null
@@ -220,7 +205,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:09:32.656Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "category",
     "parent_id": null,
     "sort_order": 2,
     "thumbnail": null
@@ -234,7 +218,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-16T14:12:23.824Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "bd4f75ef-27b8-4f02-9ba8-9fc3112c7cfe",
     "sort_order": 4,
     "thumbnail": null
@@ -248,7 +231,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-15T08:29:25.863Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "category",
     "parent_id": null,
     "sort_order": 5,
     "thumbnail": null
@@ -262,7 +244,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T19:19:14.819Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": null,
     "sort_order": 1,
     "thumbnail": null
@@ -276,7 +257,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-19T08:07:50.076Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "3c92b2d5-1fa8-412b-bf3b-49b779f1a1c1",
     "sort_order": 3,
     "thumbnail": null
@@ -290,7 +270,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:18:01.028Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "23dc501f-93bb-41d7-b05e-ace02a65cfd7",
     "sort_order": 7,
     "thumbnail": null
@@ -304,7 +283,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:11:00.836Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "f28ebc98-d897-46b9-bbf4-95a79c4d1f77",
     "sort_order": 1,
     "thumbnail": null
@@ -318,7 +296,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:12:19.157Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "fb53905e-999b-4f54-a5f1-98c94ba03d62",
     "sort_order": 1,
     "thumbnail": null
@@ -332,7 +309,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:11:53.287Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "3c92b2d5-1fa8-412b-bf3b-49b779f1a1c1",
     "sort_order": 2,
     "thumbnail": null
@@ -346,7 +322,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:12:04.430Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "3c92b2d5-1fa8-412b-bf3b-49b779f1a1c1",
     "sort_order": 4,
     "thumbnail": null
@@ -360,7 +335,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:09:59.200Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "category",
     "parent_id": null,
     "sort_order": 4,
     "thumbnail": null
@@ -374,7 +348,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
     "updated_at": "2026-05-19T07:10:10.758Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "69b4c7e7-28ea-41f2-97f4-988fe702a8a3",
     "sort_order": 3,
     "thumbnail": null
@@ -388,7 +361,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
     "updated_at": "2026-05-19T07:10:57.232Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "69b4c7e7-28ea-41f2-97f4-988fe702a8a3",
     "sort_order": 7,
     "thumbnail": null
@@ -402,7 +374,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
     "updated_at": "2026-05-19T07:09:50.981Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "69b4c7e7-28ea-41f2-97f4-988fe702a8a3",
     "sort_order": 1,
     "thumbnail": null
@@ -416,7 +387,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-16T14:12:23.945Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "c66f9e44-8422-4a67-a1e5-f90e3445d87e",
     "sort_order": 2,
     "thumbnail": null
@@ -430,7 +400,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:14:24.158Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "bd4f75ef-27b8-4f02-9ba8-9fc3112c7cfe",
     "sort_order": 2,
     "thumbnail": null
@@ -444,7 +413,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:14:29.874Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "bd4f75ef-27b8-4f02-9ba8-9fc3112c7cfe",
     "sort_order": 3,
     "thumbnail": null
@@ -458,7 +426,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:14:50.302Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "c66f9e44-8422-4a67-a1e5-f90e3445d87e",
     "sort_order": 1,
     "thumbnail": null
@@ -472,7 +439,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:10:29.416Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "category",
     "parent_id": null,
     "sort_order": 7,
     "thumbnail": null
@@ -486,7 +452,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:11:16.713Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "f28ebc98-d897-46b9-bbf4-95a79c4d1f77",
     "sort_order": 2,
     "thumbnail": null
@@ -500,7 +465,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:11:27.527Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "f28ebc98-d897-46b9-bbf4-95a79c4d1f77",
     "sort_order": 4,
     "thumbnail": null
@@ -514,7 +478,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:11:21.648Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "f28ebc98-d897-46b9-bbf4-95a79c4d1f77",
     "sort_order": 3,
     "thumbnail": null
@@ -528,7 +491,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:09:51.604Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "category",
     "parent_id": null,
     "sort_order": 3,
     "thumbnail": null
@@ -542,7 +504,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-14T16:11:44.605Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "page",
     "parent_id": "3c92b2d5-1fa8-412b-bf3b-49b779f1a1c1",
     "sort_order": 1,
     "thumbnail": null
@@ -556,7 +517,6 @@ export const categoryFallbackRows: Category[] = [
     "created_by": null,
     "updated_at": "2026-05-15T10:15:39.460Z",
     "updated_by": "aff87dea-73a3-4076-b1be-6b0b7b59a21d",
-    "type": "news",
     "parent_id": "fb53905e-999b-4f54-a5f1-98c94ba03d62",
     "sort_order": 2,
     "thumbnail": null

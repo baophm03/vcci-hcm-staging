@@ -21,10 +21,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toSlug } from "@/lib/utils/header-category";
-import type {
-  HeaderCategoryTreeItem,
-  HeaderCategoryType,
-} from "@/api/vcci-news/types/header-config";
+import type { HeaderCategoryTreeItem } from "@/api/vcci-news/types/header-config";
 
 export type HeaderCategoryFormMode = "create" | "edit";
 
@@ -33,9 +30,9 @@ export interface HeaderCategoryFormValues {
   name: string;
   name_en: string;
   slug: string;
+  url: string;
   sort_order: string;
   parent_id: string;
-  type: HeaderCategoryType;
   description: string;
 }
 
@@ -50,11 +47,11 @@ interface HeaderCategoryFormDialogProps {
   onSubmit: () => void;
 }
 
-const TYPE_OPTIONS: Array<{ value: HeaderCategoryType; label: string }> = [
-  { value: "category", label: "Danh mục" },
-  { value: "page", label: "Bài viết trang" },
-  { value: "news", label: "Tin tức" },
-];
+/** "gioi-thieu" -> "/gioi-thieu"; slug đã bắt đầu bằng "/" (VD: "/" trang chủ) thì giữ nguyên */
+const slugToUrl = (slug: string) => {
+  const value = slug.trim();
+  return value.startsWith("/") ? value : `/${value}`;
+};
 
 const fieldClassName =
   "rounded-xl border-[#063e8e]/15 bg-white text-gray-700 placeholder:text-gray-700 focus-visible:ring-[#063e8e]/30";
@@ -78,9 +75,6 @@ export function HeaderCategoryFormDialog({
   onSubmit,
 }: HeaderCategoryFormDialogProps) {
   const title = mode === "create" ? "Tạo danh mục" : "Chỉnh sửa danh mục";
-  const availableTypeOptions = values.parent_id
-    ? TYPE_OPTIONS.filter((option) => option.value !== "category")
-    : TYPE_OPTIONS;
 
   const setField = <K extends keyof HeaderCategoryFormValues>(
     key: K,
@@ -89,12 +83,15 @@ export function HeaderCategoryFormDialog({
     onValuesChange((previous) => ({ ...previous, [key]: value }));
   };
 
+  // Đường dẫn tự điền theo slug cho tới khi người dùng tự sửa đường dẫn
+  const withSlug = (previous: HeaderCategoryFormValues, slug: string): HeaderCategoryFormValues => ({
+    ...previous,
+    slug,
+    url: !previous.url || previous.url === slugToUrl(previous.slug) ? slugToUrl(slug) : previous.url,
+  });
+
   const handleNameChange = (value: string) => {
-    onValuesChange((previous) => ({
-      ...previous,
-      name: value,
-      slug: toSlug(value),
-    }));
+    onValuesChange((previous) => ({ ...withSlug(previous, toSlug(value)), name: value }));
   };
 
   return (
@@ -129,33 +126,6 @@ export function HeaderCategoryFormDialog({
               className={fieldClassName}
             />
             <p className="mt-1 text-xs text-gray-500">Để trống sẽ hiển thị tên tiếng Việt ở bản tiếng Anh.</p>
-          </div>
-
-          <div>
-            <Label className="mb-1.5 block text-gray-700">
-              Thể loại <span className="text-red-600">*</span>
-            </Label>
-            <Select
-              value={values.type}
-              onValueChange={(value) =>
-                setField("type", value as HeaderCategoryFormValues["type"])
-              }
-            >
-              <SelectTrigger className={selectTriggerClassName}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className={selectContentClassName}>
-                {availableTypeOptions.map((option) => (
-                  <SelectItem
-                    key={option.value}
-                    value={option.value}
-                    className={selectItemClassName}
-                  >
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
 
           <div>
@@ -214,10 +184,27 @@ export function HeaderCategoryFormDialog({
             </Label>
             <Input
               value={values.slug}
-              onChange={(event) => setField("slug", event.target.value)}
+              onChange={(event) => onValuesChange((previous) => withSlug(previous, event.target.value))}
               placeholder="gioi-thieu"
               className={fieldClassName}
             />
+            <p className="mt-1 text-xs text-gray-700">Nhập &quot;/&quot; để trỏ về trang chủ.</p>
+          </div>
+
+          <div className="md:col-span-2">
+            <Label className="mb-1.5 block text-gray-700">
+              Đường dẫn <span className="text-red-600">*</span>
+            </Label>
+            <Input
+              value={values.url}
+              onChange={(event) => setField("url", event.target.value)}
+              placeholder="/gioi-thieu"
+              className={`${fieldClassName} font-mono`}
+            />
+            <p className="mt-1 text-xs text-gray-700">
+              Link người dùng truy cập khi bấm vào menu, VD: &quot;/&quot; (trang chủ), &quot;/tin-vcci&quot; hoặc link
+              ngoài &quot;https://...&quot;.
+            </p>
           </div>
 
           <div className="md:col-span-2">

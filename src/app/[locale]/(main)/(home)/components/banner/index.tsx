@@ -1,18 +1,11 @@
-"use client";
-
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay } from "swiper/modules";
-import { Swiper as SwiperType } from "swiper/types";
-import { useQuery } from "@tanstack/react-query";
-import { useRef } from "react";
 import { getApiV10Banner } from "@/api/vcci-news/endpoints/banner";
 import type { RawBanner } from "@/api/vcci-news/types/banner";
 import type { RawFile } from "@/api/vcci-news/types/file";
 import { getApiV10FileId } from "@/api/vcci-news/endpoints/file";
 import { resolveCmsFileUrl } from "@/lib/utils/file";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BannerItem, type BannerItemData } from "./components/banner-item";
-import "swiper/css";
+import type { BannerItemData } from "./components/banner-item";
+import { BannerSwiper } from "./components/banner-swiper";
 
 type BannerRow = RawBanner;
 
@@ -78,37 +71,15 @@ const fetchBannerItems = async (): Promise<BannerItemData[]> => {
   }
 };
 
-export function Banner() {
-  const swiperRef = useRef<SwiperType | null>(null);
-
-  const { data: items = [], isPending } = useQuery({
-    queryKey: ["banner-items", "status-active"] as const,
-    queryFn: fetchBannerItems,
-    staleTime: 60 * 1000,
-  });
-
-  if (isPending) {
-    return (
-      <div className="flex h-[220px] w-full items-center justify-center bg-slate-100 sm:h-[320px] md:h-[430px] lg:h-[540px]">
-        <Skeleton className="h-full w-full" />
-      </div>
-    );
-  }
-
+export function BannerSkeleton() {
   return (
-    <Swiper
-      modules={[Autoplay]}
-      autoplay={{ delay: 4000, disableOnInteraction: false }}
-      loop={items.length > 1}
-      slidesPerView={1}
-      onSwiper={(s) => (swiperRef.current = s)}
-      className="w-full overflow-hidden"
-    >
-      {items.map((item) => (
-        <SwiperSlide key={item.id}>
-          <BannerItem {...item} />
-        </SwiperSlide>
-      ))}
-    </Swiper>
+    <div className="flex h-[220px] w-full items-center justify-center bg-slate-100 sm:h-[320px] md:h-[430px] lg:h-[540px]">
+      <Skeleton className="h-full w-full" />
+    </div>
   );
+}
+
+export async function Banner() {
+  const items = await fetchBannerItems();
+  return <BannerSwiper items={items} />;
 }

@@ -31,7 +31,5 @@ export interface Category {
   /** @nullable */
   updated_by?: string | null;
   /** @nullable */
-  type?: string | null;
-  /** @nullable */
   parent_id?: string | null;
 }

@@ -15,18 +15,9 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { useQuery } from "@tanstack/react-query";
 import { postApiV10NewsletterSubscription } from "@/api/vcci-news/endpoints/newsletter-subscription";
-import { getApiV10SiteInformation } from "@/api/vcci-news/endpoints/site-information";
-import type { SiteInformationData } from "@/api/vcci-news/models";
 import { ZaloIcon, TiktokIcon } from "@/components/ui/icons";
-
-type ApiEnvelope<T> = {
-  responseData?: T;
-  data?: {
-    responseData?: T;
-  };
-};
+import type { SocialLinkData } from "./header";
 
 type SocialItem = {
   key: string;
@@ -73,9 +64,6 @@ const fallbackSocials: SocialItem[] = [
   },
 ];
 
-const getEnvelopeData = <T,>(payload?: ApiEnvelope<T> | null) =>
-  payload?.responseData ?? payload?.data?.responseData;
-
 const getSocialIcon = (key: string): React.ReactNode => {
   const normalized = key.toLowerCase();
   if (normalized.includes("facebook")) return <Facebook className="h-5 w-5" />;
@@ -99,7 +87,7 @@ const quickLinks = [
 const isValidEmail = (value: string) =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
-function Footer() {
+function Footer({ socials }: { socials: SocialLinkData[] }) {
   const t = useTranslations("Footer");
   const [email, setEmail] = useState("");
   const [accepted, setAccepted] = useState(false);
@@ -109,16 +97,6 @@ function Footer() {
   const [messageType, setMessageType] = useState<"success" | "error">("success");
   const [submitting, setSubmitting] = useState(false);
 
-  const { data: siteInformationResponse } =
-    useQuery<ApiEnvelope<SiteInformationData> | null>({
-      queryKey: ["site-information"],
-      queryFn: () => getApiV10SiteInformation().catch(() => null),
-      staleTime: 5 * 60 * 1000,
-    });
-
-  const siteInformation = getEnvelopeData<SiteInformationData>(
-    siteInformationResponse,
-  );
   const footerBranches: FooterBranch[] = [
   {
     branch_name:
@@ -147,21 +125,10 @@ function Footer() {
 ];
 
   const socialLinks = (() => {
-    const socials =
-      siteInformation?.socials ?? siteInformation?.link_socials ?? [];
     const active = socials
-      .filter((item) => item?.is_active && item?.url)
-      .sort((left, right) => (left.sort_order ?? 0) - (right.sort_order ?? 0))
       .map((item) => {
-        const key = item.icon_key || item.platform || item.label || "";
-        const icon = getSocialIcon(key);
-        if (!icon || !item.url) return null;
-
-        return {
-          key: item.id || key,
-          url: item.url,
-          icon,
-        } as SocialItem;
+        const icon = getSocialIcon(item.iconKey);
+        return icon ? ({ key: item.key, url: item.url, icon } as SocialItem) : null;
       })
       .filter((item): item is SocialItem => item !== null);
 

@@ -21,7 +21,14 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 
-import { PAGE_CONFIG_TYPE_LABELS, fieldClassName, type PageConfigFormValues } from "./types";
+import {
+  PAGE_CONFIG_TYPES,
+  PAGE_CONFIG_TYPE_DESCRIPTIONS,
+  PAGE_CONFIG_TYPE_LABELS,
+  fieldClassName,
+  toPathSegment,
+  type PageConfigFormValues,
+} from "./types";
 
 const selectTriggerClassName =
   "rounded-xl border-[#063e8e]/15 bg-white text-gray-700 data-[placeholder]:text-gray-700 focus:ring-[#063e8e]/30";
@@ -89,15 +96,20 @@ export function PageConfigFormDialog({
               <Label className="mb-1.5 block text-gray-700">
                 Đường dẫn <span className="text-red-600">*</span>
               </Label>
-              <Input
-                value={formValues.path}
-                onChange={(event) => setField("path", event.target.value)}
-                placeholder="/tin-tuc/tin-vcci"
-                className={`${fieldClassName} font-mono`}
-              />
+              <div className="flex items-center">
+                <span className="rounded-l-xl border border-r-0 border-[#063e8e]/15 bg-[#f8fbff] px-3 py-2 font-mono text-sm text-gray-500">
+                  /
+                </span>
+                <Input
+                  value={toPathSegment(formValues.path)}
+                  onChange={(event) => setField("path", `/${toPathSegment(event.target.value)}`)}
+                  placeholder="tin-vcci"
+                  className={`${fieldClassName} rounded-l-none font-mono`}
+                />
+              </div>
               <p className="mt-1 text-xs text-gray-500">
-                Đường dẫn đầy đủ trên website, bắt đầu bằng &quot;/&quot; (chữ không dấu, số, -, _, /). Đổi đường dẫn
-                cần cập nhật lại link ở header.
+                Chỉ hỗ trợ đường dẫn 1 cấp, dạng /abc (không hỗ trợ /abc/xyz). Chỉ gồm chữ không dấu, số và - _ . ~.
+                Đổi đường dẫn cần cập nhật lại link ở header.
               </p>
             </div>
 
@@ -111,18 +123,14 @@ export function PageConfigFormDialog({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className={selectContentClassName}>
-                  <SelectItem value="designed" className={selectItemClassName}>
-                    {PAGE_CONFIG_TYPE_LABELS.designed}
-                  </SelectItem>
-                  <SelectItem value="content" className={selectItemClassName}>
-                    {PAGE_CONFIG_TYPE_LABELS.content}
-                  </SelectItem>
+                  {PAGE_CONFIG_TYPES.map((type) => (
+                    <SelectItem key={type} value={type} className={selectItemClassName}>
+                      {PAGE_CONFIG_TYPE_LABELS[type]}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
-              <p className="mt-1 text-xs text-gray-500">
-                Thiết kế sẵn: giao diện do lập trình dựng theo đường dẫn (có thể dùng bài viết gắn vào). Nội dung:
-                hiển thị bài viết gắn vào trang — 1 bài thì hiện chi tiết bài, nhiều bài thì hiện danh sách.
-              </p>
+              <p className="mt-1 text-xs text-gray-500">{PAGE_CONFIG_TYPE_DESCRIPTIONS[formValues.type]}</p>
             </div>
           </div>
 

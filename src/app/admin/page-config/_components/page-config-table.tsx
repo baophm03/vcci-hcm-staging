@@ -7,7 +7,13 @@ import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminTableLayout } from "@/components/admin/admin-table-layout";
 import { Badge } from "@/components/ui/badge";
 
-import { PAGE_CONFIG_TYPE_LABELS, PAGE_SIZE, type PageConfig } from "./types";
+import { PAGE_CONFIG_TYPE_LABELS, PAGE_SIZE, type PageConfig, type PageConfigType } from "./types";
+
+const TYPE_BADGE_CLASS_NAMES: Record<PageConfigType, string> = {
+  designed: "border-[#063e8e]/25 bg-[#063e8e]/[0.04] text-[#063e8e]",
+  information: "border-[#d47a16]/25 bg-[#fff0e3] text-[#d47a16]",
+  news: "border-[#138040]/25 bg-[#e9f7ee] text-[#138040]",
+};
 
 interface PageConfigTableProps {
   search: string;
@@ -82,11 +88,7 @@ export function PageConfigTable({
             cell: (item) => (
               <Badge
                 variant="outline"
-                className={
-                  item.type === "content"
-                    ? "border-[#138040]/25 bg-[#e9f7ee] text-[#138040]"
-                    : "border-[#063e8e]/25 bg-[#063e8e]/[0.04] text-[#063e8e]"
-                }
+                className={TYPE_BADGE_CLASS_NAMES[item.type] ?? TYPE_BADGE_CLASS_NAMES.designed}
               >
                 {PAGE_CONFIG_TYPE_LABELS[item.type] ?? item.type}
               </Badge>

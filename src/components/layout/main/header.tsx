@@ -1,55 +1,23 @@
 "use client";
 
-import { localizedName } from "@/lib/i18n/localize";
 import { LanguageSwitcher } from "./language-switcher";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import Image from "next/image";
 import { Facebook, Linkedin, Menu, Twitter, X, Youtube } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 const fallbackLogo = "/logo.png";
-import { useGetApiV10Logo } from "@/api/vcci-news/endpoints/logo";
-import { useGetApiV10SiteInformation } from "@/api/vcci-news/endpoints/site-information";
 import links from "@/links";
 import type { Logo } from "@/api/vcci-news/models/logo";
-import type {
-  SiteInformationData,
-  SiteInformationSocialLink,
-} from "@/api/vcci-news/models";
 import MenuItem from "@/components/base/menu-item";
-import { useGetApiV10Category } from "@/api/vcci-news/endpoints/category";
-import type { Category } from "@/api/vcci-news/models/category";
-import { getCategoryFallbackResponse } from "@/mockdata/categories";
 import { ZaloIcon, TiktokIcon } from "@/components/ui/icons";
+import type { HeaderMenuItem } from "./menu-tree";
 
-type HeaderMenuItem = {
-  id: string;
-  name: string;
+export type SocialLinkData = {
+  key: string;
   url: string;
-  sort_order: number | null;
-  children: HeaderMenuItem[];
-};
-
-type CategoryListResponse = {
-  responseData?: {
-    rows?: Category[];
-  };
-};
-
-type LogoListEnvelope = {
-  data?: {
-    responseData?: {
-      rows?: Logo[];
-    };
-  };
-};
-
-type ApiEnvelope<T> = {
-  responseData?: T;
-  data?: {
-    responseData?: T;
-  };
+  iconKey: string;
 };
 
 type SocialItem = {
@@ -58,8 +26,11 @@ type SocialItem = {
   icon: React.ReactNode;
 };
 
-const getEnvelopeData = <T,>(payload?: ApiEnvelope<T> | null) =>
-  payload?.responseData ?? payload?.data?.responseData;
+type HeaderProps = {
+  menuItems: HeaderMenuItem[];
+  currentLogo: Pick<Logo, "logo_url" | "logo_name"> | null;
+  socials: SocialLinkData[];
+};
 
 
 const fallbackSocials: SocialItem[] = [
@@ -105,67 +76,11 @@ const getSocialIcon = (key: string) => {
   return null;
 };
 
-function normalizeCategoryUrl(url?: string | null) {
-  if (!url) return "#";
-  return url.startsWith("/") ? url : `/${url}`;
-}
-
-function buildHeaderMenuTree(rows: Category[] | undefined, locale: string) {
-  if (!rows?.length) return [];
-
-  const itemMap = new Map<string, HeaderMenuItem>();
-  const sortMenuItems = (items: HeaderMenuItem[]) => {
-    items.sort((left, right) => {
-      const leftOrder = left.sort_order ?? Number.MAX_SAFE_INTEGER;
-      const rightOrder = right.sort_order ?? Number.MAX_SAFE_INTEGER;
-
-      if (leftOrder !== rightOrder) return leftOrder - rightOrder;
-      return left.name.localeCompare(right.name, locale);
-    });
-  };
-
-  rows.forEach((item) => {
-    if (!item.id || !item.name) return;
-
-    itemMap.set(item.id, {
-      id: item.id,
-      name: localizedName(item, locale) || item.name,
-      url: normalizeCategoryUrl(item.url),
-      sort_order: item.sort_order ?? null,
-      children: [],
-    });
-  });
-
-  const roots: HeaderMenuItem[] = [];
-
-  rows.forEach((item) => {
-    if (!item.id || !item.name) return;
-
-    const current = itemMap.get(item.id);
-    if (!current) return;
-
-    if (item.parent_id && itemMap.has(item.parent_id)) {
-      const parent = itemMap.get(item.parent_id);
-      parent?.children.push(current);
-      if (parent) sortMenuItems(parent.children);
-      return;
-    }
-
-    if ((item.type ?? "") === "category") {
-      roots.push(current);
-    }
-  });
-
-  sortMenuItems(roots);
-  return roots;
-}
-
-function Header() {
+function Header({ menuItems, currentLogo, socials }: HeaderProps) {
   const [toggleMenu, setToggleMenu] = useState(false);
   const [isTopBarHidden, setIsTopBarHidden] = useState(false);
   const router = useRouter();
   const t = useTranslations("Header");
-  const locale = useLocale();
 
   const handleDesktopMenuWheel = useCallback(
     (event: React.WheelEvent<HTMLElement>) => {
@@ -180,77 +95,16 @@ function Header() {
     [],
   );
 
-  const { data: categoriesResponse } = useGetApiV10Category(
-    {
-      page: 1,
-      pageSize: 200,
-      sortField: "sort_order",
-      sortOrder: "asc",
-    },
-    {
-      query: {
-        staleTime: 5 * 60 * 1000,
-        select: (response) => response ?? getCategoryFallbackResponse(),
-      },
-    },
-  );
-
-  const { data: currentLogo = null } = useGetApiV10Logo(
-    {
-      page: 1,
-      pageSize: 1,
-      sortField: "updated_at",
-      sortOrder: "desc",
-    },
-    {
-      query: {
-        select: (response: any) => {
-          const responseData = response?.responseData ?? response?.data?.responseData;
-          return (responseData?.rows?.[0] as Logo | undefined) ?? null;
-        },
-        staleTime: 5 * 60 * 1000,
-      },
-    }
-  );
-
-  const { data: siteInformationResponse } = useGetApiV10SiteInformation(
-    undefined,
-    {
-      query: {
-        staleTime: 5 * 60 * 1000,
-      },
-    },
-  );
-
-  const menuItems = useMemo(
-    () => buildHeaderMenuTree(categoriesResponse?.responseData?.rows, locale),
-    [categoriesResponse?.responseData?.rows, locale],
-  );
-  const siteInformation = getEnvelopeData<SiteInformationData>(
-    siteInformationResponse,
-  );
   const socialLinks = useMemo(() => {
-    const socials =
-      siteInformation?.socials ?? siteInformation?.link_socials ?? [];
-
     const active = socials
-      .filter((item) => item?.is_active && item?.url)
-      .sort((left, right) => (left.sort_order ?? 0) - (right.sort_order ?? 0))
       .map((item): SocialItem | null => {
-        const key = item.icon_key || item.platform || item.label || "";
-        const icon = getSocialIcon(key);
-        if (!icon || !item.url) return null;
-
-        return {
-          key: item.id || key,
-          url: item.url,
-          icon,
-        };
+        const icon = getSocialIcon(item.iconKey);
+        return icon ? { key: item.key, url: item.url, icon } : null;
       })
       .filter((item): item is SocialItem => Boolean(item));
 
     return active.length ? active : fallbackSocials;
-  }, [siteInformation?.socials, siteInformation?.link_socials]);
+  }, [socials]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -289,12 +143,6 @@ function Header() {
                 {t("registerMember")}
               </Link>
             </div>
-            {/* <Link
-              className="px-3 py-1 text-[13px] font-medium text-white transition hover:opacity-80"
-              href="/site-map"
-            >
-              Sitemap
-            </Link> */}
             <Link
               className="px-3 py-1 text-[13px] font-medium text-white transition hover:opacity-80"
               href="https://vccihcm.vn/lien-he"

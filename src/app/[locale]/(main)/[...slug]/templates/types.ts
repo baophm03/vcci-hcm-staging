@@ -1,12 +1,9 @@
-export type DynamicCategoryType = "category" | "page" | "news";
-
 export type DynamicCategoryRouteItem = {
   id: string;
   name: string;
   name_en?: string | null;
   slug: string;
   url: string;
-  type: DynamicCategoryType;
   parent_id: string | null;
   sort_order: number | null;
 };
@@ -17,7 +14,7 @@ export type DynamicCategoryMenuItem = {
   static_link: string;
 };
 
-export type DynamicPageConfigType = "designed" | "content";
+export type DynamicPageConfigType = "designed" | "information" | "news";
 
 export type DynamicPageConfigRouteItem = {
   id: string;

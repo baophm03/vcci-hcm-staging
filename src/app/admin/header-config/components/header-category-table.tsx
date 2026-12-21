@@ -11,10 +11,8 @@ import {
 } from "lucide-react";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminTableLayout } from "@/components/admin/admin-table-layout";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { getHeaderCategoryTypeLabel } from "@/lib/utils/header-category";
 import type { HeaderCategoryTreeItem } from "@/api/vcci-news/types/header-config";
 
 export type HeaderCategoryFlatRow = HeaderCategoryTreeItem & {
@@ -50,14 +48,10 @@ function getDisplaySortOrder(item: HeaderCategoryFlatRow, rows: HeaderCategoryFl
   return `${parent.sort_order}-${item.sort_order}`;
 }
 
-function getTypeIcon(type: HeaderCategoryTreeItem["type"]) {
-  switch (type) {
-    case "news":
-    case "page":
-      return <FileText className="h-4 w-4 text-[#063e8e]" />;
-    default:
-      return <FolderTree className="h-4 w-4 text-[#063e8e]" />;
-  }
+function getItemIcon(item: HeaderCategoryFlatRow) {
+  return !item.parent_id && item.children.length > 0
+    ? <FolderTree className="h-4 w-4 text-[#063e8e]" />
+    : <FileText className="h-4 w-4 text-[#063e8e]" />;
 }
 
 function HeaderCategoryTableLoading() {
@@ -71,9 +65,6 @@ function HeaderCategoryTableLoading() {
           <Skeleton className="h-4 w-4 rounded-sm bg-[#063e8e]/15" />
           <Skeleton className="h-4 w-40 bg-[#063e8e]/15" />
         </div>
-      </TableCell>
-      <TableCell className="w-[180px] text-center">
-        <Skeleton className="mx-auto h-7 w-28 rounded-full bg-[#063e8e]/15" />
       </TableCell>
       <TableCell className="w-[140px] text-center">
         <Skeleton className="mx-auto h-8 w-12 rounded-full bg-[#063e8e]/15" />
@@ -143,22 +134,11 @@ export function HeaderCategoryTable({
                     <span className="mr-2 w-6" />
                   )}
 
-                  <div className="mr-2">{getTypeIcon(item.type)}</div>
+                  <div className="mr-2">{getItemIcon(item)}</div>
                   <div className="truncate font-medium text-black">{item.name}</div>
                 </div>
               );
             },
-          },
-          {
-            key: "type",
-            header: "Thể loại",
-            headerClassName: "w-[180px]",
-            align: "center",
-            cell: (item) => (
-              <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
-                {getHeaderCategoryTypeLabel(item.type)}
-              </Badge>
-            ),
           },
           {
             key: "sort_order",
@@ -197,8 +177,7 @@ export function HeaderCategoryTable({
             align: "center",
             cell: (item) => {
               const isProtectedHomeCategory = item.id === PROTECTED_HOME_CATEGORY_ID;
-              const canCreateChild =
-                !isProtectedHomeCategory && !item.parent_id && item.type === "category";
+              const canCreateChild = !isProtectedHomeCategory && !item.parent_id;
               return (
                 <AdminRowActions
                   actions={[

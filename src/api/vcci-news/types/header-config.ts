@@ -1,5 +1,3 @@
-export type HeaderCategoryType = "category" | "page" | "news";
-
 export interface HeaderCategoryItem {
   id: string;
   name: string;
@@ -7,7 +5,6 @@ export interface HeaderCategoryItem {
   slug: string;
   url?: string | null;
   sort_order: number;
-  type: HeaderCategoryType;
   is_article?: boolean;
   parent_id: string | null;
   level: number;

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function NewsPage() {
+export default function NewsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const t = useTranslations("Common");
   return (
     <Suspense
@@ -23,7 +23,7 @@ export default function NewsPage() {
         </div>
       }
     >
-      <NewsListing />
+      <NewsListing searchParams={searchParams} />
     </Suspense>
   );
 }

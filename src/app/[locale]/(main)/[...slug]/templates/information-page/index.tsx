@@ -1,8 +1,6 @@
-'use client';
-
 import ListCategory from "@/components/base/list-category";
 import parse from "html-react-parser";
-import { buildDynamicCategoryMenu } from "../data";
+import { buildDynamicCategoryMenu } from "../helpers";
 import PostContent from "@/components/shared/post-content";
 import type { DynamicCategoryRouteItem } from "../types";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";

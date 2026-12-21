@@ -1,3 +1,5 @@
+"use client";
+
 import parse from "html-react-parser";
 import type { ReactNode } from "react";
 import type { DynamicPostContentSection } from "@/api/vcci-news/types/post";
