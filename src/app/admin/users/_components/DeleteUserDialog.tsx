@@ -29,9 +29,9 @@ export function DeleteUserDialog({
 }: DeleteUserDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-3xl border-red-200">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-xl text-red-600">Xác nhận xóa người dùng</DialogTitle>
+          <DialogTitle className="text-red-700">Xác nhận xóa người dùng</DialogTitle>
           <DialogDescription>
             Bạn có chắc muốn xóa người dùng "{userToDelete?.email}"? Hành động này không thể hoàn tác.
           </DialogDescription>
@@ -40,7 +40,6 @@ export function DeleteUserDialog({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="rounded-xl border-[#063e8e]/15"
           >
             Hủy
           </Button>
@@ -48,7 +47,7 @@ export function DeleteUserDialog({
             variant="destructive"
             onClick={handleDeleteUser}
             disabled={isPending}
-            className="rounded-xl bg-red-600 hover:bg-red-700"
+            className="bg-red-600 hover:bg-red-700"
           >
             {isPending ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />

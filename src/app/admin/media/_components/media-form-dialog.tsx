@@ -90,17 +90,17 @@ export function MediaFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-4xl flex-col overflow-hidden rounded-[32px] border border-[#063e8e]/15 bg-white p-0 shadow-[0_26px_70px_rgba(15,23,42,0.24)]">
+      <DialogContent className="flex max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-4xl flex-col overflow-hidden p-0">
         <DialogHeader className="shrink-0 border-b border-[#063e8e]/10 px-6 py-5 sm:px-7">
-          <DialogTitle className="text-xl font-semibold text-[#063e8e]">
+          <DialogTitle>
             Tải ảnh lên
           </DialogTitle>
         </DialogHeader>
 
         <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="border-b border-[#063e8e]/10 bg-[linear-gradient(180deg,#f5f9ff_0%,#eef5ff_100%)] p-6 lg:border-b-0 lg:border-r lg:p-7">
+          <div className="border-b border-[#063e8e]/10 bg-[#f8fbff] p-6 lg:border-b-0 lg:border-r lg:p-7">
             <div className="space-y-4">
-              <div className="overflow-hidden rounded-[28px] border border-[#063e8e]/10 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+              <div className="overflow-hidden rounded-xl border border-[#063e8e]/15 bg-white shadow-sm">
                 <div className="relative aspect-[16/10] bg-[radial-gradient(circle_at_top,#d9e8ff_0%,#f7faff_58%,#ffffff_100%)]">
                   {form.previewUrl ? (
                     <Image
@@ -111,14 +111,14 @@ export function MediaFormDialog({
                     />
                   ) : (
                     <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#063e8e]/10 text-[#063e8e]">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#edf4ff] text-[#063e8e]">
                         <ImageIcon className="h-7 w-7" />
                       </div>
                       <div className="space-y-1">
-                        <p className="text-sm font-semibold text-slate-700">
+                        <p className="text-sm font-semibold text-gray-700">
                           Chưa có ảnh nào được chọn
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-gray-500">
                           Chọn ảnh từ máy tính để tải lên hệ thống
                         </p>
                       </div>
@@ -127,7 +127,7 @@ export function MediaFormDialog({
                 </div>
               </div>
 
-              <div className="rounded-[28px] border border-dashed border-[#063e8e]/20 bg-white/90 p-5">
+              <div className="rounded-xl border border-dashed border-[#063e8e]/15 bg-white/90 p-5">
                 <input
                   ref={inputRef}
                   type="file"
@@ -137,17 +137,16 @@ export function MediaFormDialog({
                 />
 
                 <div className="space-y-3">
-                  <p className="text-sm font-semibold text-slate-700">
+                  <p className="text-sm font-semibold text-gray-700">
                     Tải ảnh từ máy tính
                   </p>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-gray-500">
                     Hỗ trợ ảnh JPG, PNG, WEBP. Ảnh sẽ được lưu vào API /file/upload.
                   </p>
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => inputRef.current?.click()}
-                    className="rounded-2xl border-[#063e8e]/15 bg-white text-[#063e8e] hover:bg-[#edf4ff]"
                   >
                     <Upload className="mr-2 h-4 w-4" />
                     Chọn ảnh
@@ -160,7 +159,7 @@ export function MediaFormDialog({
           <div className="p-6 lg:p-7">
             <div className="space-y-5">
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-slate-700">Tên ảnh</Label>
+                <Label>Tên ảnh</Label>
                 <Input
                   value={form.name}
                   onChange={(event) =>
@@ -171,10 +170,10 @@ export function MediaFormDialog({
                 />
               </div>
 
-              <div className="rounded-[24px] border border-[#063e8e]/10 bg-white p-4 text-sm text-slate-500">
+              <div className="rounded-xl border border-[#063e8e]/10 bg-white p-4 text-sm text-gray-500">
                 <div className="flex items-center gap-2">
-                  <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Dung lượng</p>
-                  <p className="font-semibold text-slate-700">
+                  <p className="text-xs uppercase tracking-[0.14em] text-gray-400">Dung lượng</p>
+                  <p className="font-semibold text-gray-700">
                     {formatFileSize(form.file?.size)}
                   </p>
                 </div>
@@ -189,7 +188,7 @@ export function MediaFormDialog({
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="rounded-2xl border-[#063e8e]/15 bg-white text-slate-600 hover:bg-slate-50"
+              className="text-gray-500 hover:bg-[#f8fbff]"
               disabled={saving}
             >
               <X className="mr-2 h-4 w-4" />
@@ -198,7 +197,6 @@ export function MediaFormDialog({
             <Button
               type="button"
               onClick={handleSave}
-              className="rounded-2xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
               disabled={saving}
             >
               <Save className="mr-2 h-4 w-4" />

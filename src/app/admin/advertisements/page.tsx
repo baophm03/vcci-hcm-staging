@@ -16,25 +16,19 @@ export default function AdvertisementsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-[#163b73]">Quản lý Quảng cáo</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <h1 className="text-xl font-semibold text-[#163b73]">Quản lý Quảng cáo</h1>
+        <p className="mt-1 text-sm text-gray-500">
           Quản lý quảng cáo sidebar (vuông) và banner ngang trên trang chủ
         </p>
       </div>
 
       {/* Tabs */}
       <Tabs defaultValue="square" className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-2 rounded-2xl border border-[#063e8e]/10 bg-[#f8fbff] p-1">
-          <TabsTrigger
-            value="square"
-            className="rounded-xl data-[state=active]:bg-[#063e8e] data-[state=active]:text-white"
-          >
+        <TabsList className="grid w-full max-w-md grid-cols-2">
+          <TabsTrigger value="square">
             Quảng cáo vuông (Sidebar)
           </TabsTrigger>
-          <TabsTrigger
-            value="horizontal"
-            className="rounded-xl data-[state=active]:bg-[#063e8e] data-[state=active]:text-white"
-          >
+          <TabsTrigger value="horizontal">
             Quảng cáo ngang (Banner)
           </TabsTrigger>
         </TabsList>

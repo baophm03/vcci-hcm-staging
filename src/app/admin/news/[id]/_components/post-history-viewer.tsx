@@ -5,6 +5,7 @@ import { Clock, ChevronDown, ChevronUp, User, Plus, Pencil, Trash2, Loader2 } fr
 import { useGetApiV10PostIdHistory } from "@/api/vcci-news/endpoints/post";
 import type { PostHistoryItem, PostHistoryAction } from "@/api/vcci-news/types/post-history";
 import { cn } from "@/lib/utils";
+import { AdminNotice } from "@/components/admin/admin-notice";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
@@ -15,17 +16,17 @@ const ACTION_CONFIG: Record<
   CREATE: {
     label: "Tạo bài viết",
     icon: Plus,
-    className: "bg-green-100 text-green-700 border-green-200",
+    className: "bg-[#edf7ee] text-[#16803d] border-emerald-200",
   },
   UPDATE: {
     label: "Cập nhật",
     icon: Pencil,
-    className: "bg-blue-100 text-blue-700 border-blue-200",
+    className: "bg-[#edf4ff] text-[#063e8e] border-[#d5e1f7]",
   },
   DELETE: {
     label: "Xóa bài viết",
     icon: Trash2,
-    className: "bg-red-100 text-red-700 border-red-200",
+    className: "bg-red-50 text-red-700 border-red-200",
   },
 };
 
@@ -75,7 +76,7 @@ function HistoryItem({ item }: { item: PostHistoryItem }) {
   const [isOpen, setIsOpen] = useState(item.action === "CREATE");
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white">
+    <div className="rounded-xl border border-[#063e8e]/10 bg-white">
       <div
         className="flex cursor-pointer items-center justify-between p-3 hover:bg-gray-50"
         onClick={() => setIsOpen(!isOpen)}
@@ -86,10 +87,11 @@ function HistoryItem({ item }: { item: PostHistoryItem }) {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-medium text-gray-900">{config.label}</span>
+              <span className="font-medium text-[#163b73]">{config.label}</span>
               {item.actor && (
                 <span className="text-sm text-gray-500">
-                  bởi <span className="font-medium">{item.actor.full_name || item.actor.email}</span>
+                  bởi <span
+                  className="font-medium">{item.actor.full_name || item.actor.email}</span>
                 </span>
               )}
             </div>
@@ -110,18 +112,18 @@ function HistoryItem({ item }: { item: PostHistoryItem }) {
               <p className="text-sm font-medium text-gray-700">Các thay đổi:</p>
               {Object.entries(item.changes).map(([field, { old: oldVal, new: newVal }]) => (
                 <div key={field} className="grid grid-cols-[120px_1fr_1fr] items-center gap-2 text-sm">
-                  <span className="font-medium text-gray-600">{formatFieldName(field)}:</span>
+                  <span className="font-medium text-gray-500">{formatFieldName(field)}:</span>
                   <div className="rounded bg-red-50 px-2 py-1 text-red-700 line-through">
                     {formatValue(oldVal)}
                   </div>
-                  <div className="rounded bg-green-50 px-2 py-1 text-green-700">
+                  <div className="rounded bg-[#edf7ee] px-2 py-1 text-[#16803d]">
                     {formatValue(newVal)}
                   </div>
                 </div>
               ))}
             </div>
           ) : item.action === "DELETE" && item.snapshot ? (
-            <div className="space-y-1 text-sm text-gray-600">
+            <div className="space-y-1 text-sm text-gray-500">
               <p className="font-medium text-gray-700">Dữ liệu bài viết trước khi xóa:</p>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1">
                 <span>Tiêu đề:</span>
@@ -131,7 +133,7 @@ function HistoryItem({ item }: { item: PostHistoryItem }) {
               </div>
             </div>
           ) : item.snapshot ? (
-            <div className="space-y-1 text-sm text-gray-600">
+            <div className="space-y-1 text-sm text-gray-500">
               <p className="font-medium text-gray-700">Trạng thái ban đầu:</p>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1">
                 <span>Tiêu đề:</span>
@@ -153,7 +155,7 @@ function HistoryLoadingState() {
   return (
     <div className="flex items-center justify-center py-8">
       <Loader2 className="h-6 w-6 animate-spin text-[#063e8e]" />
-      <span className="ml-2 text-gray-600">Đang tải lịch sử...</span>
+      <span className="ml-2 text-gray-500">Đang tải lịch sử...</span>
     </div>
   );
 }
@@ -169,9 +171,9 @@ function HistoryEmptyState() {
 
 function HistoryErrorState({ error }: { error: string }) {
   return (
-    <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
-      <p>Không thể tải lịch sử: {error}</p>
-    </div>
+    <AdminNotice tone="danger" icon={<AlertCircle />}>
+      Không thể tải lịch sử: {error}
+    </AdminNotice>
   );
 }
 

@@ -13,6 +13,7 @@ import {
 	Undo2,
 	UploadCloud,
 } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui";
 import { NoPermissionMessage } from "@/components/shared/permission-gate";
@@ -239,8 +240,8 @@ export default function AdminOrgChartPage() {
 		<div className="flex min-h-[calc(100vh-120px)] flex-col gap-3">
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
-					<h1 className="text-xl font-semibold text-slate-900">Sơ đồ tổ chức</h1>
-					<p className="text-xs text-slate-500">
+					<h1 className="text-xl font-semibold text-[#163b73]">Sơ đồ tổ chức</h1>
+					<p className="text-xs text-gray-500">
 						{chart?.is_published
 							? `Đã xuất bản: ${formatDateTime(chart?.published_at)}`
 							: "Chưa xuất bản"}
@@ -290,7 +291,7 @@ export default function AdminOrgChartPage() {
 						<Link
 							href="/so-do-to-chuc"
 							target="_blank"
-							className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
+							className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
 						>
 							<ExternalLink className="h-3.5 w-3.5" />
 							Xem trang public
@@ -300,12 +301,16 @@ export default function AdminOrgChartPage() {
 			</div>
 
 			{!isLoading && isError ? (
-				<div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-					Không thể tải dữ liệu sơ đồ hiện có. Bạn vẫn có thể vẽ sơ đồ mới và lưu nháp.
-				</div>
+				<Alert variant="warning">
+					<AlertTriangle className="h-4 w-4" />
+					<AlertTitle>Không thể tải dữ liệu sơ đồ</AlertTitle>
+					<AlertDescription>
+						Không thể tải dữ liệu sơ đồ hiện có. Bạn vẫn có thể vẽ sơ đồ mới và lưu nháp.
+					</AlertDescription>
+				</Alert>
 			) : null}
 
-			<div className="flex min-h-[640px] flex-1 overflow-hidden rounded-lg border border-slate-200 bg-white">
+			<div className="flex min-h-[640px] flex-1 overflow-hidden rounded-2xl border border-[#063e8e]/15 bg-white">
 				<div className="relative flex-1">
 					{isLoading ? (
 						<div className="flex h-full items-center justify-center">

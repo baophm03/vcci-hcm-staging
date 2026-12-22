@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";;
 import { useQueryClient } from "@tanstack/react-query";
 import {
   getGetApiV10PageConfigQueryKey,
@@ -145,7 +147,16 @@ export default function AdminPageConfigPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      <Alert variant="warning">
+        <AlertTriangle className="h-4 w-4" />
+        <AlertTitle>Lưu ý quan trọng</AlertTitle>
+        <AlertDescription>
+          Việc chỉnh sửa hoặc xóa trang có thể gây mất dữ liệu bài viết và trang liên quan.
+          Vui lòng thao tác cẩn thận và kiểm tra kỹ trước khi xác nhận. Nếu phát sinh lỗi, xin vui
+          lòng báo ngay cho bên kỹ thuật để được hỗ trợ.
+        </AlertDescription>
+      </Alert>
       <PageConfigTable
         search={search}
         onSearchChange={handleSearchChange}

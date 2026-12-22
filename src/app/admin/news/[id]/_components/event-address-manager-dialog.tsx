@@ -160,7 +160,6 @@ export function EventAddressManagerDialog({
               value={newInformation}
               onChange={(event) => setNewInformation(event.target.value)}
               placeholder="Nhập địa chỉ mới"
-              className="rounded-xl border-[#063e8e]/15 bg-white text-gray-700 placeholder:text-gray-700 focus-visible:ring-[#063e8e]/30"
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
                   event.preventDefault();
@@ -172,7 +171,7 @@ export function EventAddressManagerDialog({
               type="button"
               onClick={handleCreate}
               disabled={createMutation.isPending || !newInformation.trim()}
-              className="shrink-0 rounded-xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
+              className="shrink-0"
             >
               {createMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -203,7 +202,7 @@ export function EventAddressManagerDialog({
                     <Input
                       value={editingInformation}
                       onChange={(event) => setEditingInformation(event.target.value)}
-                      className="h-8 rounded-lg border-[#063e8e]/15 bg-white text-sm text-gray-700"
+                      className="h-8 text-sm"
                       onKeyDown={(event) => {
                         if (event.key === "Enter") handleUpdate();
                       }}

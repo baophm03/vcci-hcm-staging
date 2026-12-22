@@ -38,7 +38,7 @@ export function EventDatesDatePicker({
         <Button
           type="button"
           variant="outline"
-          className="border-[#063e8e]/15 bg-white text-gray-700 hover:bg-[#063e8e]/10 hover:text-[#063e8e]"
+          className="text-gray-700"
         >
           <Plus className="mr-2 h-4 w-4" />
           Thêm ngày{value.length > 0 ? ` (${value.length})` : ""}
@@ -55,9 +55,8 @@ export function EventDatesDatePicker({
             {value.length > 0 && (
               <Button
                 type="button"
-                variant="ghost"
+                variant="destructive"
                 size="sm"
-                className="h-8 px-3 text-sm text-red-600 hover:bg-red-50 hover:text-red-700"
                 onClick={() => onChange([])}
               >
                 Xóa tất cả
@@ -76,7 +75,7 @@ export function EventDatesDatePicker({
               nav: "absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1",
               button_previous: "h-12 w-12 select-none p-0 text-[#063e8e] hover:bg-[#063e8e]/10 aria-disabled:opacity-50 [&>svg]:size-6",
               button_next: "h-12 w-12 select-none p-0 text-[#063e8e] hover:bg-[#063e8e]/10 aria-disabled:opacity-50 [&>svg]:size-6",
-              weekday: "flex-1 select-none rounded-md text-sm font-semibold uppercase text-gray-400",
+              weekday: "flex-1 select-none rounded-lg text-sm font-semibold uppercase text-gray-400",
               day: "group/day relative aspect-square h-full w-full select-none p-0 text-center text-lg",
               today: "ring-2 ring-[#063e8e]/40 rounded-full bg-[#063e8e]/5 text-[#063e8e] font-semibold",
               outside: "text-gray-300",
@@ -90,7 +89,6 @@ export function EventDatesDatePicker({
               type="button"
               variant="default"
               size="default"
-              className="bg-[#063e8e] hover:bg-[#063e8e]/90"
               onClick={() => setPopoverOpen(false)}
             >
               Xong

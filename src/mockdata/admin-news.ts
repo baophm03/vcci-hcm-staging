@@ -12,6 +12,8 @@ export const ADMIN_NEWS_STORAGE_KEY = "vcci-news.admin-news.data.v3";
 export const ADMIN_MEDIA_STORAGE_KEY = "vcci-news.admin-media-library.data.v1";
 
 export const EMPTY_ADMIN_NEWS_FORM: AdminNewsFormValues = {
+  status: "pending",
+  rejection_reason: "",
   title: "",
   slug: "",
   summary: "",
@@ -124,7 +126,7 @@ function normalizeSeedMediaLabels(item: AdminMediaItem): AdminMediaItem {
   };
 }
 
-const newsSeed: AdminNewsItem[] = [
+const newsSeed: Array<Omit<AdminNewsItem, "status" | "rejection_reason">> = [
   {
     id: "admin-news-01",
     title: "VCCI th�c d?y kết n?i doanh nghi?p h?i vi�n khu v?c ph�a Nam",
@@ -1214,6 +1216,8 @@ export function cloneAdminNewsFormValues(item?: AdminNewsItem | null): AdminNews
   }
 
   return {
+    status: item.status ?? "pending",
+    rejection_reason: item.rejection_reason ?? "",
     title: item.title,
     slug: item.slug,
     summary: item.summary,
@@ -1260,6 +1264,8 @@ export function normalizeAdminNewsItems(items: AdminNewsItem[]) {
   return [...items]
     .map((item) => ({
       ...item,
+      status: item.status ?? "published",
+      rejection_reason: item.rejection_reason ?? "",
       page_config_ids: Array.isArray(item.page_config_ids) ? item.page_config_ids : [],
       tagsearch_values: Array.isArray(item.tagsearch_values)
         ? item.tagsearch_values.filter(Boolean)
@@ -1279,7 +1285,13 @@ export function getAdminMediaSeed() {
 }
 
 export function getAdminNewsSeed() {
-  return normalizeAdminNewsItems(newsSeed);
+  return normalizeAdminNewsItems(
+    newsSeed.map((item) => ({
+      ...item,
+      status: "published" as const,
+      rejection_reason: "",
+    })),
+  );
 }
 
 export function readAdminMediaItems() {

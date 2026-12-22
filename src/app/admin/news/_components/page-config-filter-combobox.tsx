@@ -50,12 +50,12 @@ export function PageConfigFilterCombobox({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="w-[var(--radix-popover-trigger-width)] min-w-[var(--radix-popover-trigger-width)] border-[#063e8e]/15 bg-white p-0 text-gray-700"
+        className="w-[var(--radix-popover-trigger-width)] min-w-[var(--radix-popover-trigger-width)] p-0"
       >
-        <Command className="bg-white text-gray-700">
+        <Command>
           <CommandInput
             placeholder="Tìm trang theo tên hoặc đường dẫn trang"
-            className="text-gray-700 placeholder:text-gray-500"
+
           />
           <CommandList className="max-h-72">
             <CommandEmpty className="text-gray-700">
@@ -67,7 +67,7 @@ export function PageConfigFilterCombobox({
                 onChange("all");
                 setOpen(false);
               }}
-              className="gap-3 px-3 py-2 text-gray-700 data-[selected=true]:bg-[#063e8e]/10 data-[selected=true]:text-[#063e8e]"
+              className="gap-3"
             >
               <Check
                 className={cn(
@@ -85,7 +85,7 @@ export function PageConfigFilterCombobox({
                   onChange(option.id);
                   setOpen(false);
                 }}
-                className="gap-3 px-3 py-2 text-gray-700 data-[selected=true]:bg-[#063e8e]/10 data-[selected=true]:text-[#063e8e]"
+                className="gap-3"
               >
                 <Check
                   className={cn(

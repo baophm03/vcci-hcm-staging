@@ -25,7 +25,6 @@ import {
   mapConfigSocialToApi,
   mapApiSocialToConfig,
 } from "./_components/utils";
-import { fieldClassName } from "../types";
 
 export function SocialTab() {
   const { data: socialsData, isLoading: isSocialsLoading } =
@@ -79,14 +78,14 @@ export function SocialTab() {
 
   return (
     <TabsContent value="social" className="mt-0" aria-busy={isSocialsLoading}>
-      <Card className="rounded-[30px] border-[#063e8e]/10 shadow-sm">
+      <Card>
         <CardHeader>
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <CardTitle className="text-2xl text-[#163b73]">
+              <CardTitle>
                 Mạng xã hội
               </CardTitle>
-              <CardDescription className="mt-2 text-sm text-slate-600">
+              <CardDescription className="mt-2 text-sm text-gray-500">
                 Quản lý link mạng xã hội và thứ tự hiển thị.
               </CardDescription>
             </div>
@@ -105,10 +104,10 @@ export function SocialTab() {
             socials.map((item) => (
               <div
                 key={item.id}
-                className="rounded-[28px] border border-[#063e8e]/10 bg-[#f8fbff] p-5"
+                className="rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-4"
               >
                 <div className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)_180px] lg:items-end">
-                  <div className="flex items-center gap-3 rounded-2xl border bg-white px-4 py-4">
+                  <div className="flex items-center gap-3 rounded-xl border border-[#063e8e]/15 bg-white px-4 py-4">
                     <Checkbox
                       checked={item.isVisible}
                       onCheckedChange={(checked) =>
@@ -117,7 +116,7 @@ export function SocialTab() {
                     />
                     <div>
                       <div className="font-semibold">{item.label}</div>
-                      <div className="text-sm text-slate-500">
+                      <div className="text-sm text-gray-500">
                         {item.isVisible ? "Đang hiển thị" : "Đang ẩn"}
                       </div>
                     </div>
@@ -130,7 +129,6 @@ export function SocialTab() {
                         change(item.id, "url", event.target.value)
                       }
                       placeholder={`Nhập liên kết ${item.label}...`}
-                      className={fieldClassName}
                     />
                   </div>
                   <div className="space-y-2">
@@ -146,7 +144,6 @@ export function SocialTab() {
                           Number(event.target.value || 1),
                         )
                       }
-                      className={fieldClassName}
                     />
                   </div>
                 </div>

@@ -5,7 +5,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { PageConfig } from "@/api/vcci-news/models/pageConfig";
-import { fieldClassName } from "./constants";
 
 export function PageConfigMultiPicker({
   values,
@@ -45,19 +44,19 @@ export function PageConfigMultiPicker({
     <div className="space-y-2">
       <div className="mb-3 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0 flex-1">
-          <Label className="mb-1.5 block text-gray-700">
-            Trang hiển thị <span className="text-red-600">*</span>
+          <Label className="mb-1.5 block">
+            Trang hiển thị <span
+            className="text-red-600">*</span>
           </Label>
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Tìm trang theo tên hoặc đường dẫn trang"
             disabled={disabled}
-            className={fieldClassName}
           />
           <p className="mt-1 text-xs text-gray-500">Trang chọn đầu tiên là trang chính (dùng cho breadcrumb, nhãn bài viết).</p>
         </div>
-        <div className="rounded-lg border border-[#063e8e]/10 bg-white px-3 py-2 text-sm text-gray-700">
+        <div className="rounded-xl border border-[#063e8e]/10 bg-white px-3 py-2 text-sm text-gray-700">
           Đã chọn {values.length} trang
         </div>
       </div>
@@ -67,13 +66,12 @@ export function PageConfigMultiPicker({
             {filteredOptions.map((option) => (
               <label
                 key={option.id}
-                className="flex items-center gap-3 rounded-lg border border-[#063e8e]/10 bg-white px-3 py-2"
+                className="flex items-center gap-3 rounded-xl border border-[#063e8e]/10 bg-white px-3 py-2"
               >
                 <Checkbox
                   checked={selectedIds.has(option.id)}
                   disabled={disabled}
                   onCheckedChange={(checked) => toggleValue(option.id, checked === true)}
-                  className="border-[#063e8e]/30 data-[state=checked]:border-[#063e8e] data-[state=checked]:bg-[#063e8e]"
                 />
                 <span className="min-w-0 truncate text-sm text-gray-700">
                   {option.name}

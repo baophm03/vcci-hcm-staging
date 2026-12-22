@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import dayjs from "dayjs";
-import { ArrowLeft, Save, Upload, X, Calendar as CalendarIcon, Plus, Check, ChevronsUpDown } from "lucide-react";
+import { ArrowLeft, Save, Send, Upload, X, Calendar as CalendarIcon, Plus, Check, ChevronsUpDown } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -19,6 +19,8 @@ import { PostHistoryViewer } from "./post-history-viewer";
 import { AdminRichTextEditor } from "@/components/shared/rich-text-editor";
 import Image from "next/image";
 import { PermissionGate } from "@/components/shared/permission-gate";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -39,6 +41,7 @@ import {
 import {
   useGetApiV10PostId,
   usePostApiV10Post,
+  usePostApiV10PostIdSubmit,
   usePutApiV10PostId,
 } from "@/api/vcci-news/endpoints/post";
 import {
@@ -63,13 +66,13 @@ import {
 } from "@/lib/utils/admin-news";
 import { toCmsSlug } from "@/lib/utils/cms-slug";
 import { toIsoWithLocalOffset } from "@/lib/utils/datetime";
+import {
+  getPostStatusBadgeVariant,
+  getPostStatusLabel,
+} from "@/lib/utils/post-status";
 import { usePageConfigOptions } from "../../../page-config/_components/use-page-config-options";
 import {
-  fieldClassName,
   readOnlyFieldClassName,
-  selectContentClassName,
-  selectItemClassName,
-  selectTriggerClassName,
   SEARCH_TAG_VISIBLE_LIMIT,
   POST_LANGUAGE_OPTIONS,
 } from "./constants";
@@ -123,7 +126,6 @@ function OptionalEventDateField({
           id={id}
           checked={enabled}
           onCheckedChange={(checked) => onEnabledChange(checked === true)}
-          className="border-[#063e8e]/30 data-[state=checked]:border-[#063e8e] data-[state=checked]:bg-[#063e8e]"
         />
         <Label
           htmlFor={id}
@@ -182,9 +184,13 @@ export function AdminNewsFormContent() {
     sortField: "name",
     sortOrder: "asc",
   });
-  const postDetailQuery = useGetApiV10PostId(newsId || "", {
-    query: { enabled: !isCreate && Boolean(newsId) },
-  });
+  const postDetailQuery = useGetApiV10PostId(
+    newsId || "",
+    { includeUnpublished: true },
+    {
+      query: { enabled: !isCreate && Boolean(newsId) },
+    },
+  );
   const postTagsQuery = useGetApiV10PostTagPostId(
     !isCreate && newsId ? newsId : "",
     undefined,
@@ -195,6 +201,7 @@ export function AdminNewsFormContent() {
   const { mutateAsync: fetchTagsByIds } = usePostApiV10TagIds();
   const { mutateAsync: createPost, isPending: isCreatingPost } = usePostApiV10Post();
   const { mutateAsync: updatePost, isPending: isUpdatingPost } = usePutApiV10PostId();
+  const { mutateAsync: submitForReview, isPending: isSubmittingForReview } = usePostApiV10PostIdSubmit();
   const { mutateAsync: deletePostTag } = useDeleteApiV10PostTagPostId();
   const { mutateAsync: bulkAddPostTags } = usePostApiV10PostTagPostIdBulk();
 
@@ -457,7 +464,7 @@ export function AdminNewsFormContent() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!form || isSubmitting || isCreatingPost || isUpdatingPost) return;
+    if (!form || isSubmitting || isCreatingPost || isUpdatingPost || isSubmittingForReview) return;
 
     if (!form.title.trim()) {
       toast.error("Tiêu đề bài viết là bắt buộc");
@@ -535,9 +542,19 @@ export function AdminNewsFormContent() {
         if (tagIds.length > 0) {
           await bulkAddPostTags({ postId: newsId, data: { tag_ids: tagIds } });
         }
+        if (form.status === "draft" || form.status === "rejected") {
+          await submitForReview({ id: newsId });
+        }
       }
 
-      toast.success(isCreate ? "Đã tạo bài viết" : "Đã cập nhật bài viết");
+      const needsResubmit = !isCreate && (form.status === "draft" || form.status === "rejected");
+      toast.success(
+        isCreate
+          ? "Đã tạo bài viết và gửi duyệt"
+          : needsResubmit
+            ? "Đã cập nhật và gửi duyệt lại bài viết"
+            : "Đã cập nhật bài viết",
+      );
       if (isCreate) {
         clearDraft();
       }
@@ -556,13 +573,13 @@ export function AdminNewsFormContent() {
   if (isMissingPost && !isCreate) {
     return (
       <div className="rounded-2xl border border-[#063e8e]/15 bg-white px-6 py-12 text-center">
-        <p className="text-lg font-semibold text-black">Không tìm thấy bài viết</p>
+        <p className="text-lg font-semibold text-[#163b73]">Không tìm thấy bài viết</p>
         <p className="mt-2 text-sm text-gray-700">
           Bài viết không tồn tại trong dữ liệu hiện tại.
         </p>
         <Button
           asChild
-          className="mt-5 bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
+          className="mt-5"
         >
           <Link href={backPath}>Quay lại danh sách</Link>
         </Button>
@@ -586,19 +603,47 @@ export function AdminNewsFormContent() {
           variant="outline"
           size="icon"
           asChild
-          className="border-[#063e8e]/15 bg-white text-gray-700 hover:bg-[#063e8e]/10 hover:text-[#063e8e]"
+          className="text-gray-700"
         >
           <Link href={backPath}>
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
+        {!isCreate ? (
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <span
+              className="gap-1"
+            >
+              {getPostStatusLabel(form.status)}
+            </span>
+            {form.status === "pending" ? (
+              <span className="text-sm text-gray-500">Bài viết đang chờ người có quyền duyệt xử lý.</span>
+            ) : null}
+            {form.status === "published" ? (
+              <span className="text-sm text-[#16803d]">Bài viết đã được xuất bản.</span>
+            ) : null}
+          </div>
+        ) : null}
       </div>
+
+      {!isCreate && form.status === "rejected" ? (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Bài viết đã bị từ chối</AlertTitle>
+          <AlertDescription>
+            <p>Bài viết đã bị từ chối và có thể chỉnh sửa để gửi duyệt lại.</p>
+            {form.rejection_reason ? (
+              <p className="mt-1">Lý do: {form.rejection_reason}</p>
+            ) : null}
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <FormSection title={isCreate ? "Tạo bài viết" : "Chỉnh sửa bài viết"}>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <Label className="mb-1.5 block text-gray-700">Ngày tạo</Label>
+              <Label className="mb-1.5 block">Ngày tạo</Label>
               <Input
                 value={
                   form.created_at
@@ -611,7 +656,7 @@ export function AdminNewsFormContent() {
             </div>
 
             <div>
-              <Label className="mb-1.5 block text-gray-700">Ngày cập nhật</Label>
+              <Label className="mb-1.5 block">Ngày cập nhật</Label>
               <Input
                 value={
                   form.updated_at
@@ -624,20 +669,21 @@ export function AdminNewsFormContent() {
             </div>
 
             <div className="md:col-span-2">
-              <Label className="mb-1.5 block text-gray-700">
-                Tiêu đề <span className="text-red-600">*</span>
+              <Label className="mb-1.5 block">
+                Tiêu đề <span
+                className="text-red-600">*</span>
               </Label>
               <Input
                 value={form.title}
                 onChange={(event) => handleTitleChange(event.target.value)}
                 placeholder="Nhập tiêu đề bài viết"
-                className={fieldClassName}
               />
             </div>
 
             <div className="md:col-span-2">
-              <Label className="mb-1.5 block text-gray-700">
-                Slug <span className="text-red-600">*</span>
+              <Label className="mb-1.5 block">
+                Slug <span
+                className="text-red-600">*</span>
               </Label>
               <div className="flex items-center">
                 <span className="rounded-l-xl border border-r-0 border-[#063e8e]/15 bg-[#f8fbff] px-3 py-2 font-mono text-sm text-gray-500">
@@ -647,7 +693,7 @@ export function AdminNewsFormContent() {
                   value={form.slug}
                   onChange={(event) => handleField("slug", event.target.value)}
                   placeholder="slug-bai-viet"
-                  className={`${fieldClassName} rounded-l-none font-mono`}
+                  className="rounded-l-none font-mono"
                 />
               </div>
               <p className="mt-1 text-xs text-gray-500">
@@ -662,10 +708,10 @@ export function AdminNewsFormContent() {
             <div className="rounded-xl border border-[#063e8e]/15 bg-[#063e8e]/[0.02] p-4">
               <div className="space-y-3">
                 <div>
-                  <Label className="block text-gray-700">Hình ảnh đại diện</Label>
+                  <Label className="block">Hình ảnh đại diện</Label>
                 </div>
 
-                <div className="relative overflow-hidden rounded-2xl border border-[#063e8e]/15 bg-white">
+                <div className="relative overflow-hidden rounded-xl border border-[#063e8e]/15 bg-white">
                   <div className="relative aspect-[16/11]">
                     {form.thumbnail ? (
                       <Image
@@ -696,7 +742,7 @@ export function AdminNewsFormContent() {
                   type="button"
                   variant="outline"
                   onClick={() => setPickerOpen(true)}
-                  className="w-full border-[#063e8e]/15 bg-white text-gray-700 hover:bg-[#063e8e]/10 hover:text-[#063e8e]"
+                  className="w-full text-gray-700"
                 >
                   <Upload className="mr-2 h-4 w-4" />
                   {form.thumbnail ? "Đổi hình đại diện" : "Chọn hình đại diện"}
@@ -708,22 +754,22 @@ export function AdminNewsFormContent() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                    <Label className="mb-1.5 block text-gray-700">
-                      Loại bài viết <span className="text-red-600">*</span>
+                    <Label className="mb-1.5 block">
+                      Loại bài viết <span
+                      className="text-red-600">*</span>
                     </Label>
                     <Select
                       value={form.type}
                       onValueChange={handleTypeChange}
                     >
-                      <SelectTrigger className={selectTriggerClassName}>
+                      <SelectTrigger>
                         <SelectValue placeholder="Chọn loại bài viết" />
                       </SelectTrigger>
-                      <SelectContent className={selectContentClassName}>
+                      <SelectContent>
                         {ADMIN_NEWS_TYPE_OPTIONS.map((option) => (
                           <SelectItem
                             key={option.value}
                             value={option.value}
-                            className={selectItemClassName}
                           >
                             {option.label}
                           </SelectItem>
@@ -733,19 +779,20 @@ export function AdminNewsFormContent() {
                   </div>
 
                   <div>
-                    <Label className="mb-1.5 block text-gray-700">
-                      Ngôn ngữ <span className="text-red-600">*</span>
+                    <Label className="mb-1.5 block">
+                      Ngôn ngữ <span
+                      className="text-red-600">*</span>
                     </Label>
                     <Select
                       value={form.language}
                       onValueChange={(value) => handleField("language", value as AdminNewsFormValues["language"])}
                     >
-                      <SelectTrigger className={selectTriggerClassName}>
+                      <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className={selectContentClassName}>
+                      <SelectContent>
                         {POST_LANGUAGE_OPTIONS.map((option) => (
-                          <SelectItem key={option.value} value={option.value} className={selectItemClassName}>
+                          <SelectItem key={option.value} value={option.value}>
                             {option.label}
                           </SelectItem>
                         ))}
@@ -757,7 +804,7 @@ export function AdminNewsFormContent() {
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                    <Label className="mb-1.5 block text-gray-700">Ngày xuất bản</Label>
+                    <Label className="mb-1.5 block">Ngày xuất bản</Label>
                     <DateTimePicker
                       value={form.published_at}
                       onChange={(value) => handleField("published_at", value)}
@@ -765,7 +812,7 @@ export function AdminNewsFormContent() {
                   </div>
 
                   <div>
-                    <Label className="mb-1.5 block text-gray-700">Ngày hết hạn</Label>
+                    <Label className="mb-1.5 block">Ngày hết hạn</Label>
                     <DateTimePicker
                       value={form.expired_at}
                       onChange={(value) => handleField("expired_at", value)}
@@ -822,15 +869,14 @@ export function AdminNewsFormContent() {
               <div className="rounded-xl border border-[#063e8e]/15 bg-[#063e8e]/[0.02] p-4 xl:col-span-2">
                 <div className="mb-3 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                   <div className="min-w-0 flex-1">
-                    <Label className="mb-1.5 block text-gray-700">Tag tìm kiếm</Label>
+                    <Label className="mb-1.5 block">Tag tìm kiếm</Label>
                     <Input
                       value={tagSearch}
                       onChange={(event) => setTagSearch(event.target.value)}
                       placeholder="Tìm tag theo tên"
-                      className={fieldClassName}
                     />
                   </div>
-                  <div className="rounded-lg border border-[#063e8e]/10 bg-white px-3 py-2 text-sm text-gray-700">
+                  <div className="rounded-xl border border-[#063e8e]/10 bg-white px-3 py-2 text-sm text-gray-700">
                     Đã chọn {form.tagsearch_values.length} tag
                   </div>
                 </div>
@@ -842,14 +888,13 @@ export function AdminNewsFormContent() {
                           {visibleSearchTags.map((item) => (
                             <label
                               key={item}
-                              className="flex items-center gap-3 rounded-lg border border-[#063e8e]/10 bg-white px-3 py-2"
+                              className="flex items-center gap-3 rounded-xl border border-[#063e8e]/10 bg-white px-3 py-2"
                             >
                               <Checkbox
                                 checked={form.tagsearch_values.includes(item)}
                                 onCheckedChange={(checked) =>
                                   handleToggleSearchTag(item, checked === true)
                                 }
-                                className="border-[#063e8e]/30 data-[state=checked]:border-[#063e8e] data-[state=checked]:bg-[#063e8e]"
                               />
                               <span className="min-w-0 truncate text-sm text-gray-700">
                                 {item}
@@ -859,7 +904,7 @@ export function AdminNewsFormContent() {
                         </div>
                       </div>
                     ) : (
-                      <p className="rounded-lg border border-dashed border-[#063e8e]/20 bg-white px-3 py-2 text-sm text-gray-700">
+                      <p className="rounded-xl border border-dashed border-[#063e8e]/15 bg-white px-3 py-2 text-sm text-gray-700">
                         Không tìm thấy tag phù hợp.
                       </p>
                     )}
@@ -871,7 +916,7 @@ export function AdminNewsFormContent() {
                     ) : null}
                   </>
                 ) : (
-                  <p className="rounded-lg border border-dashed border-[#063e8e]/20 bg-white px-3 py-2 text-sm text-gray-700">
+                  <p className="rounded-xl border border-dashed border-[#063e8e]/15 bg-white px-3 py-2 text-sm text-gray-700">
                     Chưa có tag tìm kiếm nào. Vui lòng tạo tag trong mục quản lý tag trước khi gán cho bài viết.
                   </p>
                 )}
@@ -885,7 +930,7 @@ export function AdminNewsFormContent() {
           description="Nhóm các trường dành cho bài viết có tính chất sự kiện hoặc chương trình."
         >
           <div className="rounded-xl border border-[#063e8e]/15 p-4 space-y-4">
-            <div className="flex items-center gap-3 rounded-lg border border-[#063e8e]/10 bg-[#063e8e]/5 p-3">
+            <div className="flex items-center gap-3 rounded-xl border border-[#063e8e]/10 bg-[#063e8e]/5 p-3">
               <Checkbox
                 id="use-event-dates"
                 checked={useEventDates}
@@ -895,10 +940,10 @@ export function AdminNewsFormContent() {
                     handleField("event_dates", []);
                   }
                 }}
-                className="border-[#063e8e]/30 data-[state=checked]:border-[#063e8e] data-[state=checked]:bg-[#063e8e]"
+
               />
               <div className="flex-1">
-                <Label htmlFor="use-event-dates" className="cursor-pointer text-sm font-medium text-gray-700">
+                <Label htmlFor="use-event-dates" className="cursor-pointer">
                   Hiển thị các ngày cụ thể trên lịch
                 </Label>
                 <p className="text-xs text-gray-500">
@@ -909,14 +954,14 @@ export function AdminNewsFormContent() {
 
             {useEventDates && (
               <div className="space-y-2">
-                <Label className="block text-sm font-medium text-gray-700">
+                <Label className="block">
                   Các ngày cụ thể ({(form.event_dates ?? []).length} ngày)
                 </Label>
                 <div className="flex flex-wrap gap-2">
                   {(form.event_dates ?? []).map((date, index) => (
                     <div
                       key={date}
-                      className="flex items-center gap-1 rounded-lg bg-[#063e8e]/10 px-3 py-1.5 text-sm text-[#063e8e]"
+                      className="flex items-center gap-1 rounded-full bg-[#063e8e]/10 px-3 py-1.5 text-sm text-[#063e8e]"
                     >
                       <CalendarIcon className="h-3.5 w-3.5" />
                       <span>{dayjs(date).format("DD/MM/YYYY")}</span>
@@ -980,7 +1025,7 @@ export function AdminNewsFormContent() {
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <Label className="block text-gray-700">Địa điểm</Label>
+                  <Label className="block">Địa điểm</Label>
                   <PermissionGate module="EVENT_ADDRESSES" action="CREATE">
                     <button
                       type="button"
@@ -1006,7 +1051,6 @@ export function AdminNewsFormContent() {
                         }}
                         onFocus={() => setIsAddressSuggestOpen(true)}
                         placeholder="Nhập hoặc chọn địa điểm"
-                        className={fieldClassName}
                         autoComplete="off"
                       />
                       <ChevronsUpDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
@@ -1015,9 +1059,9 @@ export function AdminNewsFormContent() {
                   <PopoverContent
                     align="start"
                     onOpenAutoFocus={(event) => event.preventDefault()}
-                    className="w-[var(--radix-popover-trigger-width)] min-w-[var(--radix-popover-trigger-width)] rounded-xl border-[#063e8e]/15 bg-white p-0 text-gray-700"
+                    className="w-[var(--radix-popover-trigger-width)] min-w-[var(--radix-popover-trigger-width)] p-0"
                   >
-                    <Command className="bg-white text-gray-700">
+                    <Command>
                       <CommandList className="max-h-60">
                         {matchingAddressOptions.length === 0 ? (
                           <div className="px-3 py-2 text-sm text-gray-500">
@@ -1053,14 +1097,13 @@ export function AdminNewsFormContent() {
               </div>
 
               <div>
-                <Label className="mb-1.5 block text-gray-700">Phí tham dự</Label>
+                <Label className="mb-1.5 block">Phí tham dự</Label>
                 <Input
                   value={form.participation_fee}
                   onChange={(event) =>
                     handleField("participation_fee", event.target.value)
                   }
                   placeholder="Ví dụ: Miễn phí hoặc 500.000 VNĐ"
-                  className={fieldClassName}
                 />
               </div>
             </div>
@@ -1091,20 +1134,23 @@ export function AdminNewsFormContent() {
             type="button"
             variant="outline"
             asChild
-            className="border-[#063e8e]/15 bg-white text-gray-700 hover:bg-[#063e8e]/10 hover:text-[#063e8e]"
+            className="text-gray-700"
           >
             <Link href={backPath}>Hủy</Link>
           </Button>
           <Button
-            className="bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || isSubmittingForReview}
           >
-            <Save className="mr-2 h-4 w-4" />
-            {isSubmitting
-              ? "Đang lưu..."
-              : isCreate
-                ? "Lưu bài viết"
+            {isCreate || form.status === "draft" || form.status === "rejected" ? (
+              <Send className="mr-2 h-4 w-4" />
+            ) : (
+              <Save className="mr-2 h-4 w-4" />
+            )}
+            {isSubmitting || isSubmittingForReview
+              ? "Đang gửi duyệt..."
+              : isCreate || form.status === "draft" || form.status === "rejected"
+                ? "Gửi duyệt"
                 : "Cập nhật bài viết"}
           </Button>
         </div>

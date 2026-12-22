@@ -13,7 +13,7 @@ import { Banner, BannerSkeleton } from "./components/banner";
 import { FeaturedMembers, FeaturedMembersSkeleton } from "./components/featured-members";
 import { MemberConnection, MemberConnectionSkeleton } from "./components/member-connection";
 import { Videos, VideosSkeleton } from "./components/videos";
-import { Partners } from "./components/partners";
+import { Partners, PartnersSkeleton } from "./components/partners";
 
 export const revalidate = 60;
 
@@ -79,7 +79,9 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
           <Suspense fallback={<VideosSkeleton />}>
             <Videos />
           </Suspense>
-          <Partners />
+          <Suspense fallback={<PartnersSkeleton />}>
+            <Partners />
+          </Suspense>
         </section>
       </div>
     </div>

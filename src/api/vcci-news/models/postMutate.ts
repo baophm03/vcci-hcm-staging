@@ -15,7 +15,6 @@ export interface PostMutate {
   content?: string;
   is_active?: boolean;
   is_featured?: boolean;
-  status?: string;
   type?: string;
   slug?: string;
   language?: PostMutateLanguage;

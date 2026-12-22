@@ -1,4 +1,5 @@
 import type { UserSummary } from "./user";
+import type { PostStatus } from "@/api/vcci-news/models/postStatus";
 
 export const ADMIN_NEWS_TYPE_OPTIONS = [
   { value: "tintuc", label: "Tin tức" },
@@ -62,6 +63,8 @@ export type PostLanguage = "vi" | "en";
 
 export interface AdminNewsItem {
   id: string;
+  status: PostStatus;
+  rejection_reason: string;
   title: string;
   slug: string;
   summary: string;
@@ -89,6 +92,8 @@ export interface AdminNewsItem {
 }
 
 export interface AdminNewsFormValues {
+  status: PostStatus;
+  rejection_reason: string;
   title: string;
   slug: string;
   summary: string;

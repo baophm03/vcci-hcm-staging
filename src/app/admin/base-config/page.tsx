@@ -10,26 +10,17 @@ export default function AdminBaseConfigPage() {
   const [activeTab, setActiveTab] = useState("branding");
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <Tabs className="space-y-5" value={activeTab} onValueChange={setActiveTab}>
         <div className="overflow-x-auto pb-1">
-          <TabsList className="h-auto min-w-max rounded-2xl bg-[#eaf2ff] p-1.5">
-            <TabsTrigger
-              value="branding"
-              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#063e8e] data-[state=active]:bg-white data-[state=active]:text-[#063e8e]"
-            >
+          <TabsList className="min-w-max">
+            <TabsTrigger value="branding">
               Nhận diện thương hiệu
             </TabsTrigger>
-            <TabsTrigger
-              value="banner"
-              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#063e8e] data-[state=active]:bg-white data-[state=active]:text-[#063e8e]"
-            >
+            <TabsTrigger value="banner">
               Banner trang chủ
             </TabsTrigger>
-            <TabsTrigger
-              value="social"
-              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#063e8e] data-[state=active]:bg-white data-[state=active]:text-[#063e8e]"
-            >
+            <TabsTrigger value="social">
               Mạng xã hội
             </TabsTrigger>
           </TabsList>

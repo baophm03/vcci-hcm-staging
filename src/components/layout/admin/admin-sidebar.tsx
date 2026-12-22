@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ClipboardCheck,
   ChevronDown,
   FileStack,
   ImagePlus,
@@ -19,25 +19,14 @@ import {
   Tags,
   UserCog,
   Shield,
-  KeyRound,
   Video,
+  Handshake,
+  Building2,
 } from "lucide-react";
-import { useGetApiV10Logo } from "@/api/vcci-news/endpoints/logo";
-import type { Logo } from "@/api/vcci-news/models/logo";
-import logo from "@/assets/VCCI-HCM-logo-VN-2025.png";
-import links from "@/links";
 import { useSidebarStore } from "@/hooks/use-admin-sidebar";
 import { cn } from "@/lib/utils";
 import useUserStore from "@/store/useUserStore";
 import { canAccessAny, getRoutePermissions } from "@/config/permissions";
-
-type LogoListEnvelope = {
-  data?: {
-    responseData?: {
-      rows?: Logo[];
-    };
-  };
-};
 
 type NavChild = { name: string; href: string };
 type NavItem = {
@@ -73,6 +62,21 @@ const navigation: NavItem[] = [
     name: "Quản lý bài viết",
     href: "/admin/news",
     icon: Newspaper,
+  },
+  {
+    name: "Duyệt bài viết",
+    href: "/admin/post-approval",
+    icon: ClipboardCheck,
+  },
+  {
+    name: "Quản lý hội viên",
+    href: "/admin/members",
+    icon: Handshake,
+  },
+  {
+    name: "Quản lý đối tác",
+    href: "/admin/partners",
+    icon: Building2,
   },
   {
     name: "Quản lý tag tìm kiếm",
@@ -114,11 +118,6 @@ const adminSystemMenu: NavItem[] = [
     href: "/admin/users",
     icon: UserCog,
   },
-  {
-    name: "Yêu cầu reset MK",
-    href: "/admin/password-reset-requests",
-    icon: KeyRound,
-  },
 ];
 
 export function AdminSidebar() {
@@ -128,23 +127,6 @@ export function AdminSidebar() {
   // Subscribe để re-render menu khi quyền thay đổi (ability được cập nhật cùng lúc với store)
   useUserStore((state) => state.appUser?.permissions);
   const userRoles = useUserStore((state) => state.appUser?.roles) || [];
-
-  const { data: logoData } = useGetApiV10Logo(
-    {
-      page: 1,
-      pageSize: 1,
-      sortField: "updated_at",
-      sortOrder: "desc",
-    },
-    {
-      query: {
-        select: (response: unknown) => {
-          const responseData = (response as LogoListEnvelope)?.data?.responseData;
-          return responseData?.rows?.[0] ?? null;
-        },
-      },
-    }
-  );
 
   // Quyền hiển thị menu lấy từ ADMIN_ROUTE_PERMISSIONS (cùng nguồn với route guard)
   const hasPermission = (href: string | undefined) => {
@@ -176,51 +158,15 @@ export function AdminSidebar() {
   return (
     <aside
       className={cn(
-        "fixed left-0 top-0 z-40 h-dvh border-r border-[#063e8e]/10 bg-gradient-to-b from-[#f6f9ff] via-[#edf4ff] to-[#f8fbff] shadow-[0_18px_45px_rgba(6,62,142,0.08)] transition-all duration-300",
+        "fixed left-0 top-0 z-40 h-dvh border-r border-[#063e8e]/10 bg-gradient-to-b from-[#f6f9ff] via-[#edf4ff] to-[#f8fbff] shadow-md transition-all duration-300",
         isOpen ? "w-72 translate-x-0 lg:w-72" : "-translate-x-full lg:w-24 lg:translate-x-0"
       )}
     >
       <div className="flex h-full flex-col">
-        {/* Logo Header */}
-        <div className={cn("px-4 pb-4 pt-5", !isOpen && "px-3")}>
-          <Link
-            href="/admin"
-            onClick={handleMobileNavigate}
-            className={cn(
-              "flex items-center backdrop-blur-sm",
-              isOpen
-                ? "gap-4 rounded-[28px] border border-white/80 bg-white/95 px-4 py-4 shadow-[0_14px_32px_rgba(6,62,142,0.08)]"
-                : "justify-center px-0 py-4"
-            )}
-          >
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#063e8e]/10 bg-[#f8fbff] shadow-sm">
-              <Image
-                src={logoData?.logo_url ? links.resolveImageUrl(logoData.logo_url) : logo}
-                alt={logoData?.logo_name || "VCCI HCM"}
-                width={40}
-                height={40}
-                className="h-10 w-10 object-contain"
-                priority
-              />
-            </div>
-
-            {isOpen ? (
-              <div className="min-w-0">
-                <div className="truncate text-[13px] font-bold uppercase tracking-[0.22em] text-[#063e8e]">
-                  VCCI News
-                </div>
-                <div className="mt-1 text-sm leading-5 text-slate-600">
-                  Trang quản trị website
-                </div>
-              </div>
-            ) : null}
-          </Link>
-        </div>
-
         {/* Main Navigation */}
-        <div className="px-4 pb-2">
+        <div className="px-4 pb-2 pt-5">
           {isOpen ? (
-            <div className="flex items-center gap-2 px-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+            <div className="flex items-center gap-2 px-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">
               <Sparkles className="h-3.5 w-3.5 text-[#063e8e]" />
               Điều hướng quản trị
             </div>
@@ -242,7 +188,7 @@ export function AdminSidebar() {
                 <div
                   key={item.name}
                   className={cn(
-                    "rounded-[26px] border border-transparent transition-all duration-200",
+                    "rounded-xl border border-transparent transition-all duration-200",
                     isOpen && expanded && "border-[#063e8e]/10 bg-white/70 p-2 shadow-sm"
                   )}
                 >
@@ -251,11 +197,11 @@ export function AdminSidebar() {
                     onClick={() => isOpen && toggleGroup(item.name)}
                     title={!isOpen ? item.name : undefined}
                     className={cn(
-                      "flex w-full items-center rounded-2xl text-sm font-medium transition-all duration-200",
+                      "flex w-full items-center rounded-xl text-sm font-medium transition-all duration-200",
                       active
-                        ? "bg-[#063e8e] text-white shadow-[0_12px_24px_rgba(6,62,142,0.18)]"
-                        : "text-slate-700 hover:bg-white/85 hover:text-[#063e8e]",
-                      isOpen ? "gap-3 px-4 py-3.5" : "mx-auto h-14 w-14 justify-center p-0"
+                        ? "bg-[#063e8e] text-white"
+                        : "text-gray-700 hover:bg-white/85",
+                      isOpen ? "gap-3 px-4 py-3" : "mx-auto h-14 w-14 justify-center p-0"
                     )}
                   >
                     <item.icon className="h-5 w-5 shrink-0" />
@@ -277,10 +223,10 @@ export function AdminSidebar() {
                           href={child.href}
                           onClick={handleMobileNavigate}
                           className={cn(
-                            "group relative flex rounded-2xl px-4 py-3 text-sm leading-6 transition-all",
+                            "group relative flex rounded-xl px-4 py-2.5 text-sm leading-6 transition-all",
                             isItemActive(child.href)
                               ? "bg-[#dbe8ff] font-semibold text-[#063e8e]"
-                              : "text-slate-600 hover:bg-[#eef4ff] hover:text-[#063e8e]"
+                              : "text-gray-500 hover:bg-[#edf4ff]"
                           )}
                         >
                           <span className="block">{child.name}</span>
@@ -301,15 +247,16 @@ export function AdminSidebar() {
                 onClick={handleMobileNavigate}
                 title={!isOpen ? item.name : undefined}
                 className={cn(
-                  "flex items-center rounded-2xl text-sm font-medium transition-all duration-200",
+                  "flex items-center rounded-xl text-sm font-medium transition-all duration-200",
                   active
-                    ? "bg-[#063e8e] text-white shadow-[0_12px_24px_rgba(6,62,142,0.18)]"
-                    : "text-slate-700 hover:bg-white/85 hover:text-[#063e8e]",
-                  isOpen ? "gap-3 px-4 py-3.5" : "mx-auto h-14 w-14 justify-center p-0"
+                    ? "bg-[#063e8e] text-white"
+                    : "text-gray-700 hover:bg-white/85",
+                  isOpen ? "gap-3 px-4 py-3" : "mx-auto h-14 w-14 justify-center p-0"
                 )}
               >
                 <item.icon className="h-5 w-5 shrink-0" />
-                {isOpen ? <span className="min-w-0 flex-1">{item.name}</span> : null}
+                {isOpen ? <span
+                className="min-w-0 flex-1">{item.name}</span> : null}
               </Link>
             );
           })}
@@ -335,15 +282,16 @@ export function AdminSidebar() {
                     onClick={handleMobileNavigate}
                     title={!isOpen ? item.name : undefined}
                     className={cn(
-                      "flex items-center rounded-2xl text-sm font-medium transition-all duration-200",
+                      "flex items-center rounded-xl text-sm font-medium transition-all duration-200",
                       active
-                        ? "bg-[#063e8e] text-white shadow-[0_12px_24px_rgba(6,62,142,0.18)]"
-                        : "text-slate-700 hover:bg-white/85 hover:text-[#063e8e]",
-                      isOpen ? "gap-3 px-4 py-3.5" : "mx-auto h-14 w-14 justify-center p-0"
+                        ? "bg-[#063e8e] text-white"
+                        : "text-gray-700 hover:bg-white/85",
+                      isOpen ? "gap-3 px-4 py-3" : "mx-auto h-14 w-14 justify-center p-0"
                     )}
                   >
                     <item.icon className="h-5 w-5 shrink-0" />
-                    {isOpen ? <span className="min-w-0 flex-1">{item.name}</span> : null}
+                    {isOpen ? <span
+                    className="min-w-0 flex-1">{item.name}</span> : null}
                   </Link>
                 );
               })}
@@ -353,7 +301,7 @@ export function AdminSidebar() {
 
         {/* Footer */}
         {isOpen ? (
-          <div className="px-4 pb-5 pt-3 text-center text-xs text-slate-500">© 2026 VCCI HCM</div>
+          <div className="px-4 pb-5 pt-3 text-center text-xs text-gray-500">© 2026 VCCI HCM</div>
         ) : null}
       </div>
     </aside>

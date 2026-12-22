@@ -74,13 +74,13 @@ export function AdminDataTable<T>({
           <TableHeader>
             <TableRow className="border-0 bg-[#063e8e] hover:bg-[#063e8e]">
               {showIndex ? (
-                <TableHead className="w-16 py-4 text-center text-white">STT</TableHead>
+                <TableHead className="w-16 px-4 py-3.5 text-center text-white">STT</TableHead>
               ) : null}
               {columns.map((column) => (
                 <TableHead
                   key={column.key}
                   className={cn(
-                    "py-4 text-white",
+                    "px-4 py-3.5 text-white",
                     ALIGN_CLASS[column.align ?? "center"],
                     column.headerClassName,
                   )}
@@ -103,7 +103,7 @@ export function AdminDataTable<T>({
               )))
             ) : rows.length === 0 ? (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={colSpan} className="py-12 text-center text-sm text-gray-700">
+                <TableCell colSpan={colSpan} className="px-4 py-12 text-center text-sm text-gray-500">
                   {emptyText}
                 </TableCell>
               </TableRow>
@@ -117,7 +117,7 @@ export function AdminDataTable<T>({
                   )}
                 >
                   {showIndex ? (
-                    <TableCell className="py-3 text-center text-sm text-gray-700">
+                    <TableCell className="px-4 py-3 text-center text-sm text-gray-700">
                       {indexOffset + index + 1}
                     </TableCell>
                   ) : null}
@@ -125,7 +125,7 @@ export function AdminDataTable<T>({
                     <TableCell
                       key={column.key}
                       className={cn(
-                        "py-3",
+                        "px-4 py-3",
                         column.align ? ALIGN_CLASS[column.align] : undefined,
                         column.cellClassName,
                       )}

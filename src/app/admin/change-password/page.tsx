@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Lock, Eye, EyeOff, KeyRound, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import { AdminNotice } from "@/components/admin/admin-notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -85,16 +86,16 @@ export default function ChangePasswordPage() {
   if (done) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#063e8e]/5 to-[#f8fbff] p-4">
-        <div className="w-full max-w-md rounded-3xl border border-[#063e8e]/10 bg-white p-8 text-center shadow-xl">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-            <CheckCircle2 className="h-8 w-8 text-green-600" />
+        <div className="w-full max-w-md rounded-2xl border border-[#063e8e]/15 bg-white p-8 text-center shadow-lg">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#edf7ee]">
+            <CheckCircle2 className="h-8 w-8 text-[#16803d]" />
           </div>
-          <h1 className="text-2xl font-bold text-[#163b73]">Đổi mật khẩu thành công</h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <h1 className="text-xl font-semibold text-[#163b73]">Đổi mật khẩu thành công</h1>
+          <p className="mt-2 text-sm text-gray-500">
             Mật khẩu của bạn đã được cập nhật. Bạn sẽ được chuyển về trang đăng nhập
             để đăng nhập lại bằng mật khẩu mới.
           </p>
-          <div className="mt-6 flex items-center justify-center gap-2 text-sm text-slate-500">
+          <div className="mt-6 flex items-center justify-center gap-2 text-sm text-gray-500">
             <Loader2 className="h-4 w-4 animate-spin" />
             Đang chuyển hướng...
           </div>
@@ -105,45 +106,42 @@ export default function ChangePasswordPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#063e8e]/5 to-[#f8fbff] p-4">
-      <div className="w-full max-w-md rounded-3xl border border-[#063e8e]/10 bg-white p-8 shadow-xl">
+      <div className="w-full max-w-md rounded-2xl border border-[#063e8e]/15 bg-white p-8 shadow-lg">
         {/* Header */}
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100">
-            <KeyRound className="h-8 w-8 text-amber-600" />
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#fff4e5]">
+            <KeyRound className="h-8 w-8 text-[#c7760d]" />
           </div>
-          <h1 className="text-2xl font-bold text-[#163b73]">Đổi mật khẩu</h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <h1 className="text-xl font-semibold text-[#163b73]">Đổi mật khẩu</h1>
+          <p className="mt-2 text-sm text-gray-500">
             Đây là lần đầu bạn đăng nhập. Vui lòng đổi mật khẩu để tiếp tục.
           </p>
         </div>
 
         {/* Warning */}
-        <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-          <p className="text-sm text-amber-800">
-            Mật khẩu mặc định không được phép sử dụng. Bạn cần tạo mật khẩu mới
-            để bảo vệ tài khoản.
-          </p>
-        </div>
+        <AdminNotice tone="warning" icon={<AlertCircle />} className="mb-6">
+          Mật khẩu mặc định không được phép sử dụng. Bạn cần tạo mật khẩu mới
+          để bảo vệ tài khoản.
+        </AdminNotice>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-sm font-medium">Mật khẩu hiện tại *</Label>
+            <Label>Mật khẩu hiện tại *</Label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
               <Input
                 type={showOld ? "text" : "password"}
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
                 placeholder="Nhập mật khẩu hiện tại"
-                className="h-11 rounded-xl border-[#063e8e]/15 pl-10 pr-10"
+                className="h-11 pl-10 pr-10"
                 autoFocus
               />
               <button
                 type="button"
                 onClick={() => setShowOld(!showOld)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-500"
               >
                 {showOld ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -151,20 +149,20 @@ export default function ChangePasswordPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-sm font-medium">Mật khẩu mới *</Label>
+            <Label>Mật khẩu mới *</Label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
               <Input
                 type={showNew ? "text" : "password"}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Ít nhất 6 ký tự"
-                className="h-11 rounded-xl border-[#063e8e]/15 pl-10 pr-10"
+                className="h-11 pl-10 pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowNew(!showNew)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-500"
               >
                 {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -172,20 +170,20 @@ export default function ChangePasswordPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-sm font-medium">Xác nhận mật khẩu mới *</Label>
+            <Label>Xác nhận mật khẩu mới *</Label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
               <Input
                 type={showConfirm ? "text" : "password"}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Nhập lại mật khẩu mới"
-                className="h-11 rounded-xl border-[#063e8e]/15 pl-10 pr-10"
+                className="h-11 pl-10 pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirm(!showConfirm)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-500"
               >
                 {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -204,7 +202,7 @@ export default function ChangePasswordPage() {
               newPassword !== confirmPassword ||
               changePasswordMutation.isPending
             }
-            className="h-11 w-full rounded-xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
+            className="h-11 w-full"
           >
             {changePasswordMutation.isPending && (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />

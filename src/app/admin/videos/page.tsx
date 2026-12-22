@@ -62,7 +62,6 @@ export default function AdminVideosPage() {
     setPage(1);
   }, [search]);
 
-
   const openCreate = () => {
     setEditTarget(null);
     setDialogOpen(true);
@@ -108,7 +107,7 @@ export default function AdminVideosPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <AdminTableLayout
         searchValue={search}
         searchPlaceholder="Tìm kiếm video..."
@@ -133,7 +132,7 @@ export default function AdminVideosPage() {
             {
               key: "name",
               header: "Tên video",
-              cellClassName: "text-sm font-medium text-gray-800",
+              cellClassName: "text-sm font-medium text-gray-700",
               cell: (item) => (
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#063e8e]/10 text-[#063e8e]">

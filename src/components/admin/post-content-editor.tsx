@@ -70,14 +70,14 @@ function CaptionEditor({
             if (e.key === "Escape") handleCancel();
           }}
           placeholder="Nhập chú thích cho ảnh..."
-          className="w-full rounded-lg border border-[#063e8e]/15 bg-white px-3 py-2 text-sm text-gray-700 placeholder:text-gray-500 focus:border-[#063e8e]/30 focus:outline-none focus:ring-2 focus:ring-[#063e8e]/20"
+          className="w-full"
           autoFocus
         />
         <div className="flex gap-2">
           <button
             type="button"
             onClick={handleSave}
-            className="flex-1 rounded-lg bg-[#063e8e] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#063e8e]/90"
+            className="flex-1 rounded-lg bg-[#063e8e] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#052f6c]"
           >
             Lưu
           </button>
@@ -251,8 +251,8 @@ export function AdminPostContentEditor({
   return (
     <div className="space-y-5">
       {sections.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#063e8e]/20 bg-white px-6 py-10 text-center">
-          <p className="text-base font-medium text-black">Chưa có nội dung bài viết</p>
+        <div className="rounded-xl border border-dashed border-[#063e8e]/15 bg-white px-6 py-10 text-center">
+          <p className="text-base font-medium text-[#163b73]">Chưa có nội dung bài viết</p>
           <p className="mt-1 text-sm text-gray-700">
             Bắt đầu bằng section văn bản hoặc section hình ảnh.
           </p>
@@ -261,7 +261,7 @@ export function AdminPostContentEditor({
               type="button"
               variant="outline"
               onClick={() => appendSection("text")}
-              className="border-[#063e8e]/15 text-gray-700 hover:bg-[#063e8e]/[0.04]"
+              className="text-gray-700"
             >
               <Type className="mr-2 h-4 w-4" />
               Thêm section văn bản
@@ -270,7 +270,7 @@ export function AdminPostContentEditor({
               type="button"
               variant="outline"
               onClick={() => appendSection("image")}
-              className="border-[#063e8e]/15 text-gray-700 hover:bg-[#063e8e]/[0.04]"
+              className="text-gray-700"
             >
               <ImageIcon className="mr-2 h-4 w-4" />
               Thêm section hình ảnh
@@ -287,11 +287,11 @@ export function AdminPostContentEditor({
         return (
           <div
             key={section.id}
-            className="rounded-3xl border border-[#063e8e]/15 bg-white shadow-sm"
+            className="rounded-xl border border-[#063e8e]/15 bg-white shadow-sm"
           >
             <div className="flex items-center justify-between gap-4 border-b border-[#063e8e]/10 px-5 py-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#063e8e]/10 text-[#063e8e]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edf4ff] text-[#063e8e]">
                   {section.type === "text" ? (
                     <Type className="h-4 w-4" />
                   ) : (
@@ -300,7 +300,7 @@ export function AdminPostContentEditor({
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-700">Section {sectionIndex + 1}</p>
-                  <p className="text-base font-semibold text-black">
+                  <p className="text-base font-semibold text-[#163b73]">
                     {section.type === "text" ? "Văn bản" : "Hình ảnh"}
                   </p>
                 </div>
@@ -348,7 +348,7 @@ export function AdminPostContentEditor({
             <div className="space-y-5 px-5 py-5">
               {section.type === "text" ? (
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-gray-700">Nội dung</Label>
+                  <Label>Nội dung</Label>
                   <AdminRichTextEditor
                     value={section.content}
                     onChange={(value) =>
@@ -365,14 +365,14 @@ export function AdminPostContentEditor({
                 <div className="space-y-5">
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label className="text-sm font-medium text-gray-700">Số cột ảnh</Label>
+                      <Label>Số cột ảnh</Label>
                       <Select
                         value={String(section.image_columns)}
                         onValueChange={(value) =>
                           updateGrid(section.id, Number(value), section.image_rows)
                         }
                       >
-                        <SelectTrigger className="border-[#063e8e]/15 text-gray-700">
+                        <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -385,14 +385,14 @@ export function AdminPostContentEditor({
                     </div>
 
                     <div className="space-y-2">
-                      <Label className="text-sm font-medium text-gray-700">Số hàng ảnh</Label>
+                      <Label>Số hàng ảnh</Label>
                       <Select
                         value={String(section.image_rows)}
                         onValueChange={(value) =>
                           updateGrid(section.id, section.image_columns, Number(value))
                         }
                       >
-                        <SelectTrigger className="border-[#063e8e]/15 text-gray-700">
+                        <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -407,7 +407,7 @@ export function AdminPostContentEditor({
 
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-3">
-                      <Label className="text-sm font-medium text-gray-700">
+                      <Label>
                         Hình ảnh ({section.images.length}/{maxSlots})
                       </Label>
                       <Button
@@ -423,7 +423,7 @@ export function AdminPostContentEditor({
                           })
                         }
                         disabled={section.images.length >= maxSlots}
-                        className="border-[#063e8e]/15 text-gray-700 hover:bg-[#063e8e]/[0.04]"
+                        className="text-gray-700"
                       >
                         <Plus className="mr-2 h-4 w-4" />
                         Thêm ảnh
@@ -431,7 +431,7 @@ export function AdminPostContentEditor({
                     </div>
 
                     <div
-                      className="grid gap-3 rounded-2xl border border-[#063e8e]/10 bg-[#063e8e]/[0.03] p-4"
+                      className="grid gap-3 rounded-xl border border-[#063e8e]/10 bg-[#063e8e]/[0.03] p-4"
                       style={{
                         gridTemplateColumns: `repeat(${section.image_columns}, minmax(0, 1fr))`,
                       }}
@@ -446,7 +446,7 @@ export function AdminPostContentEditor({
                         return (
                           <div
                             key={`${section.id}-${position}`}
-                            className="group flex flex-col overflow-hidden rounded-2xl border border-dashed border-[#063e8e]/20 bg-white transition hover:border-[#063e8e]/40"
+                            className="group flex flex-col overflow-hidden rounded-xl border border-dashed border-[#063e8e]/15 bg-white transition hover:border-[#063e8e]/30"
                           >
                             {currentImage ? (
                               <>
@@ -555,7 +555,7 @@ export function AdminPostContentEditor({
           type="button"
           variant="outline"
           onClick={() => appendSection("text")}
-          className="border-[#063e8e]/15 text-gray-700 hover:bg-[#063e8e]/[0.04]"
+          className="text-gray-700"
         >
           <Type className="mr-2 h-4 w-4" />
           Thêm section văn bản
@@ -564,7 +564,7 @@ export function AdminPostContentEditor({
           type="button"
           variant="outline"
           onClick={() => appendSection("image")}
-          className="border-[#063e8e]/15 text-gray-700 hover:bg-[#063e8e]/[0.04]"
+          className="text-gray-700"
         >
           <ImageIcon className="mr-2 h-4 w-4" />
           Thêm section hình ảnh

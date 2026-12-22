@@ -4,9 +4,12 @@ import { AdminDataTable } from "@/components/admin/admin-data-table";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  CheckCircle2,
+  Clock3,
   Plus,
   Star,
   Tag,
+  XCircle,
 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -35,18 +38,15 @@ import {
   type AdminNewsItem,
 } from "@/api/vcci-news/types/post";
 import { mapPostRowToAdminNewsItem } from "@/lib/utils/admin-news";
+import {
+  ADMIN_POST_STATUS_OPTIONS,
+  getPostStatusBadgeVariant,
+  getPostStatusLabel,
+} from "@/lib/utils/post-status";
 import { usePageConfigOptions } from "../page-config/_components/use-page-config-options";
 import { AdminNewsTableLoading } from "./_components/admin-news-table-loading";
 import { PageConfigFilterCombobox } from "./_components/page-config-filter-combobox";
 import { formatDateTime, useDebouncedValue } from "./_components/utils";
-
-const selectTriggerClassName =
-  "w-full rounded-xl border-[#063e8e]/15 bg-white text-gray-700 data-[placeholder]:text-gray-700 focus:ring-[#063e8e]/30 lg:w-[180px]";
-
-const selectContentClassName = "border-[#063e8e]/15 bg-white text-gray-700";
-
-const selectItemClassName =
-  "text-gray-700 focus:bg-[#063e8e]/10 focus:text-[#063e8e]";
 
 const POST_QUERY_KEY = "/api/v1.0/post";
 const POST_STATS_QUERY_KEY = "/api/v1.0/post/stats";
@@ -63,9 +63,12 @@ export default function AdminNewsPage() {
   const [pageConfigFilter, setPageConfigFilter] = useState(
     () => searchParams.get("page_config") ?? "all",
   );
-  const [statusFilter, setStatusFilter] = useState(
-    () => searchParams.get("status") ?? "all",
-  );
+  const [statusFilter, setStatusFilter] = useState(() => {
+    const value = searchParams.get("status");
+    return ADMIN_POST_STATUS_OPTIONS.some((option) => option.value === value)
+      ? value!
+      : "all";
+  });
   const [languageFilter, setLanguageFilter] = useState(
     () => searchParams.get("language") ?? "all",
   );
@@ -141,15 +144,7 @@ export default function AdminNewsPage() {
   }, [pageConfigFilter, debouncedSearch, typeFilter, languageFilter]);
 
   const statusFilterParts = useMemo(() => {
-    if (statusFilter === "visible") {
-      return ["is_hidden==false"];
-    }
-
-    if (statusFilter === "hidden") {
-      return ["is_hidden==true"];
-    }
-
-    return [];
+    return statusFilter === "all" ? [] : [`status==${statusFilter}`];
   }, [statusFilter]);
 
   const apiFilters = useMemo(() => {
@@ -163,6 +158,7 @@ export default function AdminNewsPage() {
     sortField: "created_at",
     sortOrder: "desc",
     priorityFeatured: false,
+    includeUnpublished: true,
     filters: apiFilters?.trim() || undefined,
   });
 
@@ -214,14 +210,19 @@ export default function AdminNewsPage() {
         icon: <Tag className="h-4 w-4 text-[#063e8e]" />,
       },
       {
-        label: "Đang hiển thị",
+        label: "Đã xuất bản",
         value: statsData?.published ?? 0,
-        icon: <Tag className="h-4 w-4 text-[#063e8e]" />,
+        icon: <CheckCircle2 className="h-4 w-4 text-[#16803d]" />,
       },
       {
-        label: "Tin nổi bật",
-        value: statsData?.featured ?? 0,
-        icon: <Tag className="h-4 w-4 text-[#063e8e]" />,
+        label: "Chờ duyệt",
+        value: statsData?.pending ?? 0,
+        icon: <Clock3 className="h-4 w-4 text-[#c7760d]" />,
+      },
+      {
+        label: "Bị từ chối",
+        value: statsData?.rejected ?? 0,
+        icon: <XCircle className="h-4 w-4 text-red-600" />,
       },
     ];
   }, [statsData, total]);
@@ -284,7 +285,7 @@ export default function AdminNewsPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <AdminStatsGrid items={stats} />
 
       <AdminTableLayout
@@ -299,18 +300,17 @@ export default function AdminNewsPage() {
         filters={
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className={selectTriggerClassName}>
+              <SelectTrigger className="w-full lg:w-[180px]">
                 <SelectValue placeholder="Loại bài viết" />
               </SelectTrigger>
-              <SelectContent className={selectContentClassName}>
-                <SelectItem value="all" className={selectItemClassName}>
+              <SelectContent>
+                <SelectItem value="all">
                   Tất cả loại bài viết
                 </SelectItem>
                 {ADMIN_NEWS_TYPE_OPTIONS.map((option) => (
                   <SelectItem
                     key={option.value}
                     value={option.value}
-                    className={selectItemClassName}
                   >
                     {option.label}
                   </SelectItem>
@@ -325,34 +325,36 @@ export default function AdminNewsPage() {
             />
 
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className={selectTriggerClassName}>
+              <SelectTrigger className="w-full lg:w-[180px]">
                 <SelectValue placeholder="Trạng thái" />
               </SelectTrigger>
-              <SelectContent className={selectContentClassName}>
-                <SelectItem value="all" className={selectItemClassName}>
+              <SelectContent>
+                <SelectItem value="all">
                   Tất cả trạng thái
                 </SelectItem>
-                <SelectItem value="visible" className={selectItemClassName}>
-                  Đang hiển thị
-                </SelectItem>
-                <SelectItem value="hidden" className={selectItemClassName}>
-                  Đang ẩn
-                </SelectItem>
+                {ADMIN_POST_STATUS_OPTIONS.map((option) => (
+                  <SelectItem
+                    key={option.value}
+                    value={option.value}
+                  >
+                    {option.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
 
             <Select value={languageFilter} onValueChange={setLanguageFilter}>
-              <SelectTrigger className={selectTriggerClassName}>
+              <SelectTrigger className="w-full lg:w-[180px]">
                 <SelectValue placeholder="Ngôn ngữ" />
               </SelectTrigger>
-              <SelectContent className={selectContentClassName}>
-                <SelectItem value="all" className={selectItemClassName}>
+              <SelectContent>
+                <SelectItem value="all">
                   Tất cả ngôn ngữ
                 </SelectItem>
-                <SelectItem value="vi" className={selectItemClassName}>
+                <SelectItem value="vi">
                   Tiếng Việt
                 </SelectItem>
-                <SelectItem value="en" className={selectItemClassName}>
+                <SelectItem value="en">
                   English
                 </SelectItem>
               </SelectContent>
@@ -368,26 +370,6 @@ export default function AdminNewsPage() {
           emptyText="Không có bài viết nào phù hợp."
           tableClassName="min-w-[1120px] table-fixed"
           columns={[
-            {
-              key: "title",
-              header: "Tiêu đề",
-              headerClassName: "w-[260px]",
-              cellClassName: "py-4",
-              cell: (item) => (
-                <div className="space-y-2">
-                  <p className="line-clamp-2 text-sm font-semibold text-black">{item.title}</p>
-                  <span className="mr-2 inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-[11px] font-semibold uppercase text-gray-600">
-                    {item.language ?? "vi"}
-                  </span>
-                  {item.type === "tintuc" && item.is_featured ? (
-                    <span className="inline-flex items-center rounded-full border border-[#063e8e]/20 bg-[#063e8e]/10 px-2.5 py-1 text-xs font-medium text-[#063e8e]">
-                      <Star className="mr-1.5 h-3.5 w-3.5 fill-current" />
-                      Tin nổi bật
-                    </span>
-                  ) : null}
-                </div>
-              ),
-            },
             {
               key: "thumbnail",
               header: "Hình ảnh đại diện",
@@ -411,6 +393,29 @@ export default function AdminNewsPage() {
               ),
             },
             {
+              key: "title",
+              header: "Tiêu đề",
+              headerClassName: "w-[260px]",
+              cellClassName: "py-4",
+              cell: (item) => (
+                <div className="space-y-2">
+                  <p className="line-clamp-2 text-sm font-semibold text-[#163b73]">{item.title}</p>
+                  <Badge variant="neutral" className="uppercase">
+                    {item.language ?? "vi"}
+                  </Badge>
+                  <Badge variant={getPostStatusBadgeVariant(item.status)}>
+                    {getPostStatusLabel(item.status)}
+                  </Badge>
+                  {item.type === "tintuc" && item.is_featured ? (
+                    <Badge variant="secondary">
+                      <Star className="h-3.5 w-3.5 fill-current" />
+                      Tin nổi bật
+                    </Badge>
+                  ) : null}
+                </div>
+              ),
+            },
+            {
               key: "page_configs",
               header: "Loại / Trang",
               headerClassName: "w-[220px]",
@@ -421,7 +426,7 @@ export default function AdminNewsPage() {
                 const extraPageCount = Math.max(pageNames.length - 1, 0);
                 return (
                   <div className="flex flex-col items-center gap-1">
-                    <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
+                    <Badge variant="outline">
                       {ADMIN_NEWS_TYPE_LABELS[item.type]}
                     </Badge>
                     <span className="text-sm text-gray-700">

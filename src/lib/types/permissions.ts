@@ -4,7 +4,7 @@ import type { MongoAbility } from "@casl/ability";
  * Phải khớp với registry BE: vietprodev-cms-backend/src/constants/permissions.ts
  * (GET /api/v1.0/permission trả về danh sách đầy đủ kèm nhãn).
  */
-export const PERMISSION_ACTIONS = ["VIEW", "CREATE", "READ", "UPDATE", "DELETE"] as const;
+export const PERMISSION_ACTIONS = ["VIEW", "CREATE", "READ", "UPDATE", "DELETE", "APPROVE"] as const;
 export type Actions = (typeof PERMISSION_ACTIONS)[number];
 
 export const PERMISSION_MODULES = [
@@ -18,6 +18,9 @@ export const PERMISSION_MODULES = [
   "HEADER_CONFIGS",
   "PAGE_CONFIGS",
   "POSTS",
+  "POST_APPROVALS",
+  "MEMBERS",
+  "PARTNERS",
   "BUSINESSES",
   "TAGS",
   "VIDEOS",

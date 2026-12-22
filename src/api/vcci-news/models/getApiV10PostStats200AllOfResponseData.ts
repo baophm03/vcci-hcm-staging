@@ -9,8 +9,14 @@
 export type GetApiV10PostStats200AllOfResponseData = {
   /** Total posts matching filters */
   total?: number;
-  /** Published posts matching filters (is_hidden == false) */
+  /** Published posts matching filters (status == published) */
   published?: number;
+  /** Posts waiting for approval (status == pending) */
+  pending?: number;
+  /** Rejected posts (status == rejected) */
+  rejected?: number;
+  /** Draft posts (status == draft) */
+  draft?: number;
   /** Featured posts matching filters (is_featured == true) */
   featured?: number;
 };

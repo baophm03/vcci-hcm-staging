@@ -38,9 +38,9 @@ export function EditRoleDialog({
 }: EditRoleDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-2xl border-[#063e8e]/15 sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-xl text-[#163b73]">
+          <DialogTitle>
             {selectedRole ? "Sửa vai trò" : "Tạo vai trò mới"}
           </DialogTitle>
           <DialogDescription>
@@ -52,29 +52,27 @@ export function EditRoleDialog({
 
         <div className="flex flex-col gap-4 pt-2">
           <div className="space-y-1.5">
-            <Label htmlFor="role-name" className="text-xs font-semibold text-slate-600">Tên vai trò *</Label>
+            <Label htmlFor="role-name" className="text-xs font-semibold text-gray-500">Tên vai trò *</Label>
             <Input
               id="role-name"
               value={editForm.name}
               onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
               placeholder="Nhập tên vai trò…"
               maxLength={50}
-              className="rounded-xl border-[#063e8e]/15"
               disabled={!!selectedRole && isSystemRole(selectedRole)}
             />
             {!!selectedRole && isSystemRole(selectedRole) && (
-              <span className="block text-xs text-slate-400">Vai trò hệ thống, không thể đổi tên.</span>
+              <span className="block text-xs text-gray-400">Vai trò hệ thống, không thể đổi tên.</span>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="role-description" className="text-xs font-semibold text-slate-600">Mô tả</Label>
+            <Label htmlFor="role-description" className="text-xs font-semibold text-gray-500">Mô tả</Label>
             <Textarea
               id="role-description"
               value={editForm.description}
               onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))}
               placeholder="Mô tả ngắn về vai trò này"
-              className="rounded-xl border-[#063e8e]/15"
               rows={3}
             />
           </div>
@@ -84,14 +82,12 @@ export function EditRoleDialog({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="rounded-xl border-[#063e8e]/15"
           >
             Hủy
           </Button>
           <Button
             onClick={onSubmit}
             disabled={!editForm.name.trim() || isPending}
-            className="rounded-xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
           >
             {isPending ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />

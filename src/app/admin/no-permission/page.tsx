@@ -8,7 +8,7 @@ export default function NoPermissionPage() {
       {/* Header */}
       <div className="border-b border-[#063e8e]/10 bg-white/80 px-6 py-4 backdrop-blur-sm">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#063e8e]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#063e8e]">
             <svg
               className="h-5 w-5 text-white"
               fill="none"
@@ -25,7 +25,7 @@ export default function NoPermissionPage() {
           </div>
           <div>
             <div className="text-sm font-semibold text-[#063e8e]">VCCI News Admin</div>
-            <div className="text-xs text-slate-500">Trang quản trị website</div>
+            <div className="text-xs text-gray-500">Trang quản trị website</div>
           </div>
         </div>
       </div>
@@ -37,7 +37,7 @@ export default function NoPermissionPage() {
 
       {/* Footer */}
       <div className="border-t border-[#063e8e]/10 bg-white/50 px-6 py-4 text-center">
-        <p className="text-sm text-slate-500">© 2026 VCCI HCM</p>
+        <p className="text-sm text-gray-500">© 2026 VCCI HCM</p>
       </div>
     </div>
   );

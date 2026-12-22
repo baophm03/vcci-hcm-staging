@@ -111,6 +111,7 @@ export default function AdminDashboardPage() {
     pageSize: 6,
     sortField: "updated_at",
     sortOrder: "desc",
+    includeUnpublished: true,
   });
   const filesQuery = useGetApiV10File({
     page: 1,
@@ -315,14 +316,13 @@ export default function AdminDashboardPage() {
     [newsItems],
   );
 
-
   if (isLoading) {
     return (
       <div className="grid gap-5 lg:grid-cols-4">
         {Array.from({ length: 8 }).map((_, index) => (
           <div
             key={`dashboard-loading-${index}`}
-            className="h-40 animate-pulse rounded-[28px] border border-[#063e8e]/10 bg-white"
+            className="h-40 animate-pulse rounded-2xl border border-[#063e8e]/15 bg-white shadow-sm"
           />
         ))}
       </div>
@@ -332,16 +332,16 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <section className="grid gap-5 xl:grid-cols-[1.35fr_0.65fr]">
-        <Card className="overflow-hidden rounded-[30px] border-[#063e8e]/10 bg-[linear-gradient(135deg,#ffffff_0%,#f5f9ff_55%,#ebf3ff_100%)] shadow-[0_18px_55px_rgba(6,62,142,0.08)]">
+        <Card className="overflow-hidden bg-[linear-gradient(135deg,#ffffff_0%,#f5f9ff_55%,#ebf3ff_100%)] shadow-md">
           <CardContent className="flex h-full flex-col p-6 sm:p-7">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#063e8e]/10 bg-white/90 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#063e8e]">
+              <Badge variant="secondary" className="uppercase tracking-[0.18em]">
                 <Sparkles className="h-3.5 w-3.5" />
                 Tổng quan hệ thống
-              </div>
+              </Badge>
               <div>
                 <h2 className="text-3xl font-semibold text-[#163b73]">Dashboard quản trị VCCI News</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500">
                   Theo dõi nhanh nội dung, tài nguyên media, cấu hình website và các biểu mẫu từ
                   người dùng ngay trên một màn hình tổng hợp.
                 </p>
@@ -351,48 +351,48 @@ export default function AdminDashboardPage() {
             <div className="mt-auto grid gap-3 pt-6 sm:grid-cols-2">
               <Link
                 href="/admin/news"
-                className="rounded-[24px] border border-[#063e8e]/10 bg-white/90 p-4 transition hover:border-[#063e8e]/20 hover:shadow-sm"
+                className="rounded-xl border border-[#063e8e]/10 bg-white/90 p-4 transition hover:border-[#063e8e]/30 hover:shadow-sm"
               >
-                <div className="text-xs uppercase tracking-[0.16em] text-slate-400">Xuất bản</div>
+                <div className="text-xs uppercase tracking-[0.16em] text-gray-400">Xuất bản</div>
                 <div className="mt-2 text-2xl font-semibold text-[#163b73]">{postCount}</div>
-                <div className="mt-1 text-sm text-slate-500">bài viết đang quản lý</div>
+                <div className="mt-1 text-sm text-gray-500">bài viết đang quản lý</div>
               </Link>
               <Link
                 href="/admin/contact-management/contact-requests"
-                className="rounded-[24px] border border-[#063e8e]/10 bg-white/90 p-4 transition hover:border-[#063e8e]/20 hover:shadow-sm"
+                className="rounded-xl border border-[#063e8e]/10 bg-white/90 p-4 transition hover:border-[#063e8e]/30 hover:shadow-sm"
               >
-                <div className="text-xs uppercase tracking-[0.16em] text-slate-400">Phản hồi</div>
+                <div className="text-xs uppercase tracking-[0.16em] text-gray-400">Phản hồi</div>
                 <div className="mt-2 text-2xl font-semibold text-[#163b73]">{contactCount}</div>
-                <div className="mt-1 text-sm text-slate-500">đơn đang cần theo dõi</div>
+                <div className="mt-1 text-sm text-gray-500">đơn đang cần theo dõi</div>
               </Link>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-[30px] border-[#063e8e]/10 shadow-sm">
+        <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-xl text-[#163b73]">Thông tin website</CardTitle>
-            <CardDescription className="text-slate-600">
+            <CardTitle>Thông tin website</CardTitle>
+            <CardDescription className="text-gray-500">
               Tóm tắt nhận diện và cấu hình chung đang hiển thị.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="rounded-[24px] border border-[#063e8e]/10 bg-[#f8fbff] p-4">
-              <div className="text-xs uppercase tracking-[0.14em] text-slate-400">Website</div>
+            <div className="rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-4">
+              <div className="text-xs uppercase tracking-[0.14em] text-gray-400">Website</div>
               <div className="mt-2 text-lg font-semibold text-[#163b73]">
                 {siteInfo?.website_name || "Chưa cấu hình"}
               </div>
-              <div className="mt-1 truncate text-sm text-slate-500">
+              <div className="mt-1 truncate text-sm text-gray-500">
                 {siteInfo?.website_link || "—"}
               </div>
             </div>
 
-            <div className="rounded-[24px] border border-[#063e8e]/10 bg-white p-4">
-              <div className="text-xs uppercase tracking-[0.14em] text-slate-400">Liên hệ</div>
+            <div className="rounded-xl border border-[#063e8e]/10 bg-white p-4">
+              <div className="text-xs uppercase tracking-[0.14em] text-gray-400">Liên hệ</div>
               <div className="mt-2 text-lg font-semibold text-[#163b73]">
                 {siteInfo?.hotline || "Chưa cấu hình hotline"}
               </div>
-              <div className="mt-1 text-sm text-slate-500">
+              <div className="mt-1 text-sm text-gray-500">
                 {siteInfo?.email || siteInfo?.address || "—"}
               </div>
             </div>
@@ -403,18 +403,18 @@ export default function AdminDashboardPage() {
       <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {metrics.map((metric) => (
           <Link key={metric.title} href={metric.href}>
-            <Card className="h-full rounded-[28px] border-[#063e8e]/10 shadow-sm transition hover:-translate-y-0.5 hover:border-[#063e8e]/20 hover:shadow-[0_16px_40px_rgba(6,62,142,0.1)]">
+            <Card className="h-full transition hover:border-[#063e8e]/30 hover:shadow-md">
               <CardContent className="flex h-full flex-col justify-between gap-5 p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <div className="text-sm font-medium text-slate-500">{metric.title}</div>
-                    <div className="mt-3 text-3xl font-semibold text-[#163b73]">{metric.value}</div>
+                    <div className="text-sm font-medium text-gray-500">{metric.title}</div>
+                    <div className="mt-3 text-2xl font-semibold text-[#163b73] tabular-nums sm:text-3xl">{metric.value}</div>
                   </div>
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#edf4ff] text-[#063e8e]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edf4ff] text-[#063e8e]">
                     <metric.icon className="h-5 w-5" />
                   </div>
                 </div>
-                <div className="text-sm leading-6 text-slate-500">{metric.description}</div>
+                <div className="text-sm leading-6 text-gray-500">{metric.description}</div>
               </CardContent>
             </Card>
           </Link>
@@ -422,23 +422,23 @@ export default function AdminDashboardPage() {
       </section>
 
       <section className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
-        <Card className="rounded-[30px] border-[#063e8e]/10 shadow-sm">
+        <Card>
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <CardTitle className="text-xl text-[#163b73]">Hoạt động gần đây</CardTitle>
-                <CardDescription className="text-slate-600">
+                <CardTitle>Hoạt động gần đây</CardTitle>
+                <CardDescription className="text-gray-500">
                   Các cập nhật mới nhất từ bài viết, kho ảnh và biểu mẫu liên hệ.
                 </CardDescription>
               </div>
-              <Badge variant="outline" className="border-[#063e8e]/15 text-[#063e8e]">
+              <Badge variant="outline">
                 {recentActivities.length} mục
               </Badge>
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
             {recentActivities.length === 0 ? (
-              <div className="rounded-[24px] border border-[#063e8e]/10 bg-white p-6 text-center text-sm text-slate-500">
+              <div className="rounded-xl border border-[#063e8e]/10 bg-white p-6 text-center text-sm text-gray-500">
                 Không có dữ liệu hoạt động
               </div>
             ) : (
@@ -446,31 +446,31 @@ export default function AdminDashboardPage() {
                 <Link
                   key={item.id}
                   href={item.href}
-                  className="flex items-start justify-between gap-4 rounded-[24px] border border-[#063e8e]/10 bg-white p-4 transition hover:bg-[#f8fbff]"
+                  className="flex items-start justify-between gap-4 rounded-xl border border-[#063e8e]/10 bg-white p-4 transition hover:bg-[#f8fbff]"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="border-[#063e8e]/15 text-[#063e8e]">
+                      <Badge variant="outline">
                         {item.badge}
                       </Badge>
-                      <span className="text-xs text-slate-400">{formatDateTime(item.time)}</span>
+                      <span className="text-xs text-gray-400">{formatDateTime(item.time)}</span>
                     </div>
                     <div className="mt-2 line-clamp-1 text-sm font-semibold text-[#163b73]">
                       {item.title || "—"}
                     </div>
-                    <div className="mt-1 line-clamp-2 text-sm text-slate-500">{item.description}</div>
+                    <div className="mt-1 line-clamp-2 text-sm text-gray-500">{item.description}</div>
                   </div>
-                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
+                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-gray-400" />
                 </Link>
               ))
             )}
           </CardContent>
         </Card>
 
-        <Card className="rounded-[30px] border-[#063e8e]/10 shadow-sm">
+        <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-xl text-[#163b73]">Lối tắt quản trị</CardTitle>
-            <CardDescription className="text-slate-600">
+            <CardTitle>Lối tắt quản trị</CardTitle>
+            <CardDescription className="text-gray-500">
               Truy cập nhanh vào các module quan trọng trong admin.
             </CardDescription>
           </CardHeader>
@@ -479,13 +479,13 @@ export default function AdminDashboardPage() {
               <Link
                 key={item.title}
                 href={item.href}
-                className="rounded-[24px] border border-[#063e8e]/10 bg-[#f8fbff] p-4 transition hover:border-[#063e8e]/20 hover:bg-white"
+                className="rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-4 transition hover:border-[#063e8e]/30 hover:bg-white"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-[#063e8e] shadow-sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#063e8e] shadow-sm">
                   <item.icon className="h-5 w-5" />
                 </div>
                 <div className="mt-4 text-sm font-semibold text-[#163b73]">{item.title}</div>
-                <div className="mt-1 text-sm leading-6 text-slate-500">{item.description}</div>
+                <div className="mt-1 text-sm leading-6 text-gray-500">{item.description}</div>
               </Link>
             ))}
           </CardContent>
@@ -493,23 +493,23 @@ export default function AdminDashboardPage() {
       </section>
 
       <section className="grid gap-5 xl:grid-cols-[1fr_0.9fr]">
-        <Card className="rounded-[30px] border-[#063e8e]/10 shadow-sm">
+        <Card>
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <CardTitle className="text-xl text-[#163b73]">Nội dung nổi bật</CardTitle>
-                <CardDescription className="text-slate-600">
+                <CardTitle>Nội dung nổi bật</CardTitle>
+                <CardDescription className="text-gray-500">
                   Các bài viết mới nhất đang được quản lý trong admin.
                 </CardDescription>
               </div>
-              <Button asChild variant="outline" className="rounded-xl border-[#063e8e]/15 text-[#063e8e]">
+              <Button asChild variant="outline">
                 <Link href="/admin/news">Xem tất cả</Link>
               </Button>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
             {spotlightNews.length === 0 ? (
-              <div className="rounded-[24px] border border-[#063e8e]/10 bg-white p-6 text-center text-sm text-slate-500">
+              <div className="rounded-xl border border-[#063e8e]/10 bg-white p-6 text-center text-sm text-gray-500">
                 Không có dữ liệu bài viết
               </div>
             ) : (
@@ -517,16 +517,16 @@ export default function AdminDashboardPage() {
                 <Link
                   key={item.id}
                   href={`/admin/news/${item.id}`}
-                  className="flex gap-4 rounded-[24px] border border-[#063e8e]/10 bg-white p-4 transition hover:bg-[#f8fbff]"
+                  className="flex gap-4 rounded-xl border border-[#063e8e]/10 bg-white p-4 transition hover:bg-[#f8fbff]"
                 >
-                  <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-2xl bg-[#eef4ff]">
+                  <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-[#edf4ff]">
                     <SpotlightThumbnail fileId={item.thumbnail_id} />
                   </div>
                   <div className="min-w-0">
                     <div className="line-clamp-2 text-sm font-semibold text-[#163b73]">
                       {item.title || "—"}
                     </div>
-                    <div className="mt-2 text-xs text-slate-400">
+                    <div className="mt-2 text-xs text-gray-400">
                       {formatDateTime(item.updated_at || item.created_at || "")}
                     </div>
                   </div>
@@ -536,20 +536,20 @@ export default function AdminDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-[30px] border-[#063e8e]/10 shadow-sm">
+        <Card>
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <CardTitle className="text-xl text-[#163b73]">Kho ảnh website</CardTitle>
-                <CardDescription className="text-slate-600">
+                <CardTitle>Kho ảnh website</CardTitle>
+                <CardDescription className="text-gray-500">
                   Ảnh mới nhất trong thư viện media.
                 </CardDescription>
               </div>
               <div className="flex items-center gap-2">
-                <Badge variant="outline" className="border-[#063e8e]/15 text-[#063e8e]">
+                <Badge variant="outline">
                   {fileCount} ảnh
                 </Badge>
-                <Button asChild variant="outline" className="rounded-xl border-[#063e8e]/15 text-[#063e8e]">
+                <Button asChild variant="outline">
                   <Link href="/admin/media">Xem tất cả</Link>
                 </Button>
               </div>
@@ -558,7 +558,7 @@ export default function AdminDashboardPage() {
           <CardContent>
             <div className="grid grid-cols-3 gap-3">
               {mediaItems.length === 0 ? (
-                <div className="col-span-3 rounded-[24px] border border-[#063e8e]/10 bg-white py-10 text-center text-sm text-slate-500">
+                <div className="col-span-3 rounded-xl border border-[#063e8e]/10 bg-white py-10 text-center text-sm text-gray-500">
                   Không có dữ liệu ảnh
                 </div>
               ) : (
@@ -566,7 +566,7 @@ export default function AdminDashboardPage() {
                   <Link
                     key={item.id}
                     href="/admin/media"
-                    className="relative aspect-square overflow-hidden rounded-2xl bg-[#eef4ff]"
+                    className="relative aspect-square overflow-hidden rounded-xl bg-[#edf4ff]"
                   >
                     <Image
                       src={item.url}

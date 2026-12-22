@@ -191,15 +191,14 @@ export default function RolesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-[#163b73]">Quản lý Vai trò</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-xl font-semibold text-[#163b73]">Quản lý Vai trò</h1>
+          <p className="mt-1 text-sm text-gray-500">
             Quản lý vai trò và phân quyền cho người dùng ({totalRoles} vai trò)
           </p>
         </div>
         <PermissionGate module="ROLES" action="CREATE">
           <Button
             onClick={handleCreateRole}
-            className="rounded-xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
           >
             <Plus className="mr-2 h-4 w-4" />
             Tạo vai trò mới
@@ -208,7 +207,7 @@ export default function RolesPage() {
       </div>
 
       {loadError && (
-        <Alert variant="destructive" className="rounded-xl">
+        <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Không tải đủ danh sách vai trò và quyền</AlertTitle>
           <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
@@ -216,7 +215,6 @@ export default function RolesPage() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-lg"
               onClick={() => {
                 void refetchRoles();
                 void refetchModules();
@@ -228,7 +226,7 @@ export default function RolesPage() {
         </Alert>
       )}
       {!loadError && permsEmpty && (
-        <Alert className="rounded-xl border-amber-200 bg-amber-50 text-amber-800 [&>svg]:text-amber-600">
+        <Alert variant="warning">
           <AlertTriangle className="h-4 w-4" />
           <AlertTitle>Danh mục quyền đang trống</AlertTitle>
           <AlertDescription>
@@ -261,7 +259,7 @@ export default function RolesPage() {
 
       {roles.length === 0 && !isLoading && !loadError && (
         <div className="rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-10 text-center">
-          <p className="text-slate-500">Chưa có vai trò nào</p>
+          <p className="text-gray-500">Chưa có vai trò nào</p>
         </div>
       )}
 

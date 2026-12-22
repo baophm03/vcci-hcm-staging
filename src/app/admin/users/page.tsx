@@ -373,15 +373,14 @@ export default function UsersPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-[#163b73]">Quản lý Người dùng</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-xl font-semibold text-[#163b73]">Quản lý Người dùng</h1>
+          <p className="mt-1 text-sm text-gray-500">
             Quản lý tài khoản và vai trò người dùng
           </p>
         </div>
         <PermissionGate module="USERS" action="CREATE">
           <Button
             onClick={() => setIsCreateDialogOpen(true)}
-            className="rounded-xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
           >
             <Plus className="mr-2 h-4 w-4" />
             Thêm người dùng

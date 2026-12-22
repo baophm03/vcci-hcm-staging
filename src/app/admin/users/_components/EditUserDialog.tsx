@@ -43,9 +43,9 @@ export function EditUserDialog({
 }: EditUserDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-hidden rounded-2xl border-[#063e8e]/15 p-6">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-hidden">
         <DialogHeader className="mb-4">
-          <DialogTitle className="text-xl font-bold text-[#163b73]">Chỉnh sửa người dùng</DialogTitle>
+          <DialogTitle>Chỉnh sửa người dùng</DialogTitle>
           <DialogDescription className="text-sm">
             Cập nhật thông tin người dùng
           </DialogDescription>
@@ -53,62 +53,62 @@ export function EditUserDialog({
 
         <div className="space-y-4 overflow-y-auto max-h-[60vh]">
           <div className="space-y-1.5">
-            <Label className="text-sm font-medium">Email</Label>
+            <Label>Email</Label>
             <Input
               type="email"
               value={selectedUser?.email || ""}
               disabled
-              className="h-10 rounded-xl border-[#063e8e]/15 bg-slate-50 text-slate-500"
+              className="h-10 bg-[#f8fbff] text-gray-500"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium">Họ</Label>
+              <Label>Họ</Label>
               <Input
                 value={editForm.first_name}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, first_name: e.target.value }))}
                 placeholder="Họ"
-                className="h-10 rounded-xl border-[#063e8e]/15"
+                className="h-10"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium">Tên</Label>
+              <Label>Tên</Label>
               <Input
                 value={editForm.last_name}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, last_name: e.target.value }))}
                 placeholder="Tên"
-                className="h-10 rounded-xl border-[#063e8e]/15"
+                className="h-10"
               />
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-sm font-medium">Username</Label>
+            <Label>Username</Label>
             <Input
               value={editForm.username}
               onChange={(e) => setEditForm((prev) => ({ ...prev, username: e.target.value }))}
               placeholder="username"
-              className="h-10 rounded-xl border-[#063e8e]/15"
+              className="h-10"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-sm font-medium">Mật khẩu mới</Label>
+            <Label>Mật khẩu mới</Label>
             <div className="relative">
               <Input
                 type={showPassword ? "text" : "password"}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Để trống nếu không đổi mật khẩu"
-                className="h-10 rounded-xl border-[#063e8e]/15 pr-10"
+                className="h-10 pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-500"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-gray-500">
               Để trống nếu không muốn thay đổi mật khẩu
             </p>
           </div>
@@ -118,14 +118,14 @@ export function EditUserDialog({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="h-10 rounded-xl border-[#063e8e]/15"
+            className="h-10"
           >
             Hủy
           </Button>
           <Button
             onClick={handleUpdateUser}
             disabled={isPending}
-            className="h-10 rounded-xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
+            className="h-10"
           >
             {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Lưu thay đổi

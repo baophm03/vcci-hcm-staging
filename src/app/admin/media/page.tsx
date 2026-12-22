@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
 import { AdminTableLayout } from "@/components/admin/admin-table-layout";
 import Image from "next/image";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   type CmsFileItem,
@@ -82,7 +83,6 @@ export default function AdminMediaPage() {
     setPage(1);
   }, [search]);
 
-
   const openCreate = () => {
     setDialogOpen(true);
   };
@@ -121,7 +121,7 @@ export default function AdminMediaPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <AdminTableLayout
         searchValue={search}
         searchPlaceholder="Tìm kiếm ảnh..."
@@ -143,12 +143,12 @@ export default function AdminMediaPage() {
               ))}
             </div>
           ) : items.length === 0 ? (
-            <div className="flex min-h-[320px] flex-col items-center justify-center rounded-[28px] border border-dashed border-[#063e8e]/20 bg-[#fbfdff] text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-[22px] bg-[#063e8e]/10 text-[#063e8e]">
+            <div className="flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-[#063e8e]/15 bg-[#f8fbff] text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#edf4ff] text-[#063e8e]">
                 <ImageIcon className="h-8 w-8" />
               </div>
-              <h2 className="mt-5 text-lg font-semibold text-slate-800">Chưa có ảnh phù hợp</h2>
-              <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
+              <h2 className="mt-5 text-lg font-semibold text-gray-700">Chưa có ảnh phù hợp</h2>
+              <p className="mt-2 max-w-md text-sm leading-6 text-gray-500">
                 Hãy tải ảnh mới hoặc thử lại với từ khóa khác để tìm đúng hình ảnh bạn cần.
               </p>
             </div>
@@ -157,7 +157,7 @@ export default function AdminMediaPage() {
               {items.map((item) => (
                 <article
                   key={item.id ?? ""}
-                  className="group overflow-hidden rounded-[28px] border border-[#063e8e]/10 bg-white shadow-[0_18px_45px_rgba(6,62,142,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_rgba(6,62,142,0.14)]"
+                  className="group overflow-hidden rounded-xl border border-[#063e8e]/15 bg-white shadow-sm transition duration-300 hover:border-[#063e8e]/30 hover:shadow-md"
                 >
                   <div className="relative aspect-square overflow-hidden bg-[radial-gradient(circle_at_top,#dce9ff_0%,#f8fbff_55%,#ffffff_100%)]">
                     <Image
@@ -170,15 +170,15 @@ export default function AdminMediaPage() {
                     <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(6,62,142,0)_15%,rgba(15,23,42,0.68)_100%)] opacity-0 transition duration-300 group-hover:opacity-100" />
 
                     <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 opacity-0 transition duration-300 group-hover:opacity-100">
-                      <div className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-700 backdrop-blur">
+                      <Badge variant="secondary">
                         {(item.mime ?? "").split("/")[1]?.toUpperCase() || "IMG"}
-                      </div>
+                      </Badge>
                       <Button
                         type="button"
                         size="icon"
                         variant="secondary"
                         onClick={() => setDeleteTarget(item)}
-                        className="h-10 w-10 rounded-2xl bg-white text-red-600 shadow-lg hover:bg-white"
+                        className="h-10 w-10 bg-white text-red-600 hover:bg-white"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -187,19 +187,19 @@ export default function AdminMediaPage() {
 
                   <div className="space-y-3 p-4">
                     <div className="space-y-1">
-                      <h3 className="line-clamp-1 text-sm font-semibold text-slate-900">
+                      <h3 className="line-clamp-1 text-sm font-semibold text-[#163b73]">
                         {item.original}
                       </h3>
-                      <p className="line-clamp-2 min-h-10 text-xs leading-5 text-slate-500">
+                      <p className="line-clamp-2 min-h-10 text-xs leading-5 text-gray-500">
                         {item.path}
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-slate-500">
+                    <div className="flex items-center justify-between text-xs text-gray-500">
                       <span>{formatFileSize(getFileSize(item))}</span>
                     </div>
 
-                    <div className="border-t border-[#063e8e]/8 pt-3 text-xs text-slate-500">
+                    <div className="border-t border-[#063e8e]/10 pt-3 text-xs text-gray-500">
                       {formatDate(item.created_at)}
                     </div>
                   </div>
@@ -230,7 +230,8 @@ export default function AdminMediaPage() {
         title="Xóa ảnh"
         description={
           <>
-            Bạn có chắc muốn xóa ảnh <span className="font-semibold">{deleteTarget?.original}</span>?
+            Bạn có chắc muốn xóa ảnh <span
+            className="font-semibold">{deleteTarget?.original}</span>?
           </>
         }
         onOpenChange={(open) => !open && setDeleteTarget(null)}

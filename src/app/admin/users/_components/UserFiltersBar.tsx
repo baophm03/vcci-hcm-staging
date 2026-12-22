@@ -38,19 +38,19 @@ export function UserFiltersBar({
   totalUsers,
 }: UserFiltersBarProps) {
   return (
-    <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#063e8e]/10 bg-white p-4">
+    <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#063e8e]/15 bg-white p-4 shadow-sm">
       <div className="relative flex-1 min-w-[200px]">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
         <Input
           placeholder="Tìm kiếm email..."
           value={filters.search}
           onChange={(e) => handleSearchChange(e.target.value)}
-          className="rounded-xl border-[#063e8e]/15 pl-10"
+          className="pl-10"
         />
       </div>
 
       <Select value={filters.status} onValueChange={handleStatusFilterChange}>
-        <SelectTrigger className="w-44 rounded-xl border-[#063e8e]/15">
+        <SelectTrigger className="w-44">
           <SelectValue placeholder="Trạng thái" />
         </SelectTrigger>
         <SelectContent>
@@ -62,7 +62,7 @@ export function UserFiltersBar({
       </Select>
 
       <Select value={filters.role} onValueChange={handleRoleFilterChange}>
-        <SelectTrigger className="w-[180px] rounded-xl border-[#063e8e]/15">
+        <SelectTrigger className="w-[180px]">
           <SelectValue placeholder="Vai trò" />
         </SelectTrigger>
         <SelectContent>
@@ -80,14 +80,14 @@ export function UserFiltersBar({
           variant="ghost"
           size="sm"
           onClick={clearFilters}
-          className="h-10 rounded-xl text-slate-600 hover:text-slate-700"
+          className="h-10 text-gray-500 hover:text-gray-700"
         >
           <X className="mr-1 h-4 w-4" />
           Xóa lọc
         </Button>
       )}
 
-      <div className="ml-auto text-sm text-slate-500">
+      <div className="ml-auto text-sm text-gray-500">
         {isFetching && !usersLoading ? (
           <span className="flex items-center gap-2">
             <Loader2 className="h-4 w-4 animate-spin" />

@@ -124,7 +124,7 @@ const buildStaticSitemap = async (): Promise<MetadataRoute.Sitemap> => {
   for (const pageConfig of pageConfigRows) {
     const path = normalizePath(pageConfig.path);
     const url = `${SITE_URL}${path}`;
-    if (path === "/" || seenPageUrls.has(url)) continue;
+    if (path === "/" || pageConfig.type === "custom" || seenPageUrls.has(url)) continue;
     seenPageUrls.add(url);
 
     entries.push({

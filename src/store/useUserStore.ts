@@ -3,6 +3,7 @@ import { createJSONStorage, devtools, persist } from "zustand/middleware";
 import useAuthStore from "@/store/useAuthStore";
 import { normalizePermissions, updateCaslAbility } from "@/config/permissions";
 import type { Permission } from "@/lib/types/permissions";
+import type { AdminUserAvatar } from "@/lib/utils/admin-user";
 
 export interface AuthenticatedAdminUser {
   id: string;
@@ -10,6 +11,7 @@ export interface AuthenticatedAdminUser {
   username: string;
   first_name: string | null;
   last_name: string | null;
+  avatar?: AdminUserAvatar | null;
   roles: string[];
   /** Quyền hiệu lực dạng {module, action} (từ /auth/me) */
   permissions: Permission[];

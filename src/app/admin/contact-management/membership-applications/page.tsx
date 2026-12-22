@@ -106,7 +106,7 @@ export default function AdminMembershipApplicationsPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <AdminTableLayout
         searchValue={search}
         searchPlaceholder="Tìm kiếm đơn đăng ký hội viên..."
@@ -129,11 +129,11 @@ export default function AdminMembershipApplicationsPage() {
             {
               key: "organization",
               header: "Tên công ty / tổ chức",
-              cellClassName: "text-sm text-gray-800",
+              cellClassName: "text-sm text-gray-700",
               cell: (item) => (
                 <div className="space-y-1">
                   <div className="font-semibold">{item.organizationName || "—"}</div>
-                  <div className="text-gray-600">{item.businessField || "—"}</div>
+                  <div className="text-gray-500">{item.businessField || "—"}</div>
                 </div>
               ),
             },
@@ -144,7 +144,7 @@ export default function AdminMembershipApplicationsPage() {
               cellClassName: "text-sm text-gray-700",
               cell: (item) => (
                 <div className="space-y-1">
-                  <div className="font-medium text-gray-800">{item.contactName || "—"}</div>
+                  <div className="font-medium text-gray-700">{item.contactName || "—"}</div>
                   <div>{item.contactPhone || "—"}</div>
                 </div>
               ),
@@ -155,7 +155,7 @@ export default function AdminMembershipApplicationsPage() {
               headerClassName: "w-[180px]",
               align: "center",
               cell: (item) => (
-                <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
+                <Badge variant="outline">
                   {item.membershipType || "—"}
                 </Badge>
               ),
@@ -203,7 +203,7 @@ export default function AdminMembershipApplicationsPage() {
         description="Thông tin đầy đủ của đơn đăng ký hội viên được gửi từ website VCCI News."
         badge={
           detailTarget ? (
-            <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
+            <Badge variant="outline">
               {detailTarget.membershipType || "—"}
             </Badge>
           ) : null

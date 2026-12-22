@@ -62,13 +62,14 @@ export function UserTable({
           key: "email",
           header: "Email",
           align: "left",
-          cellClassName: "text-sm text-gray-800",
+          cellClassName: "text-sm text-gray-700",
           cell: (user) => (
             <>
               <p className="truncate max-w-[180px]" title={user.email}>
                 {user.email}
               </p>
-              {user.username && <p className="text-xs text-gray-500">@{user.username}</p>}
+              {user.username && <p
+              className="text-xs text-gray-500">@{user.username}</p>}
             </>
           ),
         },
@@ -76,7 +77,7 @@ export function UserTable({
           key: "name",
           header: "Họ tên",
           align: "left",
-          cellClassName: "text-sm text-gray-800",
+          cellClassName: "text-sm text-gray-700",
           cell: (user) => (
             <p className="whitespace-nowrap">
               {user.first_name || user.last_name ? `${user.first_name || ""} ${user.last_name || ""}`.trim() : "—"}
@@ -90,21 +91,12 @@ export function UserTable({
           cell: (user) => (
             <div className="flex flex-wrap justify-center gap-1 max-w-[140px] mx-auto">
               {user.roles?.slice(0, 2).map((roleName) => (
-                <Badge
-                  key={roleName}
-                  variant="outline"
-                  className="border-[#063e8e]/25 text-[#063e8e] text-xs px-2 py-0.5 whitespace-nowrap font-normal"
-                >
+                <Badge key={roleName} variant="outline">
                   {roleName}
                 </Badge>
               ))}
               {(user.roles?.length || 0) > 2 && (
-                <Badge
-                  variant="outline"
-                  className="border-[#063e8e]/25 text-[#063e8e] text-xs px-2 py-0.5 font-normal"
-                >
-                  +{user.roles!.length - 2}
-                </Badge>
+                <Badge variant="neutral">+{user.roles!.length - 2}</Badge>
               )}
               {(!user.roles || user.roles.length === 0) && (
                 <span className="text-sm text-gray-500">—</span>
@@ -119,32 +111,29 @@ export function UserTable({
           align: "center",
           cell: (user) => (
             <div className="flex flex-col items-center gap-1">
-              <span
-                className={
+              <Badge
+                variant={
                   user.status === "active"
-                    ? "inline-flex rounded-full bg-[#edf7ee] px-3 py-1 text-xs font-semibold text-[#16803d]"
+                    ? "success"
                     : user.status === "pending_verification"
-                      ? "inline-flex rounded-full bg-[#fff4e5] px-3 py-1 text-xs font-semibold text-[#c7760d]"
-                      : "inline-flex rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700"
+                      ? "warning"
+                      : "danger"
                 }
               >
                 {user.status === "active" ? (
-                  <CheckCircle className="mr-1 h-4 w-4" />
+                  <CheckCircle className="h-3.5 w-3.5" />
                 ) : user.status === "pending_verification" ? (
-                  <Clock className="mr-1 h-4 w-4" />
+                  <Clock className="h-3.5 w-3.5" />
                 ) : (
-                  <XCircle className="mr-1 h-4 w-4" />
+                  <XCircle className="h-3.5 w-3.5" />
                 )}
                 {user.status === "active" ? "Hoạt động" :
                   user.status === "pending_verification" ? "Chờ duyệt" :
                     user.status === "inactive" ? "Khóa" : user.status}
-              </span>
+              </Badge>
               {user.user_auth?.must_change_password && (
-                <Badge
-                  variant="outline"
-                  className="border-gray-200 bg-gray-50 text-gray-600 text-xs px-1.5 font-normal"
-                >
-                  <Key className="mr-0.5 h-3 w-3" />
+                <Badge variant="neutral">
+                  <Key className="h-3 w-3" />
                 </Badge>
               )}
             </div>
@@ -178,7 +167,7 @@ export function UserTable({
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-8 w-8 p-0 rounded-lg text-gray-700 hover:bg-[#063e8e]/10 hover:text-[#063e8e]"
+                    className="h-8 w-8 p-0 text-gray-700 hover:bg-[#063e8e]/10 hover:text-[#063e8e]"
                   >
                     <MoreHorizontal className="h-4 w-4" />
                   </Button>
@@ -201,7 +190,7 @@ export function UserTable({
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={() => handleToggleStatus(user)}
-                    className={user.status === "active" ? "text-red-600" : "text-green-600"}
+                    className={user.status === "active" ? "text-red-600" : "text-[#16803d]"}
                   >
                     {user.status === "active" ? (
                       <>

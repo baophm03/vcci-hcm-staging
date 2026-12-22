@@ -3,11 +3,13 @@
 import { AdminDataTable } from "@/components/admin/admin-data-table";
 import * as React from "react";
 import dayjs from "dayjs";
-import { Mail } from "lucide-react";
+import { AlertCircle, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
+import { Badge } from "@/components/ui/badge";
 import { AdminTableLayout } from "@/components/admin/admin-table-layout";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ContactManagementDetailDialog } from "@/components/admin/contact-management-detail-dialog";
 import {
   Select,
@@ -26,11 +28,6 @@ import {
 type SeenFilter = "all" | "seen" | "unseen";
 
 const PAGE_SIZE = 10;
-const selectTriggerClassName =
-  "h-10 w-full rounded-xl border-[#063e8e]/15 bg-white text-gray-700 sm:w-[180px]";
-const selectContentClassName = "rounded-xl border-[#063e8e]/15 bg-white text-gray-700";
-const selectItemClassName = "text-gray-700 focus:bg-[#063e8e]/10 focus:text-[#063e8e]";
-
 function formatDateTime(value: string) {
   return dayjs(value).format("DD/MM/YYYY HH:mm");
 }
@@ -92,7 +89,6 @@ export default function AdminNewsletterEmailsPage() {
     void loadItems();
   }, [loadItems]);
 
-
   const handleSearchChange = (value: string) => {
     setSearch(value);
     setPage(1);
@@ -136,45 +132,32 @@ export default function AdminNewsletterEmailsPage() {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-red-800">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          className="mt-0.5 h-5 w-5 shrink-0 text-red-500"
-        >
-          <path
-            fillRule="evenodd"
-            d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.5 5.25a.75.75 0 0 0-.75.75v6a.75.75 0 0 0 1.5 0v-6a.75.75 0 0 0-.75-.75Zm0 9a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z"
-            clipRule="evenodd"
-          />
-        </svg>
-        <div className="text-sm">
-          <p className="font-semibold">Cảnh báo xóa dữ liệu</p>
-          <p className="mt-0.5 text-red-700">
-            Việc xóa email sẽ làm mất dữ liệu hoàn toàn và không thể hoàn tác
-            được. Vui lòng cân nhắc thật kỹ trước khi xóa.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>Cảnh báo xóa dữ liệu</AlertTitle>
+        <AlertDescription>
+          Việc xóa email sẽ làm mất dữ liệu hoàn toàn và không thể hoàn tác
+          được. Vui lòng cân nhắc thật kỹ trước khi xóa.
+        </AlertDescription>
+      </Alert>
 
       <AdminTableLayout
         searchValue={search}
         searchPlaceholder="Tìm kiếm email đăng ký..."
         filters={
           <Select value={seenFilter} onValueChange={(value) => handleSeenFilterChange(value as SeenFilter)}>
-            <SelectTrigger className={selectTriggerClassName}>
+            <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder="Trạng thái" />
             </SelectTrigger>
-            <SelectContent className={selectContentClassName}>
-              <SelectItem value="all" className={selectItemClassName}>
+            <SelectContent>
+              <SelectItem value="all">
                 Tất cả trạng thái
               </SelectItem>
-              <SelectItem value="unseen" className={selectItemClassName}>
+              <SelectItem value="unseen">
                 Chưa xem
               </SelectItem>
-              <SelectItem value="seen" className={selectItemClassName}>
+              <SelectItem value="seen">
                 Đã xem
               </SelectItem>
             </SelectContent>
@@ -198,7 +181,7 @@ export default function AdminNewsletterEmailsPage() {
             {
               key: "email",
               header: "Email",
-              cellClassName: "text-sm font-medium text-gray-800",
+              cellClassName: "text-sm font-medium text-gray-700",
               cell: (item) => (
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#063e8e]/10 text-[#063e8e]">
@@ -222,15 +205,9 @@ export default function AdminNewsletterEmailsPage() {
               headerClassName: "w-[130px]",
               align: "center",
               cell: (item) => (
-                <span
-                  className={
-                    item.is_seen
-                      ? "inline-flex rounded-full bg-[#edf7ee] px-3 py-1 text-xs font-semibold text-[#16803d]"
-                      : "inline-flex rounded-full bg-[#fff4e5] px-3 py-1 text-xs font-semibold text-[#c7760d]"
-                  }
-                >
+                <Badge variant={item.is_seen ? "success" : "warning"}>
                   {item.is_seen ? "Đã xem" : "Chưa xem"}
-                </span>
+                </Badge>
               ),
             },
             {
@@ -289,7 +266,8 @@ export default function AdminNewsletterEmailsPage() {
         title="Xóa email đăng ký"
         description={
           <>
-            Bạn có chắc muốn xóa email <span className="font-semibold">{deleteTarget?.email}</span>?
+            Bạn có chắc muốn xóa email <span
+            className="font-semibold">{deleteTarget?.email}</span>?
             Hành động này không thể hoàn tác.
           </>
         }

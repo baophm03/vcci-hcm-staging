@@ -32,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { PermissionGate } from "@/components/shared/permission-gate";
 import { usePermission } from "@/hooks/usePermission";
@@ -238,27 +239,25 @@ export function AdvertisementList({
 
   if (!canRead) {
     return (
-      <div className="rounded-2xl border border-[#063e8e]/10 bg-[#f8fbff] p-10 text-center">
-        <p className="text-slate-500">Bạn không có quyền xem quảng cáo</p>
+      <div className="rounded-2xl border border-[#063e8e]/15 bg-[#f8fbff] p-10 text-center">
+        <p className="text-gray-500">Bạn không có quyền xem quảng cáo</p>
       </div>
     );
   }
-
 
   return (
     <div className="space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-[#163b73]">{title}</h2>
-          <p className="mt-0.5 text-sm text-slate-600">
+          <h2 className="text-lg font-semibold text-[#163b73]">{title}</h2>
+          <p className="mt-0.5 text-sm text-gray-500">
             {description} ({total} quảng cáo)
           </p>
         </div>
         <PermissionGate module="ADVERTISEMENTS" action="CREATE">
           <Button
             onClick={handleCreate}
-            className="rounded-xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
           >
             <Plus className="mr-2 h-4 w-4" />
             Tạo mới
@@ -268,17 +267,16 @@ export function AdvertisementList({
 
       {/* Note */}
       {note && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
-          <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-          <p className="text-sm text-amber-800">
-            <span className="font-semibold">Lưu ý hiển thị:</span> {note}
-          </p>
-        </div>
+        <Alert variant="warning">
+          <Info className="h-4 w-4" />
+          <AlertTitle>Lưu ý hiển thị</AlertTitle>
+          <AlertDescription>{note}</AlertDescription>
+        </Alert>
       )}
 
       {/* Filter status */}
       <div className="flex items-center gap-2">
-        <Label className="text-sm text-slate-600">Trạng thái:</Label>
+        <Label className="text-sm text-gray-500">Trạng thái:</Label>
         <Select
           value={filterStatus}
           onValueChange={(v) => {
@@ -286,7 +284,7 @@ export function AdvertisementList({
             setCurrentPage(1);
           }}
         >
-          <SelectTrigger className="w-[140px] rounded-xl border-[#063e8e]/15">
+          <SelectTrigger className="w-[140px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -313,14 +311,14 @@ export function AdvertisementList({
               const imageUrl = ad.file?.path ? links.resolveImageUrl(ad.file.path) : "";
               return (
                 <div
-                  className="relative mx-auto overflow-hidden rounded-lg border border-[#063e8e]/10 bg-[#f8fbff]"
+                  className="relative mx-auto overflow-hidden rounded-xl border border-[#063e8e]/10 bg-[#f8fbff]"
                   style={{ aspectRatio: previewAspect, width: type === "horizontal" ? 112 : 72 }}
                 >
                   {imageUrl ? (
                     <Image src={imageUrl} alt={ad.alt || ad.name} fill className="object-cover" />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center">
-                      <ImagePlus className="h-5 w-5 text-slate-400" />
+                      <ImagePlus className="h-5 w-5 text-gray-400" />
                     </div>
                   )}
                 </div>
@@ -334,7 +332,8 @@ export function AdvertisementList({
             cell: (ad) => (
               <>
                 <p className="text-sm font-medium text-[#163b73] truncate max-w-[200px]">{ad.name}</p>
-                {ad.alt && <p className="text-sm text-slate-400 truncate max-w-[200px]">{ad.alt}</p>}
+                {ad.alt && <p
+                className="text-sm text-gray-400 truncate max-w-[200px]">{ad.alt}</p>}
               </>
             ),
           },
@@ -342,24 +341,19 @@ export function AdvertisementList({
             key: "sort_order",
             header: "Thứ tự",
             align: "center",
-            cell: (ad) => <span className="text-sm font-medium text-slate-700">{ad.sort_order}</span>,
+            cell: (ad) => <span
+            className="text-sm font-medium text-gray-700">{ad.sort_order}</span>,
           },
           {
             key: "status",
             header: "Trạng thái",
             align: "center",
             cell: (ad) => (
-              <Badge
-                variant="outline"
-                className={`text-sm whitespace-nowrap ${ad.status === "ACTIVE"
-                  ? "border-green-200 bg-green-50 text-green-700"
-                  : "border-red-200 bg-red-50 text-red-700"
-                  }`}
-              >
+              <Badge variant={ad.status === "ACTIVE" ? "success" : "danger"}>
                 {ad.status === "ACTIVE" ? (
-                  <CheckCircle className="mr-1 h-4 w-4" />
+                  <CheckCircle className="h-3.5 w-3.5" />
                 ) : (
-                  <XCircle className="mr-1 h-4 w-4" />
+                  <XCircle className="h-3.5 w-3.5" />
                 )}
                 {ad.status === "ACTIVE" ? "Hiển thị" : "Ẩn"}
               </Badge>
@@ -393,7 +387,7 @@ export function AdvertisementList({
                     variant="ghost"
                     size="sm"
                     onClick={() => handleEdit(ad)}
-                    className="h-9 rounded-lg text-[#063e8e] hover:bg-[#063e8e]/10 hover:text-[#063e8e]"
+                    className="h-9 text-[#063e8e] hover:bg-[#063e8e]/10 hover:text-[#063e8e]"
                   >
                     <Edit className="h-4 w-4" />
                   </Button>
@@ -403,7 +397,7 @@ export function AdvertisementList({
                     variant="ghost"
                     size="sm"
                     onClick={() => handleDelete(ad)}
-                    className="h-9 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-600"
+                    className="h-9 text-red-600 hover:bg-red-50 hover:text-red-600"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -424,9 +418,9 @@ export function AdvertisementList({
 
       {/* Create/Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden rounded-3xl border-[#063e8e]/15">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden">
           <DialogHeader>
-            <DialogTitle className="text-xl text-[#163b73]">
+            <DialogTitle>
               {selectedAd ? `Sửa ${title.toLowerCase()}` : `Tạo ${title.toLowerCase()} mới`}
             </DialogTitle>
             <DialogDescription>
@@ -437,7 +431,7 @@ export function AdvertisementList({
           <div className="space-y-4 overflow-y-auto px-1 py-2 max-h-[60vh]">
             {/* Image picker */}
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Ảnh quảng cáo *</Label>
+              <Label>Ảnh quảng cáo *</Label>
               <div className="flex items-center gap-4">
                 <div
                   className="relative shrink-0 overflow-hidden rounded-xl border border-[#063e8e]/15 bg-[#f8fbff]"
@@ -452,7 +446,7 @@ export function AdvertisementList({
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center">
-                      <ImagePlus className="h-6 w-6 text-slate-400" />
+                      <ImagePlus className="h-6 w-6 text-gray-400" />
                     </div>
                   )}
                 </div>
@@ -460,57 +454,53 @@ export function AdvertisementList({
                   type="button"
                   variant="outline"
                   onClick={() => setIsImagePickerOpen(true)}
-                  className="rounded-xl border-[#063e8e]/15"
                 >
                   <ImagePlus className="mr-2 h-4 w-4" />
                   {form.file_id ? "Đổi ảnh" : "Chọn ảnh"}
                 </Button>
                 {form.file_id && (
-                  <span className="text-xs text-green-600">✓ Đã chọn ảnh</span>
+                  <span className="text-xs text-[#16803d]">✓ Đã chọn ảnh</span>
                 )}
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Tên quảng cáo *</Label>
+              <Label>Tên quảng cáo *</Label>
               <Input
                 value={form.name}
                 onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
                 placeholder="VD: Quảng cáo sidebar 1"
-                className="rounded-xl border-[#063e8e]/15"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Alt text</Label>
+              <Label>Alt text</Label>
               <Input
                 value={form.alt}
                 onChange={(e) => setForm((prev) => ({ ...prev, alt: e.target.value }))}
                 placeholder="Mô tả ảnh (cho SEO)"
-                className="rounded-xl border-[#063e8e]/15"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Liên kết *</Label>
+              <Label>Liên kết *</Label>
               <Input
                 value={form.link}
                 onChange={(e) => setForm((prev) => ({ ...prev, link: e.target.value }))}
                 placeholder="https://example.com"
-                className="rounded-xl border-[#063e8e]/15"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-sm font-medium">Trạng thái *</Label>
+                <Label>Trạng thái *</Label>
                 <Select
                   value={form.status}
                   onValueChange={(v) =>
                     setForm((prev) => ({ ...prev, status: v as "ACTIVE" | "INACTIVE" }))
                   }
                 >
-                  <SelectTrigger className="rounded-xl border-[#063e8e]/15">
+                  <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -521,7 +511,7 @@ export function AdvertisementList({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium">Thứ tự</Label>
+                <Label>Thứ tự</Label>
                 <Input
                   type="number"
                   min={0}
@@ -532,7 +522,6 @@ export function AdvertisementList({
                       sort_order: parseInt(e.target.value, 10) || 0,
                     }))
                   }
-                  className="rounded-xl border-[#063e8e]/15"
                 />
               </div>
             </div>
@@ -542,7 +531,6 @@ export function AdvertisementList({
             <Button
               variant="outline"
               onClick={() => setIsEditDialogOpen(false)}
-              className="rounded-xl border-[#063e8e]/15"
             >
               Hủy
             </Button>
@@ -552,7 +540,6 @@ export function AdvertisementList({
                 !form.name || !form.file_id || !form.link ||
                 createMutation.isPending || updateMutation.isPending
               }
-              className="rounded-xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
             >
               {(createMutation.isPending || updateMutation.isPending) && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -573,9 +560,9 @@ export function AdvertisementList({
 
       {/* Delete Confirmation */}
       <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent className="max-w-md rounded-3xl border-[#063e8e]/15">
+        <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-xl text-[#163b73]">
+            <DialogTitle>
               Xác nhận xóa quảng cáo
             </DialogTitle>
             <DialogDescription>
@@ -587,14 +574,13 @@ export function AdvertisementList({
             <Button
               variant="outline"
               onClick={() => setIsDeleteDialogOpen(false)}
-              className="rounded-xl border-[#063e8e]/15"
             >
               Hủy
             </Button>
             <Button
               onClick={handleConfirmDelete}
               disabled={deleteMutation.isPending}
-              className="rounded-xl bg-red-600 text-white hover:bg-red-700"
+              className="bg-red-600 text-white hover:bg-red-700"
             >
               {deleteMutation.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

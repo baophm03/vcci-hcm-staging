@@ -9,10 +9,13 @@ import { Badge } from "@/components/ui/badge";
 
 import { PAGE_CONFIG_TYPE_LABELS, PAGE_SIZE, type PageConfig, type PageConfigType } from "./types";
 
-const TYPE_BADGE_CLASS_NAMES: Record<PageConfigType, string> = {
-  designed: "border-[#063e8e]/25 bg-[#063e8e]/[0.04] text-[#063e8e]",
-  information: "border-[#d47a16]/25 bg-[#fff0e3] text-[#d47a16]",
-  news: "border-[#138040]/25 bg-[#e9f7ee] text-[#138040]",
+type PageConfigBadgeVariant = "secondary" | "neutral" | "warning" | "success";
+
+const TYPE_BADGE_VARIANT: Record<PageConfigType, PageConfigBadgeVariant> = {
+  designed: "secondary",
+  custom: "neutral",
+  information: "warning",
+  news: "success",
 };
 
 interface PageConfigTableProps {
@@ -68,7 +71,7 @@ export function PageConfigTable({
             headerClassName: "w-[260px]",
             cellClassName: "px-4",
             cell: (item) => (
-              <div className="flex items-center gap-2 font-semibold text-black">
+              <div className="flex items-center gap-2 font-semibold text-[#163b73]">
                 <FileStack className="h-4 w-4 shrink-0 text-[#063e8e]" />
                 <span className="line-clamp-2">{item.name}</span>
               </div>
@@ -86,10 +89,7 @@ export function PageConfigTable({
             headerClassName: "w-[180px]",
             align: "center",
             cell: (item) => (
-              <Badge
-                variant="outline"
-                className={TYPE_BADGE_CLASS_NAMES[item.type] ?? TYPE_BADGE_CLASS_NAMES.designed}
-              >
+              <Badge variant={TYPE_BADGE_VARIANT[item.type] ?? "secondary"}>
                 {PAGE_CONFIG_TYPE_LABELS[item.type] ?? item.type}
               </Badge>
             ),
@@ -101,9 +101,9 @@ export function PageConfigTable({
             align: "center",
             cell: (item) =>
               item.is_active ? (
-                <Badge variant="outline" className="border-[#138040]/25 text-[#138040]">Hoạt động</Badge>
+                <Badge variant="success">Hoạt động</Badge>
               ) : (
-                <Badge variant="outline" className="border-gray-300 text-gray-500">Tạm tắt</Badge>
+                <Badge variant="neutral">Tạm tắt</Badge>
               ),
           },
           {

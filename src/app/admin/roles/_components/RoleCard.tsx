@@ -15,22 +15,22 @@ interface RoleCardProps {
 
 export function RoleCard({ role, onEdit, onEditPermissions, onDelete }: RoleCardProps) {
   return (
-    <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#063e8e]/10 bg-white p-5 transition-all hover:border-[#063e8e]/30 hover:shadow-md max-lg:gap-3 max-lg:p-4">
+    <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#063e8e]/15 bg-white p-5 shadow-sm transition-all hover:border-[#063e8e]/30 hover:shadow-md max-lg:gap-3 max-lg:p-4">
       <div className="flex min-w-0 items-start gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#063e8e]/10">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#edf4ff]">
           <Shield className="h-6 w-6 text-[#063e8e]" />
         </div>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h3 className="break-words text-[15px] font-semibold text-[#163b73]">{role.name}</h3>
             {isSystemRole(role) && (
-              <Badge variant="outline" className="border-[#063e8e]/20 bg-[#f8fbff] text-[#063e8e]">
+              <Badge variant="outline">
                 Hệ thống
               </Badge>
             )}
           </div>
-          <p className="mt-1 text-sm text-slate-600">{role.description || "Không có mô tả"}</p>
-          <div className="mt-2 flex items-center gap-4 text-xs text-slate-500">
+          <p className="mt-1 text-sm text-gray-500">{role.description || "Không có mô tả"}</p>
+          <div className="mt-2 flex items-center gap-4 text-xs text-gray-500">
             <span className="flex items-center gap-1">
               <Users className="h-3 w-3" />
               {role._count?.users ?? 0} người dùng
@@ -49,7 +49,7 @@ export function RoleCard({ role, onEdit, onEditPermissions, onDelete }: RoleCard
             variant="ghost"
             size="sm"
             onClick={() => onEdit(role)}
-            className="h-8 rounded-lg text-[#063e8e] hover:bg-[#063e8e]/10 hover:text-[#063e8e]"
+            className="h-8 text-[#063e8e] hover:bg-[#063e8e]/10 hover:text-[#063e8e]"
           >
             <Edit className="mr-1 h-4 w-4" />
             Sửa
@@ -58,7 +58,7 @@ export function RoleCard({ role, onEdit, onEditPermissions, onDelete }: RoleCard
             variant="ghost"
             size="sm"
             onClick={() => onEditPermissions(role)}
-            className="h-8 rounded-lg text-emerald-700 hover:bg-emerald-50 hover:text-emerald-700"
+            className="h-8 text-[#16803d] hover:bg-[#edf7ee] hover:text-[#16803d]"
           >
             <ShieldCheck className="mr-1 h-4 w-4" />
             Phân quyền
@@ -70,7 +70,7 @@ export function RoleCard({ role, onEdit, onEditPermissions, onDelete }: RoleCard
             size="sm"
             onClick={() => onDelete(role)}
             disabled={isSystemRole(role)}
-            className="h-8 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+            className="h-8 text-red-600 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
           >
             <Trash2 className="mr-1 h-4 w-4" />
             Xóa

@@ -33,17 +33,13 @@ export function AdminDeleteDialog({
 }: AdminDeleteDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="rounded-3xl border border-[#063e8e]/15 bg-white p-6 shadow-xl">
+      <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-xl font-semibold text-gray-900">
-            {title}
-          </AlertDialogTitle>
-          <AlertDialogDescription className="text-sm leading-6 text-gray-700">
-            {description}
-          </AlertDialogDescription>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="mt-2 gap-2">
-          <AlertDialogCancel className="mt-0 border-[#063e8e]/15 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900">
+          <AlertDialogCancel className="mt-0 text-gray-700 hover:bg-gray-50 hover:text-[#163b73]">
             {cancelLabel}
           </AlertDialogCancel>
           <AlertDialogAction className="bg-red-600 text-white hover:bg-red-700" onClick={onConfirm}>

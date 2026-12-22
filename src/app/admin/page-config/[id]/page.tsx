@@ -64,6 +64,7 @@ export default function PageConfigPostsPage() {
     pageSize: PAGE_SIZE,
     sortField: "created_at",
     sortOrder: "desc",
+    includeUnpublished: true,
     filters: apiFilters,
   });
 
@@ -175,14 +176,14 @@ export default function PageConfigPostsPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex items-center gap-3">
         <Button
           type="button"
           variant="outline"
           size="icon"
           asChild
-          className="border-[#063e8e]/15 bg-white text-gray-700 hover:bg-[#063e8e]/10 hover:text-[#063e8e]"
+          className="text-gray-700"
         >
           <Link href="/admin/page-config">
             <ArrowLeft className="h-4 w-4" />
@@ -190,7 +191,7 @@ export default function PageConfigPostsPage() {
         </Button>
 
         <div>
-          <h1 className="text-xl font-semibold text-[#063e8e]">
+          <h1 className="text-xl font-semibold text-[#163b73]">
             Quản lý bài viết: {pageConfig.name}
           </h1>
           <p className="text-sm text-gray-700">
@@ -229,12 +230,12 @@ export default function PageConfigPostsPage() {
               cellClassName: "py-4",
               cell: (item) => (
                 <div className="space-y-2">
-                  <p className="line-clamp-2 text-sm font-semibold text-black">{item.title}</p>
+                  <p className="line-clamp-2 text-sm font-semibold text-[#163b73]">{item.title}</p>
                   {item.type === "tintuc" && item.is_featured ? (
-                    <span className="inline-flex items-center rounded-full border border-[#063e8e]/20 bg-[#063e8e]/10 px-2.5 py-1 text-xs font-medium text-[#063e8e]">
-                      <Star className="mr-1.5 h-3.5 w-3.5 fill-current" />
+                    <Badge variant="secondary">
+                      <Star className="h-3.5 w-3.5 fill-current" />
                       Tin nổi bật
-                    </span>
+                    </Badge>
                   ) : null}
                 </div>
               ),
@@ -267,7 +268,7 @@ export default function PageConfigPostsPage() {
               headerClassName: "w-40",
               align: "center",
               cell: (item) => (
-                <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
+                <Badge variant="outline">
                   {ADMIN_NEWS_TYPE_LABELS[item.type]}
                 </Badge>
               ),

@@ -10,6 +10,7 @@ import type { SortFieldParameter } from './sortFieldParameter';
 import type { SortOrderParameter } from './sortOrderParameter';
 import type { PageParameter } from './pageParameter';
 import type { PageSizeParameter } from './pageSizeParameter';
+import type { IncludeUnpublishedParameter } from './includeUnpublishedParameter';
 
 export type GetApiV10PostByPageConfigPageConfigIdParams = {
 /**
@@ -34,4 +35,8 @@ page?: PageParameter;
  * @minimum 1
  */
 pageSize?: PageSizeParameter;
+/**
+ * Admin only (requires POSTS:READ). Set to true to include draft/pending/rejected posts. Public pages always receive published posts only.
+ */
+includeUnpublished?: IncludeUnpublishedParameter;
 };

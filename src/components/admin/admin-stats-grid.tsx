@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Card, CardContent } from "@/components/ui/card";
 
 interface AdminStatsGridItem {
   label: string;
@@ -23,22 +24,21 @@ export function AdminStatsGrid({ items, className }: AdminStatsGridProps) {
   return (
     <div className={gridClassName}>
       {items.map((item) => (
-        <div
-          key={item.label}
-          className="rounded-2xl border border-[#063e8e]/15 bg-white px-5 py-4 shadow-sm"
-        >
-          <div className="flex items-start justify-between gap-4">
+        <Card key={item.label} className="h-full">
+          <CardContent className="flex h-full items-start justify-between gap-4 p-5">
             <div className="min-w-0 space-y-2">
-              <p className="text-sm font-medium text-gray-700">{item.label}</p>
-              <div className="break-words text-2xl font-semibold leading-none text-black sm:text-3xl">{item.value}</div>
+              <p className="text-sm font-medium text-gray-500">{item.label}</p>
+              <div className="break-words text-2xl font-semibold leading-none text-[#163b73] tabular-nums sm:text-3xl">
+                {item.value}
+              </div>
             </div>
             {item.icon ? (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#063e8e]/10">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#edf4ff] text-[#063e8e]">
                 {item.icon}
               </div>
             ) : null}
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       ))}
     </div>
   );

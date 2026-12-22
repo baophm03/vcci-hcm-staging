@@ -33,7 +33,6 @@ import type { Logo } from "@/api/vcci-news/models";
 import type { AdminMediaItem } from "@/mockdata/admin-news";
 import { mapApiLogoToConfig } from "./_components/utils";
 import {
-  fieldClassName,
   type ConfigItemForm,
   type LogoListResponse,
 } from "../types";
@@ -192,14 +191,14 @@ export function BrandingTab() {
 
   return (
     <TabsContent value="branding" className="mt-0" aria-busy={isLoading}>
-      <Card className="rounded-[30px] border-[#063e8e]/10 shadow-sm">
+      <Card>
         <CardHeader className="pb-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <CardTitle className="text-2xl text-[#163b73]">
+              <CardTitle>
                 Nhận diện thương hiệu
               </CardTitle>
-              <CardDescription className="mt-2 text-sm text-slate-600">
+              <CardDescription className="mt-2 text-sm text-gray-500">
                 Quản lý logo hiển thị trên website.
               </CardDescription>
             </div>
@@ -231,8 +230,8 @@ export function BrandingTab() {
         </CardHeader>
         <CardContent className="space-y-6 px-4 sm:px-6">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_360px]">
-            <div className="rounded-[28px] border border-[#063e8e]/10 bg-[#f8fbff] p-5">
-              <div className="relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-[24px] bg-[#eef4ff]">
+            <div className="rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-4">
+              <div className="relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-xl bg-[#edf4ff]">
                 {currentMedia ? (
                   <div className="relative h-[220px] w-[220px]">
                     <Image
@@ -250,7 +249,7 @@ export function BrandingTab() {
                 )}
               </div>
             </div>
-            <div className="rounded-[28px] border border-[#063e8e]/10 bg-[#f8fbff] p-5">
+            <div className="rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-4">
               {logoConfig?.logo ? (
                 <div className="space-y-4">
                   <div className="text-xs font-semibold uppercase text-[#4b74b8]">
@@ -264,7 +263,6 @@ export function BrandingTab() {
                     <Input
                       value={websiteName}
                       onChange={(event) => setWebsiteName(event.target.value)}
-                      className={fieldClassName}
                     />
                   </div>
                   <div className="space-y-2">
@@ -272,7 +270,6 @@ export function BrandingTab() {
                     <Input
                       value={websiteLink}
                       onChange={(event) => setWebsiteLink(event.target.value)}
-                      className={fieldClassName}
                     />
                   </div>
                   <Button

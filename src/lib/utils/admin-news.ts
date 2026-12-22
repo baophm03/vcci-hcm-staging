@@ -1,5 +1,6 @@
 import { normalizeUser } from "@/lib/utils/cms-user";
 import { normalizeDateTimeInput } from "@/lib/utils/datetime";
+import { normalizePostStatus } from "@/lib/utils/post-status";
 import { parseLegacyPostContent, parsePostContent } from "@/lib/utils/post-content";
 import links from "@/links";
 import {
@@ -11,6 +12,8 @@ import {
 } from "@/api/vcci-news/types/post";
 
 export const EMPTY_ADMIN_NEWS_FORM: AdminNewsFormValues = {
+  status: "pending",
+  rejection_reason: "",
   title: "",
   slug: "",
   summary: "",
@@ -69,6 +72,8 @@ export function cloneAdminNewsFormValues(item?: AdminNewsItem | null): AdminNews
   }
 
   return {
+    status: item.status,
+    rejection_reason: item.rejection_reason,
     title: item.title,
     slug: item.slug,
     summary: item.summary,
@@ -119,6 +124,8 @@ export function mapPostRowToAdminNewsItem(item: any, tagsearchValues: string[] =
 
   return {
     id: item.id ?? "",
+    status: normalizePostStatus(item.status),
+    rejection_reason: item.rejection_reason ?? "",
     title: item.title ?? "",
     slug: item.slug ?? "",
     summary: item.summary ?? "",

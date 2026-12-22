@@ -32,38 +32,6 @@ const orvalConfig = defineConfig({
         tags: undefined,
       },
     },
-  },
-
-  // VCCI HCM API
-  "vcci-hcm": {
-    output: {
-      mode: "tags",
-      target: "src/api/vcci-hcm/endpoints/index.ts",
-      schemas: "src/api/vcci-hcm/models",
-      client: "react-query",
-      override: {
-        query: {
-          useInfinite: true,
-          usePrefetch: true,
-          options: {
-            retry: 3,
-            retryDelay: 1000,
-          }
-        },
-        mutator: {
-          path: "src/api/vcci-hcm/mutator/custom-client.ts",
-          name: "useCustomClient",
-        },
-      }
-    },
-    input: {
-      target: `${links.externalApiEndpoint}/swagger-output.json`,
-      validation: false,
-      parserOptions: { validate: false },
-      filters: {
-        tags: ["Organizations"],
-      },
-    },
   }
 });
 

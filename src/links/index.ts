@@ -14,7 +14,6 @@ const links = {
   siteURL: process.env.NEXT_PUBLIC_FRONTEND_HOST || "https://vcci-hcm.org.vn",
   apiEndpoint: process.env.NEXT_PUBLIC_BACKEND_HOST || "",
   externalApiOrigin,
-  externalApiEndpoint: `${externalApiOrigin}/swagger`,
 };
 
 export default links;

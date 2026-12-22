@@ -11,6 +11,7 @@ import type { SortOrderParameter } from './sortOrderParameter';
 import type { PageParameter } from './pageParameter';
 import type { PageSizeParameter } from './pageSizeParameter';
 import type { PriorityFeaturedParameter } from './priorityFeaturedParameter';
+import type { IncludeUnpublishedParameter } from './includeUnpublishedParameter';
 
 export type GetApiV10PostParams = {
 /**
@@ -39,4 +40,8 @@ pageSize?: PageSizeParameter;
  * If true, featured posts are sorted before non-featured posts. Set to false for plain sorting (e.g. admin listing). Defaults to true.
  */
 priorityFeatured?: PriorityFeaturedParameter;
+/**
+ * Admin only (requires POSTS:READ). Set to true to include draft/pending/rejected posts. Public pages always receive published posts only.
+ */
+includeUnpublished?: IncludeUnpublishedParameter;
 };

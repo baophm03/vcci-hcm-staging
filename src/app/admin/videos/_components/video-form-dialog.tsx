@@ -15,7 +15,6 @@ import { Label } from "@/components/ui/label";
 import type { Video as CmsVideoItem } from "@/api/vcci-news/models/video";
 import {
   EMPTY_VIDEO_FORM,
-  fieldClassName,
   type VideoFormDialogProps,
   type VideoFormValues,
 } from "./types";
@@ -70,35 +69,35 @@ export function VideoFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg rounded-3xl border-[#063e8e]/15 bg-white">
+      <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-[#063e8e]">
+          <DialogTitle>
             {initial ? "Chỉnh sửa video" : "Thêm video mới"}
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 pt-2">
           <div className="space-y-1.5">
-            <Label className="text-gray-700">
-              Tên video <span className="text-red-500">*</span>
+            <Label>
+              Tên video <span
+              className="text-red-500">*</span>
             </Label>
             <Input
               value={form.name}
               onChange={(event) => handleField("name", event.target.value)}
               placeholder="Nhập tên video..."
-              className={fieldClassName}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-gray-700">
-              Liên kết <span className="text-red-500">*</span>
+            <Label>
+              Liên kết <span
+              className="text-red-500">*</span>
             </Label>
             <Input
               value={form.url}
               onChange={(event) => handleField("url", event.target.value)}
               placeholder="https://..."
-              className={fieldClassName}
             />
           </div>
 
@@ -106,7 +105,7 @@ export function VideoFormDialog({
             <Button
               type="button"
               variant="outline"
-              className="border-[#063e8e]/15 text-gray-700"
+              className="text-gray-700"
               onClick={() => onOpenChange(false)}
               disabled={saving}
             >
@@ -115,7 +114,6 @@ export function VideoFormDialog({
             </Button>
             <Button
               type="button"
-              className="bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
               onClick={handleSave}
               disabled={saving}
             >

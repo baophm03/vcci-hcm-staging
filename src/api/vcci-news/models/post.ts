@@ -5,6 +5,7 @@
  * Generated API documentation
  * OpenAPI spec version: 1.0.0
  */
+import type { PostStatus } from './postStatus';
 import type { PostLanguage } from './postLanguage';
 import type { PostContentStructure } from './postContentStructure';
 import type { PostEventDates } from './postEventDates';
@@ -21,7 +22,9 @@ export interface Post {
   updated_at?: string;
   updated_by?: string;
   is_featured?: boolean;
-  status?: string;
+  status?: PostStatus;
+  /** @nullable */
+  rejection_reason?: string | null;
   type?: string;
   slug?: string;
   language?: PostLanguage;

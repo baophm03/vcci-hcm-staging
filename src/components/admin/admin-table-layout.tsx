@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
 export const ADMIN_TABLE_FRAME_CLASS =
-  "overflow-x-auto rounded-xl border border-[#063e8e]/20 bg-white shadow-sm [&_table]:min-w-[760px] [&_tbody_td:not(:last-child)]:border-r [&_tbody_td:not(:last-child)]:border-[#063e8e]/20 [&_thead_th:not(:last-child)]:border-r [&_thead_th:not(:last-child)]:border-white/15";
+  "overflow-x-auto rounded-xl border border-[#063e8e]/15 bg-white shadow-sm [&_table]:min-w-[760px] [&_tbody_td:not(:last-child)]:border-r [&_tbody_td:not(:last-child)]:border-[#063e8e]/15 [&_thead_th:not(:last-child)]:border-r [&_thead_th:not(:last-child)]:border-white/15";
 
 /** true khi đang nằm trong khung của AdminTableLayout (AdminDataTable không vẽ khung lần 2) */
 export const AdminTableFrameContext = React.createContext(false);
@@ -44,7 +44,7 @@ export function AdminTableLayout({
             value={searchValue}
             placeholder={searchPlaceholder}
             onChange={(event) => onSearchChange(event.target.value)}
-            className="w-full rounded-xl border-[#063e8e]/15 bg-white text-gray-700 placeholder:text-gray-700 sm:max-w-sm"
+            className="w-full sm:max-w-sm"
           />
           {filters}
         </div>
@@ -57,7 +57,7 @@ export function AdminTableLayout({
                 type="button"
                 disabled={actionDisabled}
                 onClick={onActionClick}
-                className="w-full bg-[#063e8e] text-white hover:bg-[#063e8e]/90 sm:w-auto"
+                className="w-full sm:w-auto"
               >
                 {actionIcon ?? <Plus className="mr-2 h-4 w-4" />}
                 {actionLabel}

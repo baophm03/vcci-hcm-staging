@@ -4,6 +4,7 @@ import * as React from "react";
 import { ImagePlus, Search, Upload, X } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -110,11 +111,11 @@ export function AdminImagePicker({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[88vh] max-w-5xl overflow-hidden rounded-3xl border-[#063e8e]/15 bg-white p-0">
+      <DialogContent className="max-h-[88vh] max-w-5xl overflow-hidden p-0">
         <DialogHeader className="border-b border-[#063e8e]/10 px-6 py-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <DialogTitle className="text-xl font-semibold text-black">
+              <DialogTitle>
                 Thư viện hình ảnh
               </DialogTitle>
               <DialogDescription className="mt-1 text-sm text-gray-700">
@@ -131,7 +132,7 @@ export function AdminImagePicker({
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Tìm kiếm hình ảnh..."
-              className="border-[#063e8e]/15 bg-white pl-9 text-gray-700 placeholder:text-gray-700"
+              className="pl-9"
             />
           </div>
 
@@ -146,7 +147,6 @@ export function AdminImagePicker({
             <Button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
               disabled={uploading}
             >
               <Upload className="mr-2 h-4 w-4" />
@@ -161,7 +161,7 @@ export function AdminImagePicker({
               {Array.from({ length: PAGE_SIZE }).map((_, index) => (
                 <div
                   key={`image-picker-loading-${index}`}
-                  className="overflow-hidden rounded-2xl border border-[#063e8e]/10 bg-white"
+                  className="overflow-hidden rounded-xl border border-[#063e8e]/15 bg-white"
                 >
                   <div className="aspect-[4/3] animate-pulse bg-[#063e8e]/10" />
                   <div className="space-y-2 p-4">
@@ -172,9 +172,9 @@ export function AdminImagePicker({
               ))}
             </div>
           ) : items.length === 0 ? (
-            <div className="flex min-h-[240px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#063e8e]/15 bg-[#063e8e]/[0.03] px-6 text-center">
+            <div className="flex min-h-[240px] flex-col items-center justify-center rounded-xl border border-dashed border-[#063e8e]/15 bg-[#063e8e]/[0.03] px-6 text-center">
               <ImagePlus className="mb-3 h-10 w-10 text-[#063e8e]" />
-              <p className="text-base font-medium text-black">Chưa có hình ảnh phù hợp</p>
+              <p className="text-base font-medium text-[#163b73]">Chưa có hình ảnh phù hợp</p>
               <p className="mt-1 text-sm text-gray-700">
                 Hãy thử từ khóa khác hoặc tải thêm hình ảnh vào thư viện.
               </p>
@@ -190,10 +190,10 @@ export function AdminImagePicker({
                     onOpenChange(false);
                   }}
                   className={cn(
-                    "group overflow-hidden rounded-2xl border bg-white text-left transition-all",
+                    "group overflow-hidden rounded-xl border bg-white text-left transition-all",
                     item.id === selectedId
-                      ? "border-[#063e8e] shadow-[0_0_0_2px_rgba(6,62,142,0.12)]"
-                      : "border-[#063e8e]/10 hover:border-[#063e8e]/40 hover:shadow-sm",
+                      ? "border-[#063e8e] ring-2 ring-[#063e8e]/25"
+                      : "border-[#063e8e]/10 hover:border-[#063e8e]/30 hover:shadow-sm",
                   )}
                 >
                   <div className="relative aspect-[4/3] overflow-hidden bg-[#063e8e]/[0.04]">
@@ -204,13 +204,13 @@ export function AdminImagePicker({
                       className="object-cover transition duration-300 group-hover:scale-[1.02]"
                     />
                     {item.id === selectedId ? (
-                      <div className="absolute right-3 top-3 rounded-full bg-[#063e8e] px-2 py-1 text-xs font-medium text-white">
+                      <Badge variant="default" className="absolute right-3 top-3 shadow-sm">
                         Đã chọn
-                      </div>
+                      </Badge>
                     ) : null}
                   </div>
                   <div className="space-y-1 px-4 py-3">
-                    <p className="line-clamp-1 text-sm font-medium text-black">{item.name}</p>
+                    <p className="line-clamp-1 text-sm font-medium text-[#163b73]">{item.name}</p>
                     <div className="flex items-center justify-between gap-2 text-xs text-gray-700">
                       <span>{formatFileSize(item.size)}</span>
                       <span>Tải lên</span>
@@ -237,7 +237,7 @@ export function AdminImagePicker({
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="border-[#063e8e]/15 text-gray-700 hover:bg-[#063e8e]/[0.04]"
+            className="text-gray-700"
           >
             <X className="mr-2 h-4 w-4" />
             Đóng

@@ -12,6 +12,7 @@ export type PageConfigType = typeof PageConfigType[keyof typeof PageConfigType];
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const PageConfigType = {
   designed: 'designed',
+  custom: 'custom',
   information: 'information',
   news: 'news',
 } as const;
