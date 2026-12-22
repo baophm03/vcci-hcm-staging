@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { AdminTableLayout } from "@/components/admin/admin-table-layout";
 import {
   Dialog,
   DialogContent,
@@ -83,11 +84,13 @@ export function AdvertisementList({
   note,
 }: AdvertisementListProps) {
   const canRead = usePermission("ADVERTISEMENTS", "READ");
+  const canCreate = usePermission("ADVERTISEMENTS", "CREATE");
   const canWrite = usePermission("ADVERTISEMENTS", "UPDATE");
   const canDelete = usePermission("ADVERTISEMENTS", "DELETE");
   const queryClient = useQueryClient();
 
   const [currentPage, setCurrentPage] = useState(1);
+  const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<"all" | "ACTIVE" | "INACTIVE">("all");
 
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -109,8 +112,10 @@ export function AdvertisementList({
   const filters = React.useMemo(() => {
     const parts: string[] = [`type==${type}`];
     if (filterStatus !== "all") parts.push(`status==${filterStatus}`);
+    const keyword = search.trim();
+    if (keyword) parts.push(`name@=${keyword}|alt@=${keyword}|link@=${keyword}`);
     return parts.join(",");
-  }, [type, filterStatus]);
+  }, [type, filterStatus, search]);
 
   const { data: adsData, isLoading } = useGetApiV10Advertisement({
     page: currentPage,
@@ -252,17 +257,9 @@ export function AdvertisementList({
         <div>
           <h2 className="text-lg font-semibold text-[#163b73]">{title}</h2>
           <p className="mt-0.5 text-sm text-gray-500">
-            {description} ({total} quảng cáo)
+            {description}
           </p>
         </div>
-        <PermissionGate module="ADVERTISEMENTS" action="CREATE">
-          <Button
-            onClick={handleCreate}
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Tạo mới
-          </Button>
-        </PermissionGate>
       </div>
 
       {/* Note */}
@@ -274,35 +271,47 @@ export function AdvertisementList({
         </Alert>
       )}
 
-      {/* Filter status */}
-      <div className="flex items-center gap-2">
-        <Label className="text-sm text-gray-500">Trạng thái:</Label>
-        <Select
-          value={filterStatus}
-          onValueChange={(v) => {
-            setFilterStatus(v as typeof filterStatus);
-            setCurrentPage(1);
-          }}
-        >
-          <SelectTrigger className="w-[140px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Tất cả</SelectItem>
-            <SelectItem value="ACTIVE">Hiển thị</SelectItem>
-            <SelectItem value="INACTIVE">Ẩn</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      {/* Table */}
-      <AdminDataTable
-        rows={ads}
-        getRowKey={(ad) => ad.id}
-        isLoading={isLoading}
-        emptyText="Không tìm thấy quảng cáo nào"
-        showIndex={{ page: currentPage, pageSize: PAGE_SIZE }}
-        columns={[
+      <AdminTableLayout
+        searchValue={search}
+        searchPlaceholder="Tìm kiếm quảng cáo..."
+        onSearchChange={(value) => {
+          setSearch(value);
+          setCurrentPage(1);
+        }}
+        filters={
+          <Select
+            value={filterStatus}
+            onValueChange={(value) => {
+              setFilterStatus(value as typeof filterStatus);
+              setCurrentPage(1);
+            }}
+          >
+            <SelectTrigger className="w-full lg:w-[180px]">
+              <SelectValue placeholder="Trạng thái" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tất cả trạng thái</SelectItem>
+              <SelectItem value="ACTIVE">Hiển thị</SelectItem>
+              <SelectItem value="INACTIVE">Ẩn</SelectItem>
+            </SelectContent>
+          </Select>
+        }
+        actionLabel={canCreate ? "Tạo mới" : undefined}
+        actionIcon={<Plus className="mr-2 h-4 w-4" />}
+        actionMeta={
+          <div className="rounded-xl border border-[#063e8e]/15 bg-[#f8fbff] px-4 py-2 text-sm font-semibold text-[#163b73]">
+            Tổng số quảng cáo: {total}
+          </div>
+        }
+        onActionClick={handleCreate}
+      >
+        <AdminDataTable
+          rows={ads}
+          getRowKey={(ad) => ad.id}
+          isLoading={isLoading}
+          emptyText="Không tìm thấy quảng cáo nào"
+          showIndex={{ page: currentPage, pageSize: PAGE_SIZE }}
+          columns={[
           {
             key: "image",
             header: "Ảnh",
@@ -405,16 +414,17 @@ export function AdvertisementList({
               </div>
             ),
           },
-        ]}
-        pagination={{
-          page: currentPage,
-          pageSize: PAGE_SIZE,
-          total,
-          onPageChange: setCurrentPage,
-          itemLabel: "quảng cáo",
-          disabled: isLoading,
-        }}
-      />
+          ]}
+          pagination={{
+            page: currentPage,
+            pageSize: PAGE_SIZE,
+            total,
+            onPageChange: setCurrentPage,
+            itemLabel: "quảng cáo",
+            disabled: isLoading,
+          }}
+        />
+      </AdminTableLayout>
 
       {/* Create/Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>

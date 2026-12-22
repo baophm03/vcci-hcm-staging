@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import dayjs from "dayjs";
-import { ArrowLeft, Save, Send, Upload, X, Calendar as CalendarIcon, Plus, Check, ChevronsUpDown } from "lucide-react";
+import { ArrowLeft, Save, Send, Upload, X, Calendar as CalendarIcon, Plus, Check, ChevronsUpDown, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -671,7 +671,7 @@ export function AdminNewsFormContent() {
             <div className="md:col-span-2">
               <Label className="mb-1.5 block">
                 Tiêu đề <span
-                className="text-red-600">*</span>
+                  className="text-red-600">*</span>
               </Label>
               <Input
                 value={form.title}
@@ -683,7 +683,7 @@ export function AdminNewsFormContent() {
             <div className="md:col-span-2">
               <Label className="mb-1.5 block">
                 Slug <span
-                className="text-red-600">*</span>
+                  className="text-red-600">*</span>
               </Label>
               <div className="flex items-center">
                 <span className="rounded-l-xl border border-r-0 border-[#063e8e]/15 bg-[#f8fbff] px-3 py-2 font-mono text-sm text-gray-500">
@@ -756,7 +756,7 @@ export function AdminNewsFormContent() {
                   <div>
                     <Label className="mb-1.5 block">
                       Loại bài viết <span
-                      className="text-red-600">*</span>
+                        className="text-red-600">*</span>
                     </Label>
                     <Select
                       value={form.type}
@@ -781,7 +781,7 @@ export function AdminNewsFormContent() {
                   <div>
                     <Label className="mb-1.5 block">
                       Ngôn ngữ <span
-                      className="text-red-600">*</span>
+                        className="text-red-600">*</span>
                     </Label>
                     <Select
                       value={form.language}

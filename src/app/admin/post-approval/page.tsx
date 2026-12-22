@@ -245,8 +245,9 @@ export default function PostApprovalPage() {
               key: "creator",
               header: "Người gửi / cập nhật",
               headerClassName: "w-[180px]",
+              align: "center",
               cell: (row) => (
-                <div className="flex flex-col gap-0.5 text-sm text-gray-700">
+                <div className="flex flex-col items-center gap-0.5 text-center text-sm text-gray-700">
                   <span className="font-medium text-[#1f3768]">
                     {row.item.creator?.full_name ?? "—"}
                   </span>

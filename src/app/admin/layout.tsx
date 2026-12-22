@@ -5,7 +5,7 @@ import {
   AdminAuthLoadingScreen,
   useAdminAuthStatus,
 } from '@/components/layout/admin/admin-auth-guard';
-import { AdminSidebar } from '@/components/layout/admin/admin-sidebar';
+import { AdminSidebar } from '@/components/layout/admin/sidebar';
 import { AdminHeader } from '@/components/layout/admin/admin-header';
 import { useSidebarStore } from '@/hooks/use-admin-sidebar';
 import { cn } from '@/lib/utils';
@@ -63,8 +63,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const authStatus = useAdminAuthStatus();
 
   if (isLoginPage) {
-    return <div
-    className="min-h-screen bg-[#f8fbff]">{children}</div>;
+    return <div className="min-h-screen bg-[#f8fbff]">{children}</div>
   }
 
   if (authStatus === 'loading') {

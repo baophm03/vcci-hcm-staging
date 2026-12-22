@@ -378,14 +378,6 @@ export default function UsersPage() {
             Quản lý tài khoản và vai trò người dùng
           </p>
         </div>
-        <PermissionGate module="USERS" action="CREATE">
-          <Button
-            onClick={() => setIsCreateDialogOpen(true)}
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Thêm người dùng
-          </Button>
-        </PermissionGate>
       </div>
 
       {/* Filters */}
@@ -400,6 +392,14 @@ export default function UsersPage() {
         isFetching={isFetching}
         usersLoading={usersLoading}
         totalUsers={totalUsers}
+        createAction={
+          <PermissionGate module="USERS" action="CREATE">
+            <Button className="w-full sm:w-auto" onClick={() => setIsCreateDialogOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Thêm người dùng
+            </Button>
+          </PermissionGate>
+        }
       />
 
       {/* Users Table */}

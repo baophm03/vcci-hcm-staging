@@ -20,6 +20,7 @@ interface AdminTableLayoutProps {
   actionDisabled?: boolean;
   children: React.ReactNode;
   filters?: React.ReactNode;
+  showFrame?: boolean;
   onSearchChange: (value: string) => void;
   onActionClick?: () => void;
 }
@@ -33,6 +34,7 @@ export function AdminTableLayout({
   actionDisabled = false,
   children,
   filters,
+  showFrame = true,
   onSearchChange,
   onActionClick,
 }: AdminTableLayoutProps) {
@@ -67,9 +69,11 @@ export function AdminTableLayout({
         ) : null}
       </div>
 
-      <div className={ADMIN_TABLE_FRAME_CLASS}>
-        <AdminTableFrameContext.Provider value>{children}</AdminTableFrameContext.Provider>
-      </div>
+      {showFrame ? (
+        <div className={ADMIN_TABLE_FRAME_CLASS}>
+          <AdminTableFrameContext.Provider value>{children}</AdminTableFrameContext.Provider>
+        </div>
+      ) : children}
     </div>
   );
 }

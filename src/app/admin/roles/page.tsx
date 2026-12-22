@@ -6,11 +6,12 @@ import { Plus, Loader2, AlertCircle, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { NoPermissionMessage, PermissionGate } from "@/components/shared/permission-gate";
+import { NoPermissionMessage } from "@/components/shared/permission-gate";
 import { usePermission } from "@/hooks/usePermission";
 import { buildPermissionSet, permissionSetToArray } from "@/config/permissions";
 import { useGetApiV10Permission } from "@/api/vcci-news/endpoints/permission";
 import { requestCurrentUserRefresh } from "@/hooks/useSyncCurrentUser";
+import { AdminTableLayout } from "@/components/admin/admin-table-layout";
 
 // API imports
 import {
@@ -29,6 +30,7 @@ import { AdminTablePagination } from "@/components/admin/admin-table-pagination"
 
 export default function RolesPage() {
   const canReadRoles = usePermission("ROLES", "READ");
+  const canCreateRoles = usePermission("ROLES", "CREATE");
   const queryClient = useQueryClient();
 
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
@@ -42,6 +44,7 @@ export default function RolesPage() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [search, setSearch] = useState("");
 
   // Fetch roles
   const {
@@ -52,6 +55,7 @@ export default function RolesPage() {
   } = useGetApiV10Role({
     page: currentPage,
     pageSize: 10,
+    filters: search.trim() ? `name@=${search.trim()}` : undefined,
   });
 
   // Registry quyền (module/action) từ BE - tĩnh theo bản deploy nên cache lâu
@@ -193,17 +197,9 @@ export default function RolesPage() {
         <div>
           <h1 className="text-xl font-semibold text-[#163b73]">Quản lý Vai trò</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Quản lý vai trò và phân quyền cho người dùng ({totalRoles} vai trò)
+            Quản lý vai trò và phân quyền cho người dùng
           </p>
         </div>
-        <PermissionGate module="ROLES" action="CREATE">
-          <Button
-            onClick={handleCreateRole}
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Tạo vai trò mới
-          </Button>
-        </PermissionGate>
       </div>
 
       {loadError && (
@@ -225,6 +221,7 @@ export default function RolesPage() {
           </AlertDescription>
         </Alert>
       )}
+
       {!loadError && permsEmpty && (
         <Alert variant="warning">
           <AlertTriangle className="h-4 w-4" />
@@ -235,43 +232,60 @@ export default function RolesPage() {
         </Alert>
       )}
 
-      {/* Loading State */}
-      {isLoading && (
-        <div className="flex items-center justify-center py-10">
-          <Loader2 className="h-8 w-8 animate-spin text-[#063e8e]" />
-        </div>
-      )}
+      <AdminTableLayout
+        searchValue={search}
+        searchPlaceholder="Tìm kiếm vai trò..."
+        onSearchChange={(value) => {
+          setSearch(value);
+          setCurrentPage(1);
+        }}
+        actionLabel={canCreateRoles ? "Tạo vai trò mới" : undefined}
+        actionIcon={<Plus className="mr-2 h-4 w-4" />}
+        actionMeta={
+          <div className="rounded-xl border border-[#063e8e]/15 bg-[#f8fbff] px-4 py-2 text-sm font-semibold text-[#163b73]">
+            Tổng số vai trò: {totalRoles}
+          </div>
+        }
+        onActionClick={handleCreateRole}
+        showFrame={false}
+      >
+        {isLoading && (
+          <div className="flex items-center justify-center py-10">
+            <Loader2 className="h-8 w-8 animate-spin text-[#063e8e]" />
+          </div>
+        )}
 
-      {/* Roles List */}
-      {!isLoading && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 max-lg:gap-3">
-          {roles.map((role) => (
-            <RoleCard
-              key={role.id}
-              role={role}
-              onEdit={handleEditRole}
-              onEditPermissions={handleEditPermissions}
-              onDelete={handleDeleteRole}
-            />
-          ))}
-        </div>
-      )}
+        {!isLoading && (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 max-lg:gap-3">
+            {roles.map((role) => (
+              <RoleCard
+                key={role.id}
+                role={role}
+                onEdit={handleEditRole}
+                onEditPermissions={handleEditPermissions}
+                onDelete={handleDeleteRole}
+              />
+            ))}
+          </div>
+        )}
 
-      {roles.length === 0 && !isLoading && !loadError && (
-        <div className="rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-10 text-center">
-          <p className="text-gray-500">Chưa có vai trò nào</p>
-        </div>
-      )}
+        {roles.length === 0 && !isLoading && !loadError && (
+          <div className="rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-10 text-center">
+            <p className="text-gray-500">
+              {search.trim() ? "Không tìm thấy vai trò phù hợp" : "Chưa có vai trò nào"}
+            </p>
+          </div>
+        )}
 
-      {/* Pagination */}
-      <AdminTablePagination
-        page={currentPage}
-        pageSize={10}
-        total={totalRoles}
-        onPageChange={setCurrentPage}
-        itemLabel="vai trò"
-        disabled={isLoading}
-      />
+        <AdminTablePagination
+          page={currentPage}
+          pageSize={10}
+          total={totalRoles}
+          onPageChange={setCurrentPage}
+          itemLabel="vai trò"
+          disabled={isLoading}
+        />
+      </AdminTableLayout>
 
       {/* Edit/Create Info Dialog */}
       <EditRoleDialog

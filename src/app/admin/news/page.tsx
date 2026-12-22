@@ -45,7 +45,6 @@ import {
 } from "@/lib/utils/post-status";
 import { usePageConfigOptions } from "../page-config/_components/use-page-config-options";
 import { AdminNewsTableLoading } from "./_components/admin-news-table-loading";
-import { PageConfigFilterCombobox } from "./_components/page-config-filter-combobox";
 import { formatDateTime, useDebouncedValue } from "./_components/utils";
 
 const POST_QUERY_KEY = "/api/v1.0/post";
@@ -318,11 +317,19 @@ export default function AdminNewsPage() {
               </SelectContent>
             </Select>
 
-            <PageConfigFilterCombobox
-              value={pageConfigFilter}
-              options={pageConfigOptions}
-              onChange={setPageConfigFilter}
-            />
+            <Select value={pageConfigFilter} onValueChange={setPageConfigFilter}>
+              <SelectTrigger className="w-full lg:w-[220px]">
+                <SelectValue placeholder="Tất cả trang" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả trang</SelectItem>
+                {pageConfigOptions.map((option) => (
+                  <SelectItem key={option.id} value={option.id}>
+                    {option.name} ({option.path})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="w-full lg:w-[180px]">

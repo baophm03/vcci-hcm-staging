@@ -14,14 +14,6 @@ export default function AdvertisementsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-xl font-semibold text-[#163b73]">Quản lý Quảng cáo</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Quản lý quảng cáo sidebar (vuông) và banner ngang trên trang chủ
-        </p>
-      </div>
-
       {/* Tabs */}
       <Tabs defaultValue="square" className="w-full">
         <TabsList className="grid w-full max-w-md grid-cols-2">
