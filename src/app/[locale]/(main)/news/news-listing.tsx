@@ -4,7 +4,6 @@ import { Link } from "@/i18n/navigation";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 import { LinkPagination } from "@/components/base/link-pagination";
-import { EventsCalendar } from "@/components/base/events-calendar";
 import FallbackImage from "@/components/shared/fallback-image";
 import SidebarAdvertisements from "@/components/shared/sidebar-advertisements";
 import SidebarSearchForm from "@/components/shared/sidebar-search-form";
@@ -233,8 +232,6 @@ export default async function NewsListing({ searchParams: searchParamsPromise }:
                 </Button>
               ) : null}
             </div>
-
-            <EventsCalendar compact className="xl:w-full xl:min-w-0" />
 
             <SidebarAdvertisements count={5} startIndex={0} />
           </aside>

@@ -180,7 +180,7 @@ export function NewsSkeleton() {
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.02fr)_minmax(320px,0.98fr)]">
-        <div className="aspect-[1.4/1] rounded-[16px] bg-slate-200" />
+        <div className="aspect-[16/9] rounded-[16px] bg-slate-200" />
         <div className="space-y-4">
           {Array.from({ length: 4 }).map((_, index) => (
             <div key={index} className="h-24 rounded-[12px] bg-slate-200" />

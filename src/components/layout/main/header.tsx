@@ -180,7 +180,7 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
                   href={item.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex size-[22px] items-center justify-center rounded-full bg-white text-[#2f57ff] transition hover:opacity-80"
+                  className="flex size-[22px] items-center justify-center rounded-full bg-white text-[#25439A] transition hover:opacity-80"
                 >
                   {item.icon}
                 </a>
@@ -273,7 +273,7 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
               <LanguageSwitcher variant="mobile" onSwitched={() => setToggleMenu(false)} />
             </div>
             <input
-              className="h-11 w-full shrink-0 rounded-md border border-slate-200 px-4 text-sm outline-none placeholder:text-slate-400 focus:border-[#2f57ff]"
+              className="h-11 w-full shrink-0 rounded-md border border-slate-200 px-4 text-sm outline-none placeholder:text-slate-400 focus:border-[#25439A]"
               type="text"
               placeholder={t("search")}
               onKeyDown={(e) => {
@@ -295,7 +295,7 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
                 >
                   <Link
                     href={item.url || "#"}
-                    className="block px-5 py-3 text-[15px] font-medium text-slate-700 transition hover:bg-slate-50 hover:text-[#2f57ff]"
+                    className="block px-5 py-3 text-[15px] font-medium text-slate-700 transition hover:bg-slate-50 hover:text-[#25439A]"
                     onClick={() => setToggleMenu(false)}
                   >
                     {item.name}
@@ -306,7 +306,7 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
                         <Link
                           key={child.id}
                           href={child.url || "#"}
-                          className="block py-2 text-sm text-slate-500 transition hover:text-[#2f57ff]"
+                          className="block py-2 text-sm text-slate-500 transition hover:text-[#25439A]"
                           onClick={() => setToggleMenu(false)}
                         >
                           {child.name}

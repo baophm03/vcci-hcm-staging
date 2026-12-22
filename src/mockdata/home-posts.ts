@@ -48,7 +48,7 @@ export type HomePostItem = {
  *
  * Categories đầy đủ để mọi section của trang chủ (Tin VCCI / Tin Kinh tế / Sự kiện /
  * Chính sách / Tin nổi bật / Liên kết nhanh / Đào tạo / Cơ hội kinh doanh /
- * Kết nối hội viên) đều có dữ liệu dự phòng.
+ * Hỗ trợ truyền thông) đều có dữ liệu dự phòng.
  */
 
 const CATEGORY_IDS = {
@@ -686,7 +686,7 @@ export const MOCK_HOME_POSTS: HomePostItem[] = [
       },
     ),
     categoryId: CATEGORY_IDS.ketNoiHoiVien,
-    categoryName: "Kết nối hội viên",
+    categoryName: "Hỗ trợ truyền thông",
     categorySlug: "ket-noi-hoi-vien",
     thumbnailUrl: MEMBER_IMAGE,
     publishedAt: "2026-03-20T08:00:00.000Z",
@@ -739,7 +739,7 @@ const CATEGORY_LABELS: Record<
     slug: "co-hoi-kinh-doanh",
   },
   ketNoiHoiVien: {
-    name: "Kết nối hội viên",
+    name: "Hỗ trợ truyền thông",
     slug: "ket-noi-hoi-vien",
   },
 };

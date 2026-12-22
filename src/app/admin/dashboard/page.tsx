@@ -21,7 +21,6 @@ import {
   useGetApiV10PostId,
 } from "@/api/vcci-news/endpoints/post";
 import { useGetApiV10File, useGetApiV10FileId } from "@/api/vcci-news/endpoints/file";
-import { useGetApiV10Video } from "@/api/vcci-news/endpoints/video";
 import { useGetApiV10Contact } from "@/api/vcci-news/endpoints/contact";
 import { useGetApiV10NewsletterSubscription } from "@/api/vcci-news/endpoints/newsletter-subscription";
 import { useGetApiV10HeaderConfigTree } from "@/api/vcci-news/endpoints/header-config";
@@ -119,12 +118,6 @@ export default function AdminDashboardPage() {
     sortField: "created_at",
     sortOrder: "desc",
   });
-  const videosQuery = useGetApiV10Video({
-    page: 1,
-    pageSize: 1,
-    sortField: "created_at",
-    sortOrder: "desc",
-  });
   const contactsQuery = useGetApiV10Contact({
     page: 1,
     pageSize: 6,
@@ -165,7 +158,6 @@ export default function AdminDashboardPage() {
 
   const postCount = extractCount(postsQuery.data);
   const fileCount = extractCount(filesQuery.data);
-  const videoCount = extractCount(videosQuery.data);
   const contactCount = extractCount(contactsQuery.data);
   const newsletterCount = extractCount(newsletterQuery.data);
   const bannerCount = extractCount(bannersQuery.data);
@@ -197,7 +189,6 @@ export default function AdminDashboardPage() {
   const isLoading =
     postsQuery.isLoading ||
     filesQuery.isLoading ||
-    videosQuery.isLoading ||
     contactsQuery.isLoading ||
     newsletterQuery.isLoading ||
     bannersQuery.isLoading;
@@ -211,8 +202,8 @@ export default function AdminDashboardPage() {
     return [
       {
         title: "Tài nguyên media",
-        value: String(fileCount + videoCount),
-        description: `${fileCount} ảnh, ${videoCount} video`,
+        value: String(fileCount),
+        description: `${fileCount} tệp media`,
         icon: ImageIcon,
         href: "/admin/media",
       },
@@ -238,7 +229,7 @@ export default function AdminDashboardPage() {
         href: "/admin/contact-management/newsletter-emails",
       },
     ];
-  }, [activeBanners, bannerCount, fileCount, headerConfigCount, newsletterCount, videoCount]);
+  }, [activeBanners, bannerCount, fileCount, headerConfigCount, newsletterCount]);
 
   const shortcuts = useMemo<DashboardShortcut[]>(
     () => [

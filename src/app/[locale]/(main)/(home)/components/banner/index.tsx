@@ -73,7 +73,7 @@ const fetchBannerItems = async (): Promise<BannerItemData[]> => {
 
 export function BannerSkeleton() {
   return (
-    <div className="flex h-[220px] w-full items-center justify-center bg-slate-100 sm:h-[320px] md:h-[430px] lg:h-[540px]">
+    <div className="flex aspect-[32/9] w-full items-center justify-center bg-slate-100">
       <Skeleton className="h-full w-full" />
     </div>
   );

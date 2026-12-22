@@ -3,7 +3,6 @@ import { postLanguageFilter } from "@/lib/i18n/localize";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { LinkPagination } from "@/components/base/link-pagination";
-import { EventsCalendar } from "@/components/base/events-calendar";
 import SidebarAdvertisements from "@/components/shared/sidebar-advertisements";
 import SidebarSearchForm from "@/components/shared/sidebar-search-form";
 import HeaderSubMenu from "@/components/base/header-sub-menu";
@@ -130,8 +129,6 @@ export default async function DocumentLibrary({
 
           <aside className="contents xl:order-2 xl:block xl:w-[320px] xl:space-y-5 xl:pt-0">
             <SidebarSearchForm pathname={pathname} defaultValue={keyword} className="xl:order-0" />
-
-            <EventsCalendar compact className="xl:w-full xl:min-w-0" />
 
             <SidebarAdvertisements count={3} startIndex={0} />
           </aside>

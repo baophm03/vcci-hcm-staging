@@ -46,7 +46,7 @@ const MenuItem = ({ title, link, items }: MenuItemProps) => {
     >
       <span className="relative z-10 whitespace-nowrap">{title}</span>
       <span
-        className={`absolute bottom-[11px] left-1/2 h-[2px] -translate-x-1/2 rounded-full bg-[#2f57ff] transition-all duration-200 ${
+        className={`absolute bottom-[11px] left-1/2 h-[2px] -translate-x-1/2 rounded-full bg-[#25439A] transition-all duration-200 ${
           isActive ? 'w-[44px]' : 'w-0 group-hover:w-[44px]'
         }`}
         aria-hidden="true"
@@ -89,8 +89,8 @@ const menuItemTriggerVariant = cva(
   cn(
     buttonVariants({ variant: 'ghost' }),
     'group relative inline-flex h-[58px] shrink-0 items-center whitespace-nowrap rounded-none bg-transparent px-[4px] py-0 text-[14px] font-semibold leading-none tracking-normal text-[#43506a] shadow-none transition',
-    'hover:bg-transparent hover:text-[#2f57ff]',
-    'aria-selected:bg-transparent aria-selected:text-[#2f57ff]',
+    'hover:bg-transparent hover:text-[#25439A]',
+    'aria-selected:bg-transparent aria-selected:text-[#25439A]',
     'focus-visible:ring-0 focus-visible:ring-offset-0'
   )
 )
@@ -107,8 +107,8 @@ const menuItemChildVariant = cva(
   {
     variants: {
       active: {
-        true: 'bg-[#eef3ff] text-[#2f57ff]',
-        false: 'text-slate-600 hover:bg-[#eef3ff] hover:text-[#2f57ff]'
+        true: 'bg-[#eef3ff] text-[#25439A]',
+        false: 'text-slate-600 hover:bg-[#eef3ff] hover:text-[#25439A]'
       }
     },
     defaultVariants: {

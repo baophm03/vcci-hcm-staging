@@ -17,7 +17,7 @@ export function ConnectionSwiper({ posts }: { posts: MemberConnectionPost[] }) {
       {posts.map((item) => (
         <SwiperSlide key={item.id}>
           <Link href={item.path} className={CONNECTION_CARD_LINK_CLASS}>
-            {renderConnectionCard(item, "aspect-[16/10] overflow-hidden xl:aspect-[1.25/1]")}
+            {renderConnectionCard(item, "aspect-[16/9] overflow-hidden")}
           </Link>
         </SwiperSlide>
       ))}

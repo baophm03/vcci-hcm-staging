@@ -1,6 +1,5 @@
 import { localizedName } from "@/lib/i18n/localize";
 import { useLocale } from "next-intl";
-import { EventsCalendar } from "@/components/base/events-calendar";
 import SidebarAdvertisements from "@/components/shared/sidebar-advertisements";
 import { PostDetailContent } from "@/components/shared/post-detail";
 import { findDisplayPageForPost } from "../helpers";
@@ -29,7 +28,6 @@ export default function NewsDetailPage({
           </main>
 
           <aside className="space-y-5 xl:pt-0">
-            <EventsCalendar compact className="xl:w-full xl:min-w-0" />
             <SidebarAdvertisements count={3} startIndex={0} />
           </aside>
         </div>

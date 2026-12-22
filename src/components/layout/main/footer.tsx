@@ -191,7 +191,11 @@ function Footer({ socials }: { socials: SocialLinkData[] }) {
             </h2>
             <div className="mt-2.5 h-[4px] w-[48px] rounded-full bg-[#f7b500]" />
 
-            <div className="mt-5">
+            <p className="mt-4 max-w-[350px] text-[13px] leading-5 text-white/75">
+              {t("subscribeDescription")}
+            </p>
+
+            <div className="mt-3">
               <div className="flex w-full max-w-[350px] gap-2">
                 <input
                   value={email}

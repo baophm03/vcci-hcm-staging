@@ -6,7 +6,7 @@ import { normalizePath, postPath } from "@/lib/utils/route-path";
 
 const SITE_URL = links.siteURL.replace(/\/+$/, "");
 
-const STATIC_ROUTE_PATHS = ["/news", "/video"];
+const STATIC_ROUTE_PATHS = ["/news"];
 
 const POSTS_PER_SITEMAP = 2000;
 const POST_PAGE_SIZE = 100;

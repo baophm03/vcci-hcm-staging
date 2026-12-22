@@ -19,7 +19,7 @@ const SECTION_LINK_FALLBACK = "/thong-tin-truyen-thong/thong-tin-chinh-sach-va-p
 
 const SECTION_PARAMS = {
   page: 1,
-  pageSize: 4,
+  pageSize: 3,
   sortField: "published_at",
   sortOrder: "desc",
   priorityFeatured: false,
@@ -111,7 +111,7 @@ export function PolicyAndLawsSkeleton() {
       </div>
 
       <div className="flex min-h-[270px] flex-1 flex-col gap-2.5">
-        {Array.from({ length: 4 }, (_, index) => (
+        {Array.from({ length: 3 }, (_, index) => (
           <div
             key={`policy-skeleton-${index}`}
             className={`flex min-h-[58px] gap-3 rounded-[16px] px-0.5 py-1 ${index === 0 ? "pt-0.5" : ""}`}
@@ -131,7 +131,7 @@ export function PolicyAndLawsSkeleton() {
 export async function PolicyAndLaws() {
   const t = await getTranslations("Home");
   const { posts, sectionLink } = await fetchPolicyAndLawsPosts(await getLocale());
-  const listSlots = Array.from({ length: 4 }, (_, index) => posts[index] ?? null);
+  const listSlots = Array.from({ length: 3 }, (_, index) => posts[index] ?? null);
 
   return (
     <section className="flex flex-1 flex-col">

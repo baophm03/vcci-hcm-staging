@@ -22,6 +22,7 @@
   },
   "Footer": {
     "subscribeTitle": "Subscribe to VCCI newsletter",
+    "subscribeDescription": "Updates on activities, training programs, events, and networking opportunities for the business community.",
     "emailPlaceholder": "Enter your email",
     "subscribe": "Subscribe to newsletter",
     "agreeTerms": "I agree to the email subscription terms",
@@ -55,35 +56,14 @@
       "chuyenDe": "Special Topics"
     },
     "upcomingEvents": "Upcoming events",
+    "trainingSchedule": "Training schedule",
     "event": "Event",
     "businessOpportunities": "Business opportunities",
     "policiesAndLaws": "Policies & laws",
-    "featuredMembers": "Featured members",
-    "memberConnection": "Member connection",
-    "videos": "Videos",
-    "noVideos": "No videos yet.",
+    "featuredMembers": "New members",
+    "memberConnection": "Media support",
     "partners": "Partners",
     "advertisement": "VCCI HCM advertisement"
-  },
-  "EventsCalendar": {
-    "title": "Event calendar",
-    "prevMonth": "Previous month",
-    "nextMonth": "Next month",
-    "loadingMonth": "Loading this month's data...",
-    "activities": "{count, plural, one {# activity} other {# activities}}",
-    "fee": "Fee: {value}",
-    "location": "Location: {value}",
-    "month": "{value}",
-    "registrationDeadline": "Registration deadline: {value}",
-    "weekDays": {
-      "sun": "Sun",
-      "mon": "Mon",
-      "tue": "Tue",
-      "wed": "Wed",
-      "thu": "Thu",
-      "fri": "Fri",
-      "sat": "Sat"
-    }
   },
   "NewsListing": {
     "title": "News",

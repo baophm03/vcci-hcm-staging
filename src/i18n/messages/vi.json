@@ -22,6 +22,7 @@
   },
   "Footer": {
     "subscribeTitle": "Đăng ký nhận thông tin VCCI",
+    "subscribeDescription": "Cập nhật các hoạt động, chương trình đào tạo, sự kiện và cơ hội kết nối dành cho cộng đồng doanh nghiệp.",
     "emailPlaceholder": "Nhập email của bạn",
     "subscribe": "Đăng ký nhận thông tin",
     "agreeTerms": "Đồng ý với Điều khoản nhận email",
@@ -55,35 +56,14 @@
       "chuyenDe": "Chuyên đề"
     },
     "upcomingEvents": "Sự kiện sắp diễn ra",
+    "trainingSchedule": "Lịch đào tạo",
     "event": "Sự kiện",
     "businessOpportunities": "Cơ hội kinh doanh",
     "policiesAndLaws": "Chính sách & pháp luật",
-    "featuredMembers": "Hội viên tiêu biểu",
-    "memberConnection": "Kết nối hội viên",
-    "videos": "Video",
-    "noVideos": "Chưa có video nào.",
+    "featuredMembers": "Hội viên mới",
+    "memberConnection": "Hỗ trợ truyền thông",
     "partners": "Đối tác",
     "advertisement": "Quảng cáo VCCI HCM"
-  },
-  "EventsCalendar": {
-    "title": "Lịch sự kiện",
-    "prevMonth": "Tháng trước",
-    "nextMonth": "Tháng sau",
-    "loadingMonth": "Đang tải dữ liệu tháng này...",
-    "activities": "{count} hoạt động",
-    "fee": "Chi phí: {value}",
-    "location": "Địa điểm: {value}",
-    "month": "THÁNG {value}",
-    "registrationDeadline": "Hạn đăng ký: {value}",
-    "weekDays": {
-      "sun": "CN",
-      "mon": "T2",
-      "tue": "T3",
-      "wed": "T4",
-      "thu": "T5",
-      "fri": "T6",
-      "sat": "T7"
-    }
   },
   "NewsListing": {
     "title": "Tin tức",

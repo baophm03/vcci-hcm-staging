@@ -231,7 +231,7 @@ export const headerConfigFallbackRows: HeaderConfig[] = [
   },
   {
     "id": "a37b8a02-e8b3-42ce-9225-6dae460fed99",
-    "name": "Kết nối hội viên",
+    "name": "Hỗ trợ truyền thông",
     "url": "/hoi-vien/ket-noi-hoi-vien",
     "created_at": "2026-05-14T04:54:26.127Z",
     "created_by": null,

@@ -13,14 +13,14 @@ export type FeaturedMemberItem = {
 };
 
 const MemberLogo = ({ member }: { member: FeaturedMemberItem }) => (
-  <div className="flex h-[210px] items-center justify-center overflow-hidden rounded-[14px] bg-white px-4 py-5">
-    <div className="flex h-full w-full max-w-[260px] items-center justify-center">
+  <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-[14px] bg-white p-4">
+    <div className="flex h-full w-full items-center justify-center">
       <Image
         src={member.image}
         alt={member.name}
         width={260}
-        height={180}
-        className="h-[180px] w-[260px] max-w-full object-contain"
+        height={260}
+        className="h-full w-full object-contain"
       />
     </div>
   </div>

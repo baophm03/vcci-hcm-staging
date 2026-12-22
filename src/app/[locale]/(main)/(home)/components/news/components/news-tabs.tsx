@@ -10,12 +10,8 @@ import { useMemo, useState } from "react";
 
 const tabs = [
   { id: "all", labelKey: "all" },
-  { id: "tin-vcci", labelKey: "tinVcci" },
-  { id: "tin-kinh-te", labelKey: "tinKinhTe" },
   { id: "chuyen-de", labelKey: "chuyenDe" },
 ] as const;
-
-const NEWS_SECTION_LINK_FALLBACK = "/hoat-dong/tin-tuc";
 
 export type NewsPostItem = {
   id: string;
@@ -61,16 +57,10 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
 
   const filteredItems = useMemo(() => {
     if (tab === "all") return allPosts;
-    if (tab === "tin-kinh-te") return tinKinhTePosts;
     if (tab === "chuyen-de") return chuyenDePosts;
-    return tinVcciPosts;
-  }, [allPosts, tinKinhTePosts, chuyenDePosts, tinVcciPosts, tab]);
+    return allPosts;
+  }, [allPosts, chuyenDePosts, tab]);
 
-  const overviewLink = useMemo(() => {
-    if (tab === "tin-kinh-te") return tinKinhTe.sectionLink ?? NEWS_SECTION_LINK_FALLBACK;
-    if (tab === "chuyen-de") return chuyenDe.sectionLink ?? NEWS_SECTION_LINK_FALLBACK;
-    return tinVcci.sectionLink ?? NEWS_SECTION_LINK_FALLBACK;
-  }, [tinVcci, tinKinhTe, chuyenDe, tab]);
   const featuredArticle = filteredItems[0] ?? allPosts[0];
   const listArticles = filteredItems.slice(1, 5);
 
@@ -103,7 +93,7 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
                 type="button"
                 onClick={() => setTab(item.id)}
                 className={`rounded-full px-5 py-2.5 text-[14px] font-semibold transition-all ${active
-                  ? "bg-[#1f5ba9] text-white shadow-[0_10px_20px_rgba(31,91,169,0.18)]"
+                  ? "bg-[#1f5ba9] text-white"
                   : "bg-[#f4f7fb] text-[#7f8eab] hover:bg-[#eaf0f8]"
                   }`}
               >
@@ -119,14 +109,14 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
           {featuredArticle ? (
             <Link
               href={featuredArticle.path}
-              className="group block cursor-pointer overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white shadow-[0_8px_24px_rgba(31,59,124,0.08)]"
+              className="group block cursor-pointer overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white"
             >
-              <div className="relative aspect-[1.4/1] overflow-hidden">
+              <div className="relative aspect-[16/9] overflow-hidden">
                 <Image
                   src={featuredArticle.thumbnail?.url ?? "/thumbnail.png"}
                   alt={featuredArticle.thumbnail?.alt || featuredArticle.title}
                   width={720}
-                  height={580}
+                  height={405}
                   className="h-full w-full object-cover"
                 />
                 <span className="absolute left-3 top-3 inline-flex rounded-full bg-[#f7b500] px-3 py-1 text-[12px] font-bold text-[#15357a]">
@@ -149,8 +139,8 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
               </div>
             </Link>
           ) : (
-            <div className="overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white shadow-[0_8px_24px_rgba(31,59,124,0.08)]">
-              <div className="aspect-[1.75/1] bg-[#eef3fb]" />
+            <div className="overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white">
+              <div className="aspect-[16/9] bg-[#eef3fb]" />
               <div className="space-y-2 p-3">
                 <div className="h-5 w-24 rounded bg-[#eef3fb]" />
                 <div className="h-6 w-5/6 rounded bg-[#eef3fb]" />
@@ -167,26 +157,26 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
                 <Link
                   key={news.id}
                   href={news.path}
-                  className="group flex cursor-pointer items-center gap-3 p-3.5 rounded-[16px] border border-[#dbe4f2] bg-white shadow-[0_8px_24px_rgba(31,59,124,0.08)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(31,59,124,0.12)]"
+                  className="group flex min-h-[104px] cursor-pointer items-center gap-4 p-3.5 rounded-[16px] border border-[#dbe4f2] bg-white transition-all"
                 >
-                  <div className="h-22 w-22 shrink-0 overflow-hidden rounded-md">
+                  <div className="aspect-[16/9] w-32 shrink-0 overflow-hidden rounded-md">
                     <Image
                       src={news.thumbnail?.url ?? "/thumbnail.png"}
                       alt={news.thumbnail?.alt || news.title}
                       width={160}
-                      height={160}
+                      height={90}
                       className="h-full w-full object-cover"
                     />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <h4 className="line-clamp-1 text-[15px] font-bold leading-[1.28] text-[#21408f] transition-colors duration-200 group-hover:text-[#f7b500]">
+                    <h4 className="line-clamp-1 text-[14px] font-bold leading-[1.28] text-[#21408f] transition-colors duration-200 group-hover:text-[#f7b500]">
                       {news.title}
                     </h4>
                     {(() => {
                       const textOnly = stripHtml(news.contentText || news.summary);
                       return textOnly.length > 10 ? (
-                        <p className="mt-1 line-clamp-1 text-[13px] leading-normal text-[#6c7b96]">
+                        <p className="mt-1 line-clamp-1 text-[12px] leading-normal text-[#6c7b96]">
                           {textOnly}
                         </p>
                       ) : null;
@@ -207,9 +197,9 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
               ) : (
                 <div
                   key={`news-placeholder-${index}`}
-                  className="flex flex-1 items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-4 py-2.5 shadow-[0_8px_24px_rgba(31,59,124,0.06)]"
+                  className="flex flex-1 items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-4 py-2.5"
                 >
-                  <div className="h-20 w-20 shrink-0 rounded-[14px] bg-[#eef3fb]" />
+                  <div className="aspect-[16/9] w-32 shrink-0 rounded-[14px] bg-[#eef3fb]" />
                   <div className="min-w-0 flex-1">
                     <div className="h-5 w-5/6 rounded bg-[#eef3fb]" />
                     <div className="mt-1 h-4 w-24 rounded bg-[#f4f7fb]" />
@@ -225,14 +215,14 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
         {featuredArticle ? (
           <Link
             href={featuredArticle.path}
-            className="group block cursor-pointer overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white shadow-[0_8px_24px_rgba(31,59,124,0.08)]"
+            className="group block cursor-pointer overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white"
           >
             <div className="relative aspect-[16/9] overflow-hidden">
               <Image
                 src={featuredArticle.thumbnail?.url ?? "/thumbnail.png"}
                 alt={featuredArticle.thumbnail?.alt || featuredArticle.title}
                 width={720}
-                height={580}
+                height={405}
                 className="h-full w-full object-cover"
               />
               <span className="absolute left-3 top-3 inline-flex rounded-full bg-[#f7b500] px-3 py-1 text-[12px] font-bold text-[#15357a]">
@@ -258,7 +248,7 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
             </div>
           </Link>
         ) : (
-          <div className="overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white shadow-[0_8px_24px_rgba(31,59,124,0.08)]">
+          <div className="overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white">
             <div className="aspect-[16/9] bg-[#eef3fb]" />
             <div className="space-y-2 p-3">
               <div className="h-5 w-24 rounded bg-[#eef3fb]" />
@@ -273,26 +263,26 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
               <Link
                 key={news.id}
                 href={news.path}
-                className="group flex cursor-pointer items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-3 py-3 shadow-[0_8px_24px_rgba(31,59,124,0.08)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(31,59,124,0.12)]"
+                className="group flex min-h-[96px] cursor-pointer items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-3 py-3 transition-all"
               >
-                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-md">
+                <div className="aspect-[16/9] w-28 shrink-0 overflow-hidden rounded-md">
                   <Image
                     src={news.thumbnail?.url ?? "/thumbnail.png"}
                     alt={news.thumbnail?.alt || news.title}
                     width={160}
-                    height={160}
+                    height={90}
                     className="h-full w-full object-cover"
                   />
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h4 className="line-clamp-1 text-[15px] font-bold leading-[1.28] text-[#21408f] transition-colors duration-200 group-hover:text-[#f7b500]">
+                  <h4 className="line-clamp-1 text-[14px] font-bold leading-[1.28] text-[#21408f] transition-colors duration-200 group-hover:text-[#f7b500]">
                     {news.title}
                   </h4>
                   {(() => {
                     const textOnly = stripHtml(news.contentText || news.summary);
                     return textOnly.length > 10 ? (
-                      <p className="mt-1 line-clamp-1 text-[13px] leading-normal text-[#6c7b96]">
+                      <p className="mt-1 line-clamp-1 text-[12px] leading-normal text-[#6c7b96]">
                         {textOnly}
                       </p>
                     ) : null;
@@ -315,9 +305,9 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
             ) : (
               <div
                 key={`news-placeholder-${index}`}
-                className="flex items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-4 py-2.5 shadow-[0_8px_24px_rgba(31,59,124,0.06)]"
+                className="flex items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-4 py-2.5"
               >
-                <div className="h-20 w-20 shrink-0 rounded-[14px] bg-[#eef3fb]" />
+                <div className="aspect-[16/9] w-28 shrink-0 rounded-[14px] bg-[#eef3fb]" />
                 <div className="min-w-0 flex-1">
                   <div className="h-5 w-5/6 rounded bg-[#eef3fb]" />
                   <div className="mt-2 h-3 w-24 rounded bg-[#f4f7fb]" />

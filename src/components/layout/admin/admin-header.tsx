@@ -28,7 +28,6 @@ const routeLabels: Record<string, string> = {
   '/admin/news': 'Quản lý bài viết',
   '/admin/tags': 'Quản lý tag tìm kiếm',
   '/admin/media': 'Quản lý ảnh',
-  '/admin/videos': 'Quản lý video',
   '/admin/advertisements': 'Quản lý quảng cáo',
   '/admin/contact-management': 'Quản lý liên hệ',
   '/admin/contact-management/newsletter-emails': 'Quản lý Email đăng ký nhận thông tin',

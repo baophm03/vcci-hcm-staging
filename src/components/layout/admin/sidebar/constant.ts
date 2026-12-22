@@ -12,7 +12,6 @@ import {
   Tags,
   UserCog,
   Shield,
-  Video,
   Handshake,
   Building2,
 } from "lucide-react";
@@ -79,11 +78,6 @@ export const ADMIN_NAVIGATION: NavItem[] = [
         name: "Quản lý tag tìm kiếm",
         href: "/admin/tags",
         icon: Tags,
-      },
-      {
-        name: "Quản lý video",
-        href: "/admin/videos",
-        icon: Video,
       },
       {
         name: "Quản lý Email đăng ký",

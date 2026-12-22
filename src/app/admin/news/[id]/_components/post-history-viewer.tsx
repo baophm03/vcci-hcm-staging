@@ -1,7 +1,7 @@
 "use client";
 
 import { type ComponentType, useMemo, useState } from "react";
-import { Clock, ChevronDown, ChevronUp, User, Plus, Pencil, Trash2, Loader2 } from "lucide-react";
+import { Clock, ChevronDown, ChevronUp, User, Plus, Pencil, Trash2, Loader2, AlertCircle } from "lucide-react";
 import { useGetApiV10PostIdHistory } from "@/api/vcci-news/endpoints/post";
 import type { PostHistoryItem, PostHistoryAction } from "@/api/vcci-news/types/post-history";
 import { cn } from "@/lib/utils";
@@ -91,7 +91,7 @@ function HistoryItem({ item }: { item: PostHistoryItem }) {
               {item.actor && (
                 <span className="text-sm text-gray-500">
                   bởi <span
-                  className="font-medium">{item.actor.full_name || item.actor.email}</span>
+                    className="font-medium">{item.actor.full_name || item.actor.email}</span>
                 </span>
               )}
             </div>

@@ -29,7 +29,7 @@ function AdItem({ item, fallbackSrc }: { item: Advertisement; fallbackSrc: strin
       className="block overflow-hidden rounded-[16px] shadow-[0_12px_28px_rgba(31,59,124,0.14)]"
       title={item.name}
     >
-      <div className="aspect-[16/10] overflow-hidden sm:aspect-[16/10] lg:aspect-[7/4] xl:aspect-[3/2]">
+      <div className="aspect-[3/2] overflow-hidden">
         <Image
           src={src}
           alt={item.alt || item.name}
@@ -52,7 +52,7 @@ function FallbackAdItem({ src }: { src: string }) {
       className="block overflow-hidden rounded-[16px] shadow-[0_12px_28px_rgba(31,59,124,0.14)]"
       title={t("advertisement")}
     >
-      <div className="aspect-[16/10] overflow-hidden sm:aspect-[16/10] lg:aspect-[7/4] xl:aspect-[3/2]">
+      <div className="aspect-[3/2] overflow-hidden">
         <Image
           src={src}
           alt={t("advertisement")}

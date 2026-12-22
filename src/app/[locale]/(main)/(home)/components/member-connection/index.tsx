@@ -3,6 +3,8 @@ import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 import type { RawPostWithContentAndThumbnail } from "@/api/vcci-news/types/post-raw";
+import dayjs from "dayjs";
+import Image from "next/image";
 import {
   resolvePostThumbnail,
 } from "@/lib/utils/post";
@@ -10,12 +12,11 @@ import { postPath } from "@/lib/utils/route-path";
 import { MOCK_HOME_POSTS } from "@/mockdata/home-posts";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { ConnectionSwiper } from "./components/connection-swiper";
-import { CONNECTION_CARD_LINK_CLASS, renderConnectionCard, type MemberConnectionPost } from "./components/connection-card";
+import type { MemberConnectionPost } from "./components/connection-card";
 
 const KET_NOI_HOI_VIEN_CATEGORY_ID = "a37b8a02-e8b3-42ce-9225-6dae460fed99";
 const SECTION_LINK_FALLBACK = "/hoi-vien/ket-noi-hoi-vien";
-const PAGE_SIZE = 2;
+const PAGE_SIZE = 3;
 
 const CONNECTION_POSTS_PARAMS = {
   page: 1,
@@ -96,7 +97,7 @@ const toConnectionPostsResult = (response: unknown, locale: string): {
 export function MemberConnectionSkeleton() {
   const t = useTranslations();
   return (
-    <aside className="w-full xl:w-[31%] xl:min-w-[320px]">
+    <aside className="min-w-0">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <h2 className="client-section-title uppercase text-[#24469c]">
@@ -106,12 +107,18 @@ export function MemberConnectionSkeleton() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {Array.from({ length: 2 }, (_, index) => (
+      <div className="flex flex-col gap-3">
+        {Array.from({ length: PAGE_SIZE }, (_, index) => (
           <div
             key={`member-connection-skeleton-${index}`}
-            className="h-[220px] animate-pulse rounded-[14px] bg-[#dde5f3]"
-          />
+            className="flex min-h-[104px] items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white p-2.5 shadow-[0_8px_24px_rgba(31,59,124,0.06)]"
+          >
+            <div className="aspect-[16/9] w-32 shrink-0 animate-pulse rounded-md bg-[#eef3fb]" />
+            <div className="min-w-0 flex-1">
+              <div className="h-5 w-5/6 animate-pulse rounded bg-[#eef3fb]" />
+              <div className="mt-2 h-4 w-24 animate-pulse rounded bg-[#f4f7fb]" />
+            </div>
+          </div>
         ))}
       </div>
     </aside>
@@ -124,7 +131,7 @@ export async function MemberConnection() {
   const { posts: connectionPosts, sectionLink } = toConnectionPostsResult(response, locale);
 
   return (
-    <aside className="w-full xl:w-[31%] xl:min-w-[320px]">
+    <aside className="min-w-0">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <h2 className="client-section-title uppercase text-[#24469c]">
@@ -141,27 +148,50 @@ export async function MemberConnection() {
         </Link>
       </div>
 
-      <div>
-        {connectionPosts.length > 0 ? (
-          <>
-            <div className="md:hidden xl:block">
-              <ConnectionSwiper posts={connectionPosts} />
-            </div>
+      {connectionPosts.length > 0 ? (
+        <div className="flex flex-col gap-3">
+          {connectionPosts.map((item) => (
+            <Link
+              key={item.id}
+              href={item.path}
+              className="group flex min-h-[104px] items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white p-2.5 shadow-[0_8px_24px_rgba(31,59,124,0.08)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(31,59,124,0.12)]"
+            >
+              <div className="aspect-[16/9] w-32 shrink-0 overflow-hidden rounded-md">
+                <Image
+                  src={item.thumbnail?.url ?? "/home/20-2048x1365.webp"}
+                  alt={item.thumbnail?.alt || item.title}
+                  width={160}
+                  height={90}
+                  className="h-full w-full object-cover"
+                />
+              </div>
 
-            <div className="hidden gap-4 md:grid md:grid-cols-2 xl:hidden">
-              {connectionPosts.map((item) => (
-                <Link key={item.id} href={item.path} className={CONNECTION_CARD_LINK_CLASS}>
-                  {renderConnectionCard(item, "aspect-[16/10] overflow-hidden")}
-                </Link>
-              ))}
-            </div>
-          </>
-        ) : (
-          <div className="rounded-[14px] bg-[#eef3fb] px-5 py-10 text-center text-sm text-[#7f8eab]">
-            {t("Common.noData")}
-          </div>
-        )}
-      </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="line-clamp-2 text-[15px] font-bold leading-[1.28] text-[#21408f] transition-colors duration-200 group-hover:text-[#f7b500]">
+                  {item.title}
+                </h3>
+                <div className="mt-1 flex items-center gap-2">
+                  {item.categoryName ? (
+                    <>
+                      <span className="text-[13px] font-medium text-[#e2a500]">
+                        {item.categoryName}
+                      </span>
+                      <span className="text-[13px] text-[#8a9bb6]">•</span>
+                    </>
+                  ) : null}
+                  <p className="text-[13px] text-[#8a9bb6]">
+                    {dayjs(item.publishedAt || item.createdAt).format("DD/MM/YYYY")}
+                  </p>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-[14px] bg-[#eef3fb] px-5 py-10 text-center text-sm text-[#7f8eab]">
+          {t("Common.noData")}
+        </div>
+      )}
     </aside>
   );
 }

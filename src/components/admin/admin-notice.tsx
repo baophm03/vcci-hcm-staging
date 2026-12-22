@@ -11,9 +11,8 @@ const TONE_CLASS: Record<AdminNoticeTone, string> = {
   neutral: "border-gray-200 bg-gray-100 text-gray-700",
 };
 
-interface AdminNoticeProps extends React.HTMLAttributes<HTMLDivElement> {
+interface AdminNoticeProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   tone?: AdminNoticeTone;
-  /** `inline` (mặc định) = notice lồng trong card/dialog/form (rounded-xl); `page` = banner cấp trang (rounded-2xl) */
   scope?: "inline" | "page";
   icon?: React.ReactNode;
   title?: React.ReactNode;
