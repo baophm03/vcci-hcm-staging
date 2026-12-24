@@ -2,18 +2,29 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { getApiV10Member } from "@/api/vcci-news/endpoints/member";
 import links from "@/links";
+import { ChevronRight } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { MembersSwiper } from "./components/members-swiper";
+
+const SECTION_LINK = "/hoi-vien/hoi-vien-moi";
 
 function FeaturedMembersShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <aside className="flex-1 rounded-[16px] bg-[#f7b500] p-4 shadow-[0_18px_34px_rgba(247,181,0,0.18)] md:p-5">
-      <div className="pb-10">
+      <div className="flex items-center justify-between gap-3 pb-10">
         <div>
           <h2 className="client-section-title uppercase text-[#20449a]">
             {title}
           </h2>
           <div className="mt-2.5 h-1 w-10 rounded-full bg-white" />
         </div>
+
+        <Link
+          href={SECTION_LINK}
+          className="text-[#20449a] transition-colors hover:text-white"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </Link>
       </div>
       {children}
     </aside>

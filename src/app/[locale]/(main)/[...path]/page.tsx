@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import NewsPage from "./templates/news-page";
+import { isEventPagePath } from "@/lib/utils/event-pages";
+import EventPage from "./templates/event-page";
 import NewsDetailPage from "./templates/news-detail-page";
 import InformationPage from "./templates/information-page";
 import { toAccessPath } from "@/lib/utils/route-path";
@@ -41,14 +43,16 @@ export default async function Page({ params, searchParams }: PageProps) {
     case "information":
       return (
         <InformationPage
+          title={route.pageConfig.name}
           post={route.post}
           headerItem={route.headerItem}
           headerItems={route.headerItems}
         />
       );
-    case "news":
+    case "news": {
+      const ListPage = isEventPagePath(route.pageConfig.path) ? EventPage : NewsPage;
       return (
-        <NewsPage
+        <ListPage
           key={route.pageConfig.id}
           page={route.pageConfig}
           headerItem={route.headerItem}
@@ -57,6 +61,7 @@ export default async function Page({ params, searchParams }: PageProps) {
           searchParams={await searchParams}
         />
       );
+    }
     case "designed":
       return route.designedPage.render({
         pageConfig: route.pageConfig,

@@ -4,11 +4,9 @@ import { normalizePostStatus } from "@/lib/utils/post-status";
 import { parseLegacyPostContent, parsePostContent } from "@/lib/utils/post-content";
 import links from "@/links";
 import {
-  ADMIN_NEWS_TYPE_OPTIONS,
   type AdminNewsFormValues,
   type AdminNewsItem,
   type AdminNewsPageConfigRef,
-  type AdminNewsType,
 } from "@/api/vcci-news/types/post";
 
 export const EMPTY_ADMIN_NEWS_FORM: AdminNewsFormValues = {
@@ -36,30 +34,6 @@ export const EMPTY_ADMIN_NEWS_FORM: AdminNewsFormValues = {
   event_dates: [],
   post_content: [],
 };
-
-export function resolveAdminNewsType(value?: string | null): AdminNewsType | undefined {
-  if (!value) return undefined;
-
-  const normalized = value.trim().toLowerCase();
-  const compact = normalized.replace(/[\s_-]+/g, "");
-
-  const direct = ADMIN_NEWS_TYPE_OPTIONS.find(
-    (option) => option.value === normalized || option.value === compact,
-  );
-
-  if (direct) return direct.value;
-
-  const aliases: Record<string, AdminNewsType> = {
-    news: "tintuc",
-    "tin tuc": "tintuc",
-    "tin tức": "tintuc",
-    pagepost: "baiviettrang",
-    "bai viet trang": "baiviettrang",
-    "bài viết trang": "baiviettrang",
-  };
-
-  return aliases[normalized] || aliases[compact];
-}
 
 export function cloneAdminNewsFormValues(item?: AdminNewsItem | null): AdminNewsFormValues {
   if (!item) {

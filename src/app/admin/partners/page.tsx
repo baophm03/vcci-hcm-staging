@@ -166,40 +166,40 @@ function PartnersManager() {
           isLoading={!ready}
           loadingRowCount={3}
           emptyText="Không có đối tác nào"
-          showIndex={{ page, pageSize: PAGE_SIZE }}
           columns={[
             {
               key: "media",
               header: "Hình ảnh",
               headerClassName: "w-[110px]",
               cellClassName: "w-[110px]",
+              align: "center",
               cell: (item) => {
                 const bannerPath = item.banner?.path;
                 const logoPath = item.logo?.path;
 
                 if (!bannerPath && !logoPath) {
                   return (
-                    <div className="flex h-12 w-20 items-center justify-center rounded-xl bg-[#063e8e]/10 text-[#063e8e]">
+                    <div className="mx-auto flex aspect-square w-14 items-center justify-center rounded-md bg-[#063e8e]/10 text-[#063e8e]">
                       <Building2 className="h-5 w-5" />
                     </div>
                   );
                 }
 
                 return (
-                  <div className="relative flex h-12 w-20 items-center justify-center overflow-hidden rounded-xl border border-[#063e8e]/10 bg-white p-1">
+                  <div className="mx-auto relative flex aspect-square w-14 items-center justify-center overflow-hidden rounded-md border border-[#063e8e]/10 bg-white p-1">
                     <Image
                       src={resolveCmsFileUrl(bannerPath ?? logoPath)}
                       alt={item.name}
-                      width={80}
-                      height={48}
+                      width={112}
+                      height={112}
                       className={
                         bannerPath
-                          ? "h-full w-full rounded-lg object-cover"
+                          ? "h-full w-full rounded-sm object-cover"
                           : "h-full w-full object-contain"
                       }
                     />
                     {bannerPath && logoPath ? (
-                      <span className="absolute left-1 top-1 flex h-5 w-5 items-center justify-center overflow-hidden rounded-lg bg-white/95 p-0.5 shadow-sm">
+                      <span className="absolute left-1 top-1 flex h-5 w-5 items-center justify-center overflow-hidden rounded-sm bg-white/95 p-0.5 shadow-sm">
                         <Image
                           src={resolveCmsFileUrl(logoPath)}
                           alt=""

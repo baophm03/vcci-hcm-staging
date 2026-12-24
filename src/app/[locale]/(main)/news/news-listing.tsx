@@ -124,7 +124,7 @@ export default async function NewsListing({ searchParams: searchParamsPromise }:
                         href={postPath(item.slug)}
                         className="group grid items-center gap-5 sm:grid-cols-[250px_minmax(0,1fr)]"
                       >
-                        <div className="relative aspect-[25/15] overflow-hidden rounded-md bg-[#edf1f5] sm:aspect-[5/3]">
+                        <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-[#edf1f5]">
                           <FallbackImage
                             src={getDynamicPostSeoImage(item)}
                             alt={item.title}

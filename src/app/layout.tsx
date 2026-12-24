@@ -20,13 +20,13 @@ export const metadata: Metadata = {
         url: `${links.siteURL}/thumbnail.png`,
         width: 1200,
         height: 630,
-        alt: 'VCCI HCM'
+        alt: 'VCCI-HCM'
       }
     ],
     locale: 'vi_VN',
     type: 'website'
   },
-  twitter: { card: 'summary_large_image', title: 'VCCI HCM', description: 'Tin tức và sự kiện từ VCCI HCM', creator: '@vcci_hcm' },
+  twitter: { card: 'summary_large_image', title: 'VCCI-HCM', description: 'Tin tức và sự kiện từ VCCI-HCM', creator: '@vcci_hcm' },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } }
 };
 

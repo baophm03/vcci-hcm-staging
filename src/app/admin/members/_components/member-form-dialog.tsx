@@ -142,13 +142,13 @@ function MemberFormDialogContent({
             <div className="space-y-2">
               <Label>Logo hội viên</Label>
               <div className="flex items-start gap-4">
-                <div className="flex h-24 w-36 items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#063e8e]/15 bg-[#f8fbff]">
+                <div className="flex aspect-square w-36 shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed border-[#063e8e]/15 bg-[#f8fbff]">
                   {form.logo_url ? (
                     <Image
                       src={form.logo_url}
                       alt={form.name || "Logo hội viên"}
-                      width={144}
-                      height={96}
+                      width={288}
+                      height={288}
                       className="h-full w-full object-contain p-2"
                     />
                   ) : (

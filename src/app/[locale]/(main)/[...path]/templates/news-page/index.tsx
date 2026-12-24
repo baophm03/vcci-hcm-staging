@@ -14,6 +14,7 @@ import {
   getDynamicPostSeoImage,
 } from "../helpers";
 import { postPath } from "@/lib/utils/route-path";
+import { EVENT_LISTINGS, buildEventFilters } from "./event-listing";
 import { readPageParam, readSearchParam } from "@/lib/utils/search-params";
 import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "../types";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
@@ -63,13 +64,23 @@ export default async function NewsPage({
   const page = readPageParam(searchParams.page);
   const keyword = readSearchParam(searchParams.q).trim();
 
+  const listing = EVENT_LISTINGS[pageConfig.path];
+  const sourcePageId = listing?.sourcePageId ?? pageConfig.id;
+
   const postsData = await getApiV10Post({
     page,
     pageSize: PAGE_SIZE,
-    sortField: "published_at",
+    sortField: listing?.pastOnly ? "started_at" : "published_at",
     sortOrder: "desc",
     priorityFeatured: false,
-    filters: `page_config.id==${pageConfig.id}${keyword ? `,title@=${keyword}` : ""},is_hidden==false,is_active==true,${postLanguageFilter(locale)}`,
+    filters: [
+      `page_config.id==${sourcePageId}`,
+      ...(keyword ? [`title@=${keyword}`] : []),
+      ...buildEventFilters(listing),
+      "is_hidden==false",
+      "is_active==true",
+      postLanguageFilter(locale),
+    ].join(","),
   }).catch(() => null);
 
   const responseData = postsData?.responseData;
@@ -101,8 +112,8 @@ export default async function NewsPage({
                   const description = getDynamicPostExcerpt(item);
                   const primaryPage = findDisplayPageForPost(item, pageConfig);
                   const tagIndex = pageIndexMap.get(primaryPage?.id ?? "") ?? index;
-                  const date = formatPostDate(
-                    item.published_at ?? item.published_at ?? item.created_at,
+                  const displayDate = formatPostDate(
+                    (listing ? item.started_at : null) ?? item.published_at ?? item.created_at,
                   );
 
                   return (
@@ -114,7 +125,7 @@ export default async function NewsPage({
                         href={postPath(item.slug)}
                         className="group grid items-center gap-5 sm:grid-cols-[250px_minmax(0,1fr)]"
                       >
-                        <div className="relative overflow-hidden rounded-md bg-[#edf1f5] aspect-[25/15] sm:aspect-[5/3]">
+                        <div className="relative overflow-hidden rounded-md bg-[#edf1f5] aspect-[3/2]">
                           <FallbackImage
                             src={getDynamicPostSeoImage(item)}
                             alt={item.title}
@@ -131,7 +142,7 @@ export default async function NewsPage({
                             >
                               {localizedName(primaryPage, locale) || pageConfig.name}
                             </span>
-                            {date ? <span className="text-[#9aa3ad]">{date}</span> : null}
+                            {displayDate ? <span className="text-[#9aa3ad]">{displayDate}</span> : null}
                           </div>
 
                           <h2 className="mt-3 line-clamp-2 text-[18px] font-bold leading-snug text-[#111827] transition-colors group-hover:text-[#144c9c]">
@@ -166,7 +177,11 @@ export default async function NewsPage({
           </main>
 
           <aside className="contents xl:order-2 xl:block xl:w-[320px] xl:space-y-5 xl:pt-0">
-            <SidebarSearchForm pathname={pathname} defaultValue={keyword} className="xl:order-0" />
+            <SidebarSearchForm
+              pathname={pathname}
+              defaultValue={keyword}
+              className="xl:order-0"
+            />
 
             <SidebarAdvertisements count={3} startIndex={0} />
           </aside>

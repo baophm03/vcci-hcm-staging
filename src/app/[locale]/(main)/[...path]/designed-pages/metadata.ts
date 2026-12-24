@@ -9,13 +9,43 @@ export const DESIGNED_PAGE_METADATA = {
     description:
       "Tổng hợp các ấn phẩm, báo cáo và ấn phẩm định kỳ do VCCI-HCM phát hành, cập nhật thông tin doanh nghiệp và thị trường.",
   },
+  "/bao-cao": {
+    title: "Báo cáo",
+    description:
+      "Các báo cáo do VCCI-HCM thực hiện và phát hành dành cho doanh nghiệp.",
+  },
+  "/policy-brief": {
+    title: "Policy brief",
+    description:
+      "Các bản tóm tắt chính sách (policy brief) của VCCI-HCM.",
+  },
+  "/hoi-vien-moi": {
+    title: "Hội viên mới",
+    description:
+      "Các doanh nghiệp mới gia nhập cộng đồng hội viên VCCI-HCM.",
+  },
+  "/hoi-vien-tieu-bieu": {
+    title: "Hội viên tiêu biểu",
+    description:
+      "Các doanh nghiệp hội viên tiêu biểu của VCCI-HCM.",
+  },
+  "/video": {
+    title: "Video",
+    description:
+      "Video hoạt động, sự kiện và chương trình đào tạo của VCCI-HCM.",
+  },
+  "/lien-he": {
+    title: "Liên hệ",
+    description:
+      "Địa chỉ, điện thoại, email của VCCI-HCM và các cơ sở.",
+  },
   "/thu-vien-tai-lieu": {
     title: "Thư viện tài liệu",
     description:
       "Thư viện tài liệu VCCI-HCM: tài liệu nghiên cứu, báo cáo thị trường, văn bản pháp lý và ấn phẩm hỗ trợ doanh nghiệp.",
   },
   "/ve-vcci-hcm": {
-    title: "Về VCCI HCM",
+    title: "Về VCCI-HCM",
     description:
       "Giới thiệu về Liên đoàn Thương mại và Công nghiệp Việt Nam - Chi nhánh khu vực TP.HCM: tầm nhìn, sứ mệnh, giá trị cốt lõi và lĩnh vực hoạt động.",
   },

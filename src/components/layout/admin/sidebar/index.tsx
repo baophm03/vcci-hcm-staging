@@ -194,7 +194,7 @@ export function AdminSidebar() {
           <Link
             href="/admin"
             onClick={handleMobileNavigate}
-            title={!isOpen ? "VCCI HCM - Trang quản trị website" : undefined}
+            title={!isOpen ? "VCCI-HCM - Trang quản trị website" : undefined}
             className={cn(
               "flex items-center rounded-xl transition-colors hover:bg-white/70",
               isOpen ? "gap-3 px-2.5 py-2" : "justify-center p-1.5"
@@ -203,7 +203,7 @@ export function AdminSidebar() {
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#063e8e]/10 bg-white">
               <Image
                 src={logo?.logo_url ? links.resolveImageUrl(logo.logo_url) : fallbackLogo}
-                alt={logo?.logo_name || "VCCI HCM"}
+                alt={logo?.logo_name || "VCCI-HCM"}
                 width={36}
                 height={36}
                 className="h-8 w-8 object-contain"
@@ -213,7 +213,7 @@ export function AdminSidebar() {
             {isOpen ? (
               <span className="min-w-0">
                 <span className="block truncate text-[13px] font-bold uppercase tracking-[0.16em] text-[#063e8e]">
-                  VCCI HCM
+                  VCCI-HCM
                 </span>
                 <span className="block truncate text-xs text-gray-500">
                   Trang quản trị website
@@ -245,7 +245,7 @@ export function AdminSidebar() {
 
         {/* Footer */}
         {isOpen ? (
-          <div className="px-4 pb-5 pt-3 text-center text-xs text-gray-500">© 2026 VCCI HCM</div>
+          <div className="px-4 pb-5 pt-3 text-center text-xs text-gray-500">© 2026 VCCI-HCM</div>
         ) : null}
       </div>
     </aside>

@@ -9,27 +9,31 @@ import { postPath } from "@/lib/utils/route-path";
 import { MOCK_HOME_POSTS } from "@/mockdata/home-posts";
 import { NewsTabs, type NewsPostItem, type NewsTabResult } from "./components/news-tabs";
 
-const NEWS_SECTION_LINK_FALLBACK = "/hoat-dong/tin-tuc";
+const NEWS_SECTION_LINK_FALLBACK = "/thong-tin-truyen-thong/tin-vcci";
 const NEWS_PAGE_SIZE = 6;
 
 const NEWS_CATEGORY_IDS = {
   tinVcci: "b89b2ba6-a699-47cb-87e4-0643aea549a9",
-  tinKinhTe: "755106b6-1aca-47dc-9a9c-d434736c33a1",
-  chuyenDe: "8e7090e5-bfc3-4128-81a5-37ec78c33bad",
+  // Trang do BE `pnpm pages:restructure` tạo, id cố định theo đường dẫn
+  doiNgoai: "872db656-0785-5f3f-850e-f674051e9662",
 } as const;
 
 const NEWS_CATEGORY_ALIASES = {
   tinVcci: ["Tin VCCI", "tin-vcci"],
-  tinKinhTe: ["Tin Kinh tế", "tin-kinh-te"],
-  chuyenDe: ["Chuyên đề", "chuyen-de"],
+  doiNgoai: ["Đối ngoại, tiếp đoàn", "doi-ngoai-tiep-doan"],
 } as const;
 
 type NewsCategoryKey = keyof typeof NEWS_CATEGORY_IDS;
 
 type RawNewsPost = RawPostWithContentAndThumbnail;
 
-const toNewsPostItem = (post: RawNewsPost, locale: string): NewsPostItem => {
+const toNewsPostItem = (post: RawNewsPost, categoryId: string, locale: string): NewsPostItem => {
   const title = String(post.title ?? "").trim();
+  // Tab đối ngoại: nhãn là trang của tab, không phải trang đầu tiên bài được gắn
+  const labelPage =
+    (categoryId === NEWS_CATEGORY_IDS.doiNgoai
+      ? post.page_configs?.find((item) => item?.id === categoryId)
+      : undefined) ?? post.page_configs?.[0];
 
   return {
     id: String(post.id ?? ""),
@@ -44,7 +48,7 @@ const toNewsPostItem = (post: RawNewsPost, locale: string): NewsPostItem => {
     ),
     createdAt: String(post.created_at ?? ""),
     publishedAt: String(post.published_at ?? post.published_at ?? post.created_at ?? ""),
-    categoryName: localizedName(post.page_configs?.[0], locale),
+    categoryName: localizedName(labelPage, locale),
     thumbnail: { url: resolvePostThumbnail(post), alt: title },
   };
 };
@@ -130,7 +134,7 @@ const toNewsTabResult = (
   }
 
   return {
-    posts: rows.map((post) => toNewsPostItem(post, locale)),
+    posts: rows.map((post) => toNewsPostItem(post, categoryId, locale)),
     sectionLink: resolveSectionLink(rows, categoryId, aliases),
   };
 };
@@ -159,13 +163,12 @@ const fetchNewsTab = async (key: NewsCategoryKey, locale: string) => {
 
 export async function News() {
   const locale = await getLocale();
-  const [tinVcci, tinKinhTe, chuyenDe] = await Promise.all([
+  const [tinVcci, doiNgoai] = await Promise.all([
     fetchNewsTab("tinVcci", locale),
-    fetchNewsTab("tinKinhTe", locale),
-    fetchNewsTab("chuyenDe", locale),
+    fetchNewsTab("doiNgoai", locale),
   ]);
 
-  return <NewsTabs tinVcci={tinVcci} tinKinhTe={tinKinhTe} chuyenDe={chuyenDe} />;
+  return <NewsTabs tinVcci={tinVcci} doiNgoai={doiNgoai} />;
 }
 
 export function NewsSkeleton() {
@@ -180,7 +183,7 @@ export function NewsSkeleton() {
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.02fr)_minmax(320px,0.98fr)]">
-        <div className="aspect-[16/9] rounded-[16px] bg-slate-200" />
+        <div className="aspect-[3/2] rounded-[16px] bg-slate-200" />
         <div className="space-y-4">
           {Array.from({ length: 4 }).map((_, index) => (
             <div key={index} className="h-24 rounded-[12px] bg-slate-200" />

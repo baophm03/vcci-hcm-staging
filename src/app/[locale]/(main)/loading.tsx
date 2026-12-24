@@ -1,6 +1,9 @@
+import { ScrollToTopOnNavigate } from "@/components/shared/scroll-to-top-on-navigate";
+
 export default function Loading() {
   return (
     <div className="min-h-screen bg-white">
+      <ScrollToTopOnNavigate />
       <div className="container mx-auto animate-pulse px-4 py-4 sm:px-6 lg:px-10 lg:pb-6">
         <div className="mb-8">
           <div className="h-9 w-72 max-w-full rounded bg-slate-200" />
@@ -10,7 +13,7 @@ export default function Loading() {
           <div className="min-w-0 flex-1 space-y-9">
             {Array.from({ length: 4 }).map((_, index) => (
               <div key={index} className="grid gap-5 sm:grid-cols-[250px_minmax(0,1fr)]">
-                <div className="aspect-[5/3] rounded-md bg-slate-200" />
+                <div className="aspect-[3/2] rounded-md bg-slate-200" />
                 <div className="space-y-3">
                   <div className="h-4 w-32 rounded bg-slate-100" />
                   <div className="h-5 w-full rounded bg-slate-200" />

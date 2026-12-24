@@ -61,7 +61,7 @@ export function AuthShell({
                   <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-[#063e8e]/15 bg-white shadow-sm">
                     <Image
                       src={logoSrc}
-                      alt={logoData?.logo_name || "VCCI HCM"}
+                      alt={logoData?.logo_name || "VCCI-HCM"}
                       width={48}
                       height={48}
                       className="h-12 w-12 object-contain"
@@ -119,7 +119,7 @@ export function AuthShell({
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#063e8e]/10 bg-[#f8fbff]">
                   <Image
                     src={logoSrc}
-                    alt={logoData?.logo_name || "VCCI HCM"}
+                    alt={logoData?.logo_name || "VCCI-HCM"}
                     width={36}
                     height={36}
                     className="h-9 w-9 object-contain"

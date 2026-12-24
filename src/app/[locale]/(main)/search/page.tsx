@@ -53,13 +53,13 @@ function SearchResultItem({ item, index, locale }: { item: DynamicPostItem; inde
         href={postPath(item.slug)}
         className="group grid gap-5 sm:grid-cols-[250px_minmax(0,1fr)]"
       >
-        <div className="overflow-hidden rounded-md bg-[#edf1f5]">
+        <div className="aspect-[3/2] self-start overflow-hidden rounded-md bg-[#edf1f5]">
           <Image
             src={getDynamicPostSeoImage(item)}
             alt={item.title}
             width={520}
-            height={360}
-            className="h-[170px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] sm:h-[150px]"
+            height={347}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         </div>
 

@@ -91,7 +91,7 @@ export function PageConfigFormDialog({
                 className="text-red-600">*</span>
               </Label>
               <div className="flex items-center">
-                <span className="rounded-l-xl border border-r-0 border-[#063e8e]/15 bg-[#f8fbff] px-3 py-2 font-mono text-sm text-gray-500">
+                <span className="flex h-10 shrink-0 items-center rounded-l-lg border border-r-0 border-[#063e8e]/15 bg-[#f8fbff] px-3 font-mono text-sm text-gray-500 shadow-sm">
                   /
                 </span>
                 <Input

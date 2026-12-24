@@ -191,7 +191,7 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
       </div>
 
       <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-20 w-full max-w-[1460px] items-center justify-between gap-10 px-6 xl:px-8">
+        <div className="mx-auto flex h-20 w-full max-w-[1460px] items-center justify-between gap-6 px-6 xl:gap-10 xl:px-8">
           <Link
             href="/"
             className="flex w-[136px] shrink-0 items-center xl:w-[152px]"
@@ -206,12 +206,12 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
             />
           </Link>
 
-          <div className="hidden min-w-0 flex-1 justify-end pl-6 lg:flex xl:pl-10">
+          <div className="hidden min-w-0 flex-1 justify-end lg:flex">
             <nav
               className="header-menu-scroll min-w-0 max-w-full overflow-x-auto overflow-y-hidden"
               onWheel={handleDesktopMenuWheel}
             >
-              <div className="flex w-max min-w-full items-center justify-end gap-4 whitespace-nowrap pr-1 xl:gap-6">
+              <div className="flex w-max min-w-full items-center justify-end gap-3 whitespace-nowrap pr-1 xl:gap-4 2xl:gap-6">
                 {menuItems.map((item) => (
                   <MenuItem
                     key={item.id}

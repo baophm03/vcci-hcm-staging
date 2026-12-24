@@ -37,7 +37,7 @@ export default function NoPermissionPage() {
 
       {/* Footer */}
       <div className="border-t border-[#063e8e]/10 bg-white/50 px-6 py-4 text-center">
-        <p className="text-sm text-gray-500">© 2026 VCCI HCM</p>
+        <p className="text-sm text-gray-500">© 2026 VCCI-HCM</p>
       </div>
     </div>
   );

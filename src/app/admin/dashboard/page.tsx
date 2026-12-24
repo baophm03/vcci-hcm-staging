@@ -1,577 +1,233 @@
 "use client";
 
 import Link from "next/link";
-import dayjs from "dayjs";
-import {
-  ArrowRight,
-  FolderTree,
-  Globe,
-  Image as ImageIcon,
-  LayoutTemplate,
-  Mail,
-  Newspaper,
-  Sparkles,
-} from "lucide-react";
-import Image from "next/image";
-import { Badge } from "@/components/ui/badge";
+import { Clock3, Mail, MessageSquare, Newspaper, Plus, type LucideIcon } from "lucide-react";
+import { useGetApiV10DashboardOverview } from "@/api/vcci-news/endpoints/dashboard";
+import type { DashboardOverview } from "@/api/vcci-news/models/dashboardOverview";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  useGetApiV10Post,
-  useGetApiV10PostId,
-} from "@/api/vcci-news/endpoints/post";
-import { useGetApiV10File, useGetApiV10FileId } from "@/api/vcci-news/endpoints/file";
-import { useGetApiV10Contact } from "@/api/vcci-news/endpoints/contact";
-import { useGetApiV10NewsletterSubscription } from "@/api/vcci-news/endpoints/newsletter-subscription";
-import { useGetApiV10HeaderConfigTree } from "@/api/vcci-news/endpoints/header-config";
-import { useGetApiV10Banner } from "@/api/vcci-news/endpoints/banner";
-import { useGetApiV10SiteInformation } from "@/api/vcci-news/endpoints/site-information";
-import { resolveCmsFileUrl, toAdminMediaItem } from "@/lib/utils/file";
-import type { AdminMediaItem } from "@/mockdata/admin-news";
-import { ComponentType, useMemo } from "react";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { usePermission } from "@/hooks/usePermission";
+import { cn } from "@/lib/utils";
+import { formatDateTime } from "../news/_components/utils";
+import { DashboardList, DashboardSection, PostList } from "./_components/dashboard-section";
+import { MonthlyPostsChart } from "./_components/monthly-posts-chart";
 
-function formatDateTime(value: string) {
-  if (!value) return "—";
-  return dayjs(value).format("DD/MM/YYYY HH:mm");
-}
+const CONTACT_PATH = "/admin/contact-management/contact-requests";
+const NEWSLETTER_PATH = "/admin/contact-management/newsletter-emails";
+const APPROVAL_PATH = "/admin/post-approval";
 
-function extractRows(responseData: unknown): any[] {
-  if (!responseData || typeof responseData !== "object") return [];
-  const rows = (responseData as { rows?: unknown }).rows;
-  return Array.isArray(rows) ? rows : [];
-}
+const formatNumber = (value: number) => value.toLocaleString("vi-VN");
 
-function extractCount(queryData: unknown): number {
-  const responseData = (queryData as { responseData?: unknown } | undefined)?.responseData;
-  if (!responseData || typeof responseData !== "object") return 0;
-  const count = Number((responseData as { count?: unknown }).count);
-  return Number.isFinite(count) ? count : extractRows(responseData).length;
-}
-
-type DashboardMetric = {
-  title: string;
-  value: string;
-  description: string;
-  icon: ComponentType<{ className?: string }>;
+interface StatItem {
+  label: string;
+  value: number;
+  note: string;
   href: string;
-};
-
-type DashboardShortcut = {
-  title: string;
-  description: string;
-  href: string;
-  icon: ComponentType<{ className?: string }>;
-};
-
-type ActivityItem = {
-  id: string;
-  title: string;
-  description: string;
-  time: string;
-  badge: string;
-  href: string;
-};
-
-interface SpotlightPostItem {
-  id: string;
-  title: string;
-  thumbnail_id?: string | null;
-  updated_at?: string | null;
-  created_at?: string | null;
+  icon: LucideIcon;
+  /** Có việc cần xử lý -> làm nổi bật */
+  needsAction?: boolean;
 }
 
-function SpotlightThumbnail({ fileId }: { fileId?: string | null }) {
-  const { data } = useGetApiV10FileId(fileId ?? "", {
-    query: { enabled: Boolean(fileId) },
-  });
-  const file = (data as any)?.responseData ?? (data as any)?.data?.responseData;
-  const url = file?.path ? resolveCmsFileUrl(file.path) : null;
-
-  if (!url) {
-    return (
-      <div className="flex h-full items-center justify-center text-[#063e8e]">
-        <Newspaper className="h-5 w-5" />
-      </div>
+function getStats({ posts, pending_posts, contacts, newsletter }: DashboardOverview): StatItem[] {
+  const stats: StatItem[] = [];
+  if (posts) {
+    stats.push(
+      {
+        label: "Bài đã xuất bản",
+        value: posts.published,
+        note: `${formatNumber(posts.draft)} bản nháp · ${formatNumber(posts.rejected)} bị từ chối`,
+        href: "/admin/news",
+        icon: Newspaper,
+      },
+      {
+        label: "Bài chờ duyệt",
+        value: posts.pending,
+        note: posts.pending > 0 ? "Cần duyệt hoặc từ chối" : "Không có bài nào đang chờ",
+        href: pending_posts ? APPROVAL_PATH : "/admin/news?status=pending",
+        icon: Clock3,
+        needsAction: posts.pending > 0,
+      },
     );
   }
+  if (contacts) {
+    stats.push({
+      label: "Liên hệ trong 7 ngày",
+      value: contacts.last_7_days,
+      note: `Tổng ${formatNumber(contacts.total)} đơn liên hệ`,
+      href: CONTACT_PATH,
+      icon: MessageSquare,
+    });
+  }
+  if (newsletter) {
+    stats.push({
+      label: "Email đăng ký chưa xem",
+      value: newsletter.unseen,
+      note: `Tổng ${formatNumber(newsletter.total)} email nhận tin`,
+      href: NEWSLETTER_PATH,
+      icon: Mail,
+      needsAction: newsletter.unseen > 0,
+    });
+  }
+  return stats;
+}
 
-  return <Image
-    src={url}
-    alt={file?.original ?? "thumbnail"}
-    fill
-    className="object-cover"
-    unoptimized
-  />;
+function getContentSummary({ members, partners, advertisements, files }: DashboardOverview) {
+  const visible = (item: { active: number; total: number }) =>
+    `${formatNumber(item.active)}/${formatNumber(item.total)} đang hiển thị`;
+
+  return [
+    members && { label: "Hội viên", value: visible(members), href: "/admin/members" },
+    partners && { label: "Đối tác", value: visible(partners), href: "/admin/partners" },
+    advertisements && { label: "Quảng cáo", value: visible(advertisements), href: "/admin/advertisements" },
+    files && { label: "Thư viện ảnh", value: `${formatNumber(files.total)} tệp`, href: "/admin/media" },
+  ].filter((item) => item !== null);
+}
+
+function StatCard({ label, value, note, href, icon: Icon, needsAction }: StatItem) {
+  return (
+    <Link href={href} className="block rounded-2xl">
+      <Card className="flex h-full items-start justify-between gap-3 p-4 transition sm:p-5 hover:border-[#063e8e]/30 hover:shadow-md">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-gray-500">{label}</p>
+          <p
+            className={cn(
+              "mt-1.5 text-2xl font-semibold tabular-nums text-[#163b73]",
+              needsAction && "text-[#c7760d]",
+            )}
+          >
+            {formatNumber(value)}
+          </p>
+          <p className="mt-1 text-xs text-gray-500">{note}</p>
+        </div>
+        <Icon className={cn("hidden h-5 w-5 shrink-0 text-[#063e8e] sm:block", needsAction && "text-[#c7760d]")} />
+      </Card>
+    </Link>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="space-y-5" role="status" aria-label="Đang tải tổng quan">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <Skeleton key={index} className="h-28 rounded-2xl" />
+        ))}
+      </div>
+      <div className="grid gap-5 xl:grid-cols-3">
+        <Skeleton className="h-96 rounded-2xl xl:col-span-2" />
+        <Skeleton className="h-96 rounded-2xl" />
+      </div>
+    </div>
+  );
 }
 
 export default function AdminDashboardPage() {
-  const postsQuery = useGetApiV10Post({
-    page: 1,
-    pageSize: 6,
-    sortField: "updated_at",
-    sortOrder: "desc",
-    includeUnpublished: true,
-  });
-  const filesQuery = useGetApiV10File({
-    page: 1,
-    pageSize: 6,
-    sortField: "created_at",
-    sortOrder: "desc",
-  });
-  const contactsQuery = useGetApiV10Contact({
-    page: 1,
-    pageSize: 6,
-    sortField: "created_at",
-    sortOrder: "desc",
-  });
-  const newsletterQuery = useGetApiV10NewsletterSubscription({
-    page: 1,
-    pageSize: 1,
-    sortField: "created_at",
-    sortOrder: "desc",
-  });
-  const headerConfigTreeQuery = useGetApiV10HeaderConfigTree();
-  const bannersQuery = useGetApiV10Banner({
-    page: 1,
-    pageSize: 200,
-    sortField: "created_at",
-    sortOrder: "desc",
-  });
-  const siteInfoQuery = useGetApiV10SiteInformation();
+  const canCreatePost = usePermission("POSTS", "CREATE");
+  const { data, isLoading, isFetching, refetch } = useGetApiV10DashboardOverview();
+  const overview = data?.responseData;
 
-  const newsItems = useMemo(
-    () => extractRows((postsQuery.data as any)?.responseData),
-    [postsQuery.data],
-  );
-  const mediaItems = useMemo<AdminMediaItem[]>(
-    () => extractRows((filesQuery.data as any)?.responseData).map(toAdminMediaItem),
-    [filesQuery.data],
-  );
-  const contactRequests = useMemo(
-    () => extractRows((contactsQuery.data as any)?.responseData),
-    [contactsQuery.data],
-  );
-  const banners = useMemo(
-    () => extractRows((bannersQuery.data as any)?.responseData),
-    [bannersQuery.data],
-  );
+  if (isLoading) return <DashboardSkeleton />;
 
-  const postCount = extractCount(postsQuery.data);
-  const fileCount = extractCount(filesQuery.data);
-  const contactCount = extractCount(contactsQuery.data);
-  const newsletterCount = extractCount(newsletterQuery.data);
-  const bannerCount = extractCount(bannersQuery.data);
-
-  const headerConfigTree = useMemo(
-    () => {
-      const raw = (headerConfigTreeQuery.data as any)?.responseData;
-      return Array.isArray(raw) ? raw : [];
-    },
-    [headerConfigTreeQuery.data],
-  );
-
-  const headerConfigCount = useMemo(() => {
-    const walk = (nodes: any[]): number =>
-      nodes.reduce(
-        (total, node) => total + 1 + walk(Array.isArray(node?.children) ? node.children : []),
-        0,
-      );
-    return walk(headerConfigTree);
-  }, [headerConfigTree]);
-
-  const siteInfo = useMemo(
-    () =>
-      (siteInfoQuery.data as any)?.responseData ??
-      (siteInfoQuery.data as any)?.data?.responseData,
-    [siteInfoQuery.data],
-  );
-
-  const isLoading =
-    postsQuery.isLoading ||
-    filesQuery.isLoading ||
-    contactsQuery.isLoading ||
-    newsletterQuery.isLoading ||
-    bannersQuery.isLoading;
-
-  const activeBanners = useMemo(
-    () => banners.filter((item: any) => item?.status === "ACTIVE" || item?.status === 1),
-    [banners],
-  );
-
-  const metrics = useMemo<DashboardMetric[]>(() => {
-    return [
-      {
-        title: "Tài nguyên media",
-        value: String(fileCount),
-        description: `${fileCount} tệp media`,
-        icon: ImageIcon,
-        href: "/admin/media",
-      },
-      {
-        title: "Banner",
-        value: String(activeBanners.length),
-        description: `đang hoạt động / tổng ${bannerCount} banner`,
-        icon: Globe,
-        href: "/admin/base-config",
-      },
-      {
-        title: "Danh mục menu header",
-        value: String(headerConfigCount),
-        description: `${headerConfigCount} mục điều hướng`,
-        icon: FolderTree,
-        href: "/admin/header-config",
-      },
-      {
-        title: "Email nhận tin",
-        value: String(newsletterCount),
-        description: `${newsletterCount} email đăng ký nhận thông tin`,
-        icon: Mail,
-        href: "/admin/contact-management/newsletter-emails",
-      },
-    ];
-  }, [activeBanners, bannerCount, fileCount, headerConfigCount, newsletterCount]);
-
-  const shortcuts = useMemo<DashboardShortcut[]>(
-    () => [
-      {
-        title: "Cấu hình chung",
-        description: "Logo, banner, chi nhánh liên hệ và mạng xã hội",
-        href: "/admin/base-config",
-        icon: Globe,
-      },
-      {
-        title: "Cấu hình danh mục",
-        description: "Menu header và bài viết theo danh mục",
-        href: "/admin/header-config",
-        icon: FolderTree,
-      },
-      {
-        title: "Quản lý bài viết",
-        description: "Tin tức, bài viết trang và nội dung xuất bản",
-        href: "/admin/news",
-        icon: LayoutTemplate,
-      },
-      {
-        title: "Quản lý liên hệ",
-        description: "Email nhận tin, đơn liên hệ và đăng ký hội viên",
-        href: "/admin/contact-management/newsletter-emails",
-        icon: Mail,
-      },
-    ],
-    [],
-  );
-
-  const recentActivities = useMemo<ActivityItem[]>(() => {
-    const items: ActivityItem[] = [
-      ...newsItems.map((item: any) => ({
-        id: `news-${item.id}`,
-        title: item.title ?? "",
-        description: "Cập nhật trong Quản lý bài viết",
-        time: item.updated_at || item.created_at || "",
-        badge: "Bài viết",
-        href: "/admin/news",
-      })),
-      ...mediaItems.map((item) => ({
-        id: `media-${item.id}`,
-        title: item.name,
-        description: "Cập nhật trong kho ảnh website",
-        time: item.updated_at,
-        badge: "Ảnh",
-        href: "/admin/media",
-      })),
-      ...contactRequests.map((item: any) => ({
-        id: `contact-${item.id}`,
-        title: item.fullname ?? "",
-        description: item.title ?? "Đơn liên hệ từ website",
-        time: item.created_at ?? "",
-        badge: "Liên hệ",
-        href: "/admin/contact-management/contact-requests",
-      })),
-    ];
-
-    return items
-      .filter((item) => item.id)
-      .sort((left, right) => dayjs(right.time).valueOf() - dayjs(left.time).valueOf())
-      .slice(0, 6);
-  }, [contactRequests, mediaItems, newsItems]);
-
-  const spotlightNews = useMemo<SpotlightPostItem[]>(
-    () =>
-      newsItems.slice(0, 3).map((item: any) => ({
-        id: String(item?.id ?? ""),
-        title: item?.title ?? "",
-        thumbnail_id: item?.thumbnail_id ?? null,
-        updated_at: item?.updated_at ?? null,
-        created_at: item?.created_at ?? null,
-      })),
-    [newsItems],
-  );
-
-  if (isLoading) {
+  if (!overview) {
     return (
-      <div className="grid gap-5 lg:grid-cols-4">
-        {Array.from({ length: 8 }).map((_, index) => (
-          <div
-            key={`dashboard-loading-${index}`}
-            className="h-40 animate-pulse rounded-2xl border border-[#063e8e]/15 bg-white shadow-sm"
-          />
-        ))}
-      </div>
+      <Card className="flex flex-col items-center gap-4 p-10 text-center">
+        <p className="text-sm text-gray-500">Không tải được dữ liệu tổng quan.</p>
+        <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>
+          {isFetching ? "Đang tải..." : "Thử lại"}
+        </Button>
+      </Card>
+    );
+  }
+
+  const { posts, pending_posts: pendingPosts, contacts } = overview;
+  const stats = getStats(overview);
+  const contentSummary = getContentSummary(overview);
+  const hasPending = Boolean(pendingPosts?.length);
+  const hasMain = Boolean(posts) || hasPending;
+  const hasAside = Boolean(posts || contacts);
+
+  if (stats.length === 0 && contentSummary.length === 0 && !pendingPosts) {
+    return (
+      <Card className="p-10 text-center text-sm text-gray-500">
+        Tài khoản của bạn chưa có quyền xem dữ liệu nào trên trang tổng quan.
+      </Card>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <section className="grid gap-5 xl:grid-cols-[1.35fr_0.65fr]">
-        <Card className="overflow-hidden bg-[linear-gradient(135deg,#ffffff_0%,#f5f9ff_55%,#ebf3ff_100%)] shadow-md">
-          <CardContent className="flex h-full flex-col p-6 sm:p-7">
-            <div className="space-y-3">
-              <Badge variant="secondary" className="uppercase tracking-[0.18em]">
-                <Sparkles className="h-3.5 w-3.5" />
-                Tổng quan hệ thống
-              </Badge>
-              <div>
-                <h2 className="text-3xl font-semibold text-[#163b73]">Dashboard quản trị VCCI News</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500">
-                  Theo dõi nhanh nội dung, tài nguyên media, cấu hình website và các biểu mẫu từ
-                  người dùng ngay trên một màn hình tổng hợp.
-                </p>
-              </div>
-            </div>
+    <div className="space-y-5">
+      {canCreatePost ? (
+        <div className="flex justify-end">
+          <Button asChild>
+            <Link href={`/admin/news/new?returnTo=${encodeURIComponent("/admin/dashboard")}`}>
+              <Plus className="h-4 w-4" />
+              Viết bài mới
+            </Link>
+          </Button>
+        </div>
+      ) : null}
 
-            <div className="mt-auto grid gap-3 pt-6 sm:grid-cols-2">
-              <Link
-                href="/admin/news"
-                className="rounded-xl border border-[#063e8e]/10 bg-white/90 p-4 transition hover:border-[#063e8e]/30 hover:shadow-sm"
-              >
-                <div className="text-xs uppercase tracking-[0.16em] text-gray-400">Xuất bản</div>
-                <div className="mt-2 text-2xl font-semibold text-[#163b73]">{postCount}</div>
-                <div className="mt-1 text-sm text-gray-500">bài viết đang quản lý</div>
-              </Link>
-              <Link
-                href="/admin/contact-management/contact-requests"
-                className="rounded-xl border border-[#063e8e]/10 bg-white/90 p-4 transition hover:border-[#063e8e]/30 hover:shadow-sm"
-              >
-                <div className="text-xs uppercase tracking-[0.16em] text-gray-400">Phản hồi</div>
-                <div className="mt-2 text-2xl font-semibold text-[#163b73]">{contactCount}</div>
-                <div className="mt-1 text-sm text-gray-500">đơn đang cần theo dõi</div>
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
+      {stats.length > 0 ? (
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          {stats.map((stat) => (
+            <StatCard key={stat.label} {...stat} />
+          ))}
+        </div>
+      ) : null}
 
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle>Thông tin website</CardTitle>
-            <CardDescription className="text-gray-500">
-              Tóm tắt nhận diện và cấu hình chung đang hiển thị.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-4">
-              <div className="text-xs uppercase tracking-[0.14em] text-gray-400">Website</div>
-              <div className="mt-2 text-lg font-semibold text-[#163b73]">
-                {siteInfo?.website_name || "Chưa cấu hình"}
-              </div>
-              <div className="mt-1 truncate text-sm text-gray-500">
-                {siteInfo?.website_link || "—"}
-              </div>
-            </div>
+      <div className={cn("grid items-start gap-5", hasMain && hasAside && "xl:grid-cols-3")}>
+        {hasMain ? (
+          <div className="min-w-0 space-y-5 xl:col-span-2">
+            {pendingPosts && hasPending ? (
+              <DashboardSection title="Bài chờ duyệt" href={APPROVAL_PATH} linkLabel="Đến trang duyệt">
+                <PostList posts={pendingPosts} href={APPROVAL_PATH} emptyText="" />
+              </DashboardSection>
+            ) : null}
+            {posts ? (
+              <DashboardSection title="Bài viết cập nhật gần đây" href="/admin/news">
+                <PostList posts={posts.recent} emptyText="Chưa có bài viết nào." />
+              </DashboardSection>
+            ) : null}
+          </div>
+        ) : null}
 
-            <div className="rounded-xl border border-[#063e8e]/10 bg-white p-4">
-              <div className="text-xs uppercase tracking-[0.14em] text-gray-400">Liên hệ</div>
-              <div className="mt-2 text-lg font-semibold text-[#163b73]">
-                {siteInfo?.hotline || "Chưa cấu hình hotline"}
-              </div>
-              <div className="mt-1 text-sm text-gray-500">
-                {siteInfo?.email || siteInfo?.address || "—"}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </section>
-
-      <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-        {metrics.map((metric) => (
-          <Link key={metric.title} href={metric.href}>
-            <Card className="h-full transition hover:border-[#063e8e]/30 hover:shadow-md">
-              <CardContent className="flex h-full flex-col justify-between gap-5 p-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="text-sm font-medium text-gray-500">{metric.title}</div>
-                    <div className="mt-3 text-2xl font-semibold text-[#163b73] tabular-nums sm:text-3xl">{metric.value}</div>
-                  </div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edf4ff] text-[#063e8e]">
-                    <metric.icon className="h-5 w-5" />
-                  </div>
+        {hasAside ? (
+          <div className="min-w-0 space-y-5">
+            {posts ? (
+              <DashboardSection title="Bài xuất bản theo tháng">
+                <div className="px-5 pb-4">
+                  <MonthlyPostsChart data={posts.published_by_month} />
                 </div>
-                <div className="text-sm leading-6 text-gray-500">{metric.description}</div>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
-      </section>
+              </DashboardSection>
+            ) : null}
+            {contacts ? (
+              <DashboardSection title="Liên hệ mới nhất" href={CONTACT_PATH}>
+                <DashboardList
+                  emptyText="Chưa có đơn liên hệ nào."
+                  items={contacts.recent.map((contact) => ({
+                    id: contact.id,
+                    title: contact.fullname,
+                    meta: [contact.title, formatDateTime(contact.created_at)].filter(Boolean).join(" · "),
+                    href: CONTACT_PATH,
+                  }))}
+                />
+              </DashboardSection>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
 
-      <section className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
-        <Card>
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <CardTitle>Hoạt động gần đây</CardTitle>
-                <CardDescription className="text-gray-500">
-                  Các cập nhật mới nhất từ bài viết, kho ảnh và biểu mẫu liên hệ.
-                </CardDescription>
-              </div>
-              <Badge variant="outline">
-                {recentActivities.length} mục
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {recentActivities.length === 0 ? (
-              <div className="rounded-xl border border-[#063e8e]/10 bg-white p-6 text-center text-sm text-gray-500">
-                Không có dữ liệu hoạt động
-              </div>
-            ) : (
-              recentActivities.map((item) => (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  className="flex items-start justify-between gap-4 rounded-xl border border-[#063e8e]/10 bg-white p-4 transition hover:bg-[#f8fbff]"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline">
-                        {item.badge}
-                      </Badge>
-                      <span className="text-xs text-gray-400">{formatDateTime(item.time)}</span>
-                    </div>
-                    <div className="mt-2 line-clamp-1 text-sm font-semibold text-[#163b73]">
-                      {item.title || "—"}
-                    </div>
-                    <div className="mt-1 line-clamp-2 text-sm text-gray-500">{item.description}</div>
-                  </div>
-                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-gray-400" />
-                </Link>
-              ))
-            )}
-          </CardContent>
+      {contentSummary.length > 0 ? (
+        <Card className="flex flex-wrap gap-x-8 gap-y-3 px-5 py-4">
+          {contentSummary.map((item) => (
+            <Link key={item.label} href={item.href} className="group text-sm">
+              <span className="font-medium text-[#163b73] group-hover:underline">{item.label}</span>
+              <span className="ml-2 tabular-nums text-gray-500">{item.value}</span>
+            </Link>
+          ))}
         </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle>Lối tắt quản trị</CardTitle>
-            <CardDescription className="text-gray-500">
-              Truy cập nhanh vào các module quan trọng trong admin.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
-            {shortcuts.map((item) => (
-              <Link
-                key={item.title}
-                href={item.href}
-                className="rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-4 transition hover:border-[#063e8e]/30 hover:bg-white"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#063e8e] shadow-sm">
-                  <item.icon className="h-5 w-5" />
-                </div>
-                <div className="mt-4 text-sm font-semibold text-[#163b73]">{item.title}</div>
-                <div className="mt-1 text-sm leading-6 text-gray-500">{item.description}</div>
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-      </section>
-
-      <section className="grid gap-5 xl:grid-cols-[1fr_0.9fr]">
-        <Card>
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <CardTitle>Nội dung nổi bật</CardTitle>
-                <CardDescription className="text-gray-500">
-                  Các bài viết mới nhất đang được quản lý trong admin.
-                </CardDescription>
-              </div>
-              <Button asChild variant="outline">
-                <Link href="/admin/news">Xem tất cả</Link>
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {spotlightNews.length === 0 ? (
-              <div className="rounded-xl border border-[#063e8e]/10 bg-white p-6 text-center text-sm text-gray-500">
-                Không có dữ liệu bài viết
-              </div>
-            ) : (
-              spotlightNews.map((item) => (
-                <Link
-                  key={item.id}
-                  href={`/admin/news/${item.id}`}
-                  className="flex gap-4 rounded-xl border border-[#063e8e]/10 bg-white p-4 transition hover:bg-[#f8fbff]"
-                >
-                  <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-[#edf4ff]">
-                    <SpotlightThumbnail fileId={item.thumbnail_id} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="line-clamp-2 text-sm font-semibold text-[#163b73]">
-                      {item.title || "—"}
-                    </div>
-                    <div className="mt-2 text-xs text-gray-400">
-                      {formatDateTime(item.updated_at || item.created_at || "")}
-                    </div>
-                  </div>
-                </Link>
-              ))
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <CardTitle>Kho ảnh website</CardTitle>
-                <CardDescription className="text-gray-500">
-                  Ảnh mới nhất trong thư viện media.
-                </CardDescription>
-              </div>
-              <div className="flex items-center gap-2">
-                <Badge variant="outline">
-                  {fileCount} ảnh
-                </Badge>
-                <Button asChild variant="outline">
-                  <Link href="/admin/media">Xem tất cả</Link>
-                </Button>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-3 gap-3">
-              {mediaItems.length === 0 ? (
-                <div className="col-span-3 rounded-xl border border-[#063e8e]/10 bg-white py-10 text-center text-sm text-gray-500">
-                  Không có dữ liệu ảnh
-                </div>
-              ) : (
-                mediaItems.slice(0, 6).map((item) => (
-                  <Link
-                    key={item.id}
-                    href="/admin/media"
-                    className="relative aspect-square overflow-hidden rounded-xl bg-[#edf4ff]"
-                  >
-                    <Image
-                      src={item.url}
-                      alt={item.alt || item.name}
-                      fill
-                      className="object-cover transition hover:scale-105"
-                    />
-                  </Link>
-                ))
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </section>
+      ) : null}
     </div>
   );
 }

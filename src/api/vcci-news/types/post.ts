@@ -1,21 +1,8 @@
 import type { UserSummary } from "./user";
 import type { PostStatus } from "@/api/vcci-news/models/postStatus";
 
-export const ADMIN_NEWS_TYPE_OPTIONS = [
-  { value: "tintuc", label: "Tin tức" },
-  { value: "baiviettrang", label: "Bài viết trang" },
-] as const;
-
-export type AdminNewsType = (typeof ADMIN_NEWS_TYPE_OPTIONS)[number]["value"];
-
-export const ADMIN_NEWS_TYPE_LABELS: Record<AdminNewsType, string> =
-  ADMIN_NEWS_TYPE_OPTIONS.reduce(
-    (result, option) => {
-      result[option.value] = option.label;
-      return result;
-    },
-    {} as Record<AdminNewsType, string>,
-  );
+/** "baiviettrang" = bài cũ type "page" trong DB; admin không còn cho chọn, chỉ giữ nguyên khi sửa. */
+export type AdminNewsType = "tintuc" | "baiviettrang";
 
 export interface AdminMediaItem {
   id: string;

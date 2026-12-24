@@ -15,7 +15,7 @@ import { Link } from "@/i18n/navigation";
 
 const CATEGORY_ID = "cc448be9-b9ea-46a8-aa7b-0584803330e8";
 
-const SECTION_LINK_FALLBACK = "/thong-tin-truyen-thong/thong-tin-chinh-sach-va-phap-luat";
+const SECTION_LINK = "/thong-tin-truyen-thong/thong-tin-chinh-sach-va-phap-luat";
 
 const SECTION_PARAMS = {
   page: 1,
@@ -51,13 +51,8 @@ const toPolicyAndLawsItem = (post: RawPost): PolicyAndLawsItem => {
   };
 };
 
-const resolveSectionLink = (posts: RawPost[]) => {
-  return posts[0]?.page_configs?.find((pageConfig) => pageConfig?.path)?.path || SECTION_LINK_FALLBACK;
-};
-
 const fetchPolicyAndLawsPosts = async (locale: string): Promise<{
   posts: PolicyAndLawsItem[];
-  sectionLink: string;
 }> => {
   try {
     const response = await getApiV10Post(withPostLanguage(SECTION_PARAMS, locale));
@@ -68,7 +63,6 @@ const fetchPolicyAndLawsPosts = async (locale: string): Promise<{
 
     return {
       posts: rows.map(toPolicyAndLawsItem),
-      sectionLink: resolveSectionLink(rows),
     };
   } catch (error) {
     console.warn(
@@ -88,10 +82,6 @@ const fetchPolicyAndLawsPosts = async (locale: string): Promise<{
         createdAt: item.createdAt,
         publishedAt: item.publishedAt,
       })),
-      sectionLink:
-        mockPosts[0]?.page_configs.find(
-          (pageConfig) => pageConfig.id === CATEGORY_ID,
-        )?.path ?? SECTION_LINK_FALLBACK,
     };
   }
 };
@@ -130,7 +120,7 @@ export function PolicyAndLawsSkeleton() {
 
 export async function PolicyAndLaws() {
   const t = await getTranslations("Home");
-  const { posts, sectionLink } = await fetchPolicyAndLawsPosts(await getLocale());
+  const { posts } = await fetchPolicyAndLawsPosts(await getLocale());
   const listSlots = Array.from({ length: 3 }, (_, index) => posts[index] ?? null);
 
   return (
@@ -144,7 +134,7 @@ export async function PolicyAndLaws() {
         </div>
 
         <Link
-          href={sectionLink}
+          href={SECTION_LINK}
           className="text-[#24469c] transition-colors hover:text-[#1b55a1]"
         >
           <ChevronRight className="h-5 w-5" />

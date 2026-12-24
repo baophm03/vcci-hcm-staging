@@ -22,6 +22,10 @@ export const toPagePath = (value?: string | null) => {
   return lastSegment ? `/${lastSegment}` : "";
 };
 
+/** Khớp đúng đường dẫn hoặc trang con; `/su-kien-doi-tac` không tính là con của `/su-kien`. */
+export const isPathActive = (pathname: string, link: string) =>
+  pathname === link || pathname.startsWith(`${link}/`);
+
 export const postPath = (slug?: string | null, fallback = "#") => {
   const trimmed = (slug ?? "").trim();
   return trimmed ? `/${trimmed}` : fallback;

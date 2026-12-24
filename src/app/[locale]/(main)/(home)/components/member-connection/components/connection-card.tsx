@@ -13,14 +13,14 @@ export type MemberConnectionPost = {
   thumbnail: { url: string; alt: string } | null;
 };
 
-export const renderConnectionCard = (item: MemberConnectionPost, aspectClass = "aspect-[16/9] overflow-hidden") => (
+export const renderConnectionCard = (item: MemberConnectionPost, aspectClass = "aspect-[3/2] overflow-hidden") => (
   <>
     <div className={aspectClass}>
       <Image
         src={item.thumbnail?.url ?? MEMBER_CONNECTION_FALLBACK_IMAGE}
         alt={item.thumbnail?.alt || item.title}
         width={520}
-        height={293}
+        height={347}
         className="h-full w-full object-cover object-[center_80%]"
       />
     </div>

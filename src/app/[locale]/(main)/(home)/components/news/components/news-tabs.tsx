@@ -10,7 +10,7 @@ import { useMemo, useState } from "react";
 
 const tabs = [
   { id: "all", labelKey: "all" },
-  { id: "chuyen-de", labelKey: "chuyenDe" },
+  { id: "doi-ngoai", labelKey: "doiNgoai" },
 ] as const;
 
 export type NewsPostItem = {
@@ -29,37 +29,21 @@ export type NewsTabResult = { posts: NewsPostItem[]; sectionLink: string };
 
 type NewsTabsProps = {
   tinVcci: NewsTabResult;
-  tinKinhTe: NewsTabResult;
-  chuyenDe: NewsTabResult;
+  doiNgoai: NewsTabResult;
 };
 
-const uniquePosts = (items: NewsPostItem[]) => {
-  const seen = new Set<string>();
-  return items.filter((item) => {
-    if (!item.id || seen.has(item.id)) return false;
-    seen.add(item.id);
-    return true;
-  });
-};
-
-export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
+export function NewsTabs({ tinVcci, doiNgoai }: NewsTabsProps) {
   const t = useTranslations("Home");
   const [tab, setTab] = useState("all");
 
-  const tinVcciPosts = tinVcci.posts;
-  const tinKinhTePosts = tinKinhTe.posts;
-  const chuyenDePosts = chuyenDe.posts;
-
-  const allPosts = useMemo(
-    () => uniquePosts([...tinVcciPosts, ...tinKinhTePosts, ...chuyenDePosts]),
-    [tinVcciPosts, tinKinhTePosts, chuyenDePosts],
-  );
+  const allPosts = tinVcci.posts;
+  const doiNgoaiPosts = doiNgoai.posts;
 
   const filteredItems = useMemo(() => {
     if (tab === "all") return allPosts;
-    if (tab === "chuyen-de") return chuyenDePosts;
+    if (tab === "doi-ngoai") return doiNgoaiPosts;
     return allPosts;
-  }, [allPosts, chuyenDePosts, tab]);
+  }, [allPosts, doiNgoaiPosts, tab]);
 
   const featuredArticle = filteredItems[0] ?? allPosts[0];
   const listArticles = filteredItems.slice(1, 5);
@@ -111,12 +95,12 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
               href={featuredArticle.path}
               className="group block cursor-pointer overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white"
             >
-              <div className="relative aspect-[16/9] overflow-hidden">
+              <div className="relative aspect-[3/2] overflow-hidden">
                 <Image
                   src={featuredArticle.thumbnail?.url ?? "/thumbnail.png"}
                   alt={featuredArticle.thumbnail?.alt || featuredArticle.title}
                   width={720}
-                  height={405}
+                  height={480}
                   className="h-full w-full object-cover"
                 />
                 <span className="absolute left-3 top-3 inline-flex rounded-full bg-[#f7b500] px-3 py-1 text-[12px] font-bold text-[#15357a]">
@@ -140,7 +124,7 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
             </Link>
           ) : (
             <div className="overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white">
-              <div className="aspect-[16/9] bg-[#eef3fb]" />
+              <div className="aspect-[3/2] bg-[#eef3fb]" />
               <div className="space-y-2 p-3">
                 <div className="h-5 w-24 rounded bg-[#eef3fb]" />
                 <div className="h-6 w-5/6 rounded bg-[#eef3fb]" />
@@ -159,12 +143,12 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
                   href={news.path}
                   className="group flex min-h-[104px] cursor-pointer items-center gap-4 p-3.5 rounded-[16px] border border-[#dbe4f2] bg-white transition-all"
                 >
-                  <div className="aspect-[16/9] w-32 shrink-0 overflow-hidden rounded-md">
+                  <div className="aspect-square w-20 shrink-0 overflow-hidden rounded-md">
                     <Image
                       src={news.thumbnail?.url ?? "/thumbnail.png"}
                       alt={news.thumbnail?.alt || news.title}
                       width={160}
-                      height={90}
+                      height={160}
                       className="h-full w-full object-cover"
                     />
                   </div>
@@ -199,7 +183,7 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
                   key={`news-placeholder-${index}`}
                   className="flex flex-1 items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-4 py-2.5"
                 >
-                  <div className="aspect-[16/9] w-32 shrink-0 rounded-[14px] bg-[#eef3fb]" />
+                  <div className="aspect-square w-20 shrink-0 rounded-[14px] bg-[#eef3fb]" />
                   <div className="min-w-0 flex-1">
                     <div className="h-5 w-5/6 rounded bg-[#eef3fb]" />
                     <div className="mt-1 h-4 w-24 rounded bg-[#f4f7fb]" />
@@ -217,12 +201,12 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
             href={featuredArticle.path}
             className="group block cursor-pointer overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white"
           >
-            <div className="relative aspect-[16/9] overflow-hidden">
+            <div className="relative aspect-[3/2] overflow-hidden">
               <Image
                 src={featuredArticle.thumbnail?.url ?? "/thumbnail.png"}
                 alt={featuredArticle.thumbnail?.alt || featuredArticle.title}
                 width={720}
-                height={405}
+                height={480}
                 className="h-full w-full object-cover"
               />
               <span className="absolute left-3 top-3 inline-flex rounded-full bg-[#f7b500] px-3 py-1 text-[12px] font-bold text-[#15357a]">
@@ -249,7 +233,7 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
           </Link>
         ) : (
           <div className="overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white">
-            <div className="aspect-[16/9] bg-[#eef3fb]" />
+            <div className="aspect-[3/2] bg-[#eef3fb]" />
             <div className="space-y-2 p-3">
               <div className="h-5 w-24 rounded bg-[#eef3fb]" />
               <div className="h-6 w-5/6 rounded bg-[#eef3fb]" />
@@ -265,12 +249,12 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
                 href={news.path}
                 className="group flex min-h-[96px] cursor-pointer items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-3 py-3 transition-all"
               >
-                <div className="aspect-[16/9] w-28 shrink-0 overflow-hidden rounded-md">
+                <div className="aspect-square w-20 shrink-0 overflow-hidden rounded-md">
                   <Image
                     src={news.thumbnail?.url ?? "/thumbnail.png"}
                     alt={news.thumbnail?.alt || news.title}
                     width={160}
-                    height={90}
+                    height={160}
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -307,7 +291,7 @@ export function NewsTabs({ tinVcci, tinKinhTe, chuyenDe }: NewsTabsProps) {
                 key={`news-placeholder-${index}`}
                 className="flex items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-4 py-2.5"
               >
-                <div className="aspect-[16/9] w-28 shrink-0 rounded-[14px] bg-[#eef3fb]" />
+                <div className="aspect-square w-20 shrink-0 rounded-[14px] bg-[#eef3fb]" />
                 <div className="min-w-0 flex-1">
                   <div className="h-5 w-5/6 rounded bg-[#eef3fb]" />
                   <div className="mt-2 h-3 w-24 rounded bg-[#f4f7fb]" />

@@ -338,12 +338,12 @@ export default async function AboutVcciHcm({ post, headerItem, headerItems }: Ab
                     href={item.path}
                     className="group overflow-hidden rounded-[22px] bg-white shadow-[0_18px_38px_rgba(28,52,120,0.16)] transition-transform hover:-translate-y-1"
                   >
-                    <div className="relative aspect-[1.28] overflow-hidden">
+                    <div className="relative aspect-[3/2] overflow-hidden">
                       <Image
                         src={item.thumbnailUrl}
                         alt={item.thumbnailAlt}
                         width={720}
-                        height={520}
+                        height={480}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                       />
                       <div className="absolute inset-0 bg-linear-to-t from-[#1d2f56]/90 via-[#1d2f56]/28 to-transparent" />

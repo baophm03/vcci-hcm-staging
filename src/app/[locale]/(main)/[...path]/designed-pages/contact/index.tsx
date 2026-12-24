@@ -32,7 +32,7 @@ export default function Contact({ headerItem, headerItems }: ContactProps) {
                     <p>Liên đoàn Thương mại và Công nghiệp Việt Nam - Chi nhánh khu vực Thành phố Hồ Chí Minh (VCCI-HCM)</p>
                     <div className="flex items-start gap-3">
                       <MapPin className="mt-1 h-4 w-4 shrink-0 text-[#2450b5]" />
-                      <span>Phòng 103, Lầu 1, Tòa nhà VCCI HCM, 171 Võ Thị Sáu, P. Xuân Hòa, TP. HCM</span>
+                      <span>Phòng 103, Lầu 1, Tòa nhà VCCI-HCM, 171 Võ Thị Sáu, P. Xuân Hòa, TP. HCM</span>
                     </div>
                     <div className="flex items-start gap-3">
                       <Phone className="mt-1 h-4 w-4 shrink-0 text-[#2450b5]" />

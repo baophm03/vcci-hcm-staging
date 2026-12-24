@@ -12,7 +12,7 @@ import {
   resolveDynamicPostImage,
   mapPost,
 } from "../../templates/helpers";
-import { postPath } from "@/lib/utils/route-path";
+import { postPath, toPagePath } from "@/lib/utils/route-path";
 import { readPageParam, readSearchParam } from "@/lib/utils/search-params";
 import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "../../templates/types";
 
@@ -26,6 +26,13 @@ type DocumentLibraryProps = {
 };
 
 const PAGE_SIZE = 8;
+
+/** Mục Ấn phẩm chia 3 nhóm, mỗi nhóm là 1 trang để admin gắn bài vào đúng nhóm */
+const PUBLICATION_TABS = [
+  { path: "/an-pham", href: "/thong-tin-truyen-thong/an-pham", vi: "Ấn phẩm", en: "Publications" },
+  { path: "/bao-cao", href: "/thu-vien/bao-cao", vi: "Báo cáo", en: "Reports" },
+  { path: "/policy-brief", href: "/thu-vien/policy-brief", vi: "Policy brief", en: "Policy briefs" },
+];
 
 export default async function DocumentLibrary({
   pageConfig,
@@ -66,7 +73,10 @@ export default async function DocumentLibrary({
     .map(mapPost)
     .filter((item) => item.id && item.title);
 
-  const headerSubMenu = headerItem ? buildHeaderSubMenu(headerItem, headerItems) : [];
+  const tabs = PUBLICATION_TABS.some((tab) => tab.path === pageConfig?.path) ? PUBLICATION_TABS : [];
+  // Báo cáo và Policy brief không nằm trên menu: dùng menu con của Ấn phẩm
+  const menuItem = headerItem ?? (tabs.length ? headerItems.find((item) => toPagePath(item.url) === "/an-pham") : null) ?? null;
+  const headerSubMenu = buildHeaderSubMenu(menuItem, headerItems);
 
   return (
     <div className="min-h-screen bg-white">
@@ -77,6 +87,25 @@ export default async function DocumentLibrary({
             {pageConfig?.name ?? headerItem?.name ?? fallbackTitle}
           </h1>
           <div className="mt-2 h-[3px] w-16 rounded-full bg-[#f5a400]" />
+          {tabs.length ? (
+            <nav aria-label={fallbackTitle} className="mt-5 flex flex-wrap gap-3">
+              {tabs.map((tab) => {
+                const active = tab.path === pageConfig?.path;
+                return (
+                  <Link
+                    key={tab.path}
+                    href={tab.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${
+                      active ? "bg-[#1f5ba9] text-white" : "bg-[#f4f7fb] text-[#4b5563] hover:bg-[#eaf0f8]"
+                    }`}
+                  >
+                    {locale === "en" ? tab.en : tab.vi}
+                  </Link>
+                );
+              })}
+            </nav>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-10 xl:flex-row xl:gap-14">

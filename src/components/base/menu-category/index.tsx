@@ -12,6 +12,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from '@components/ui/ho
 import { cn } from '@lib/utils'
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "@/i18n/navigation";
+import { isPathActive } from "@/lib/utils/route-path";
 import { useCallback, useMemo } from 'react'
 
 export function MenuItem(props: { variant?: 'main' | 'secondary'; menu: Menu; active?: boolean }) {
@@ -21,7 +22,7 @@ export function MenuItem(props: { variant?: 'main' | 'secondary'; menu: Menu; ac
   const normalizedLink = menu.link && menu.link !== '#' ? menu.link : '/'
   const hasChildren = Boolean(menu.children?.length)
   const isRoot = normalizedLink === '/'
-  const isActive = active || (isRoot ? pathname === '/' : pathname.startsWith(normalizedLink))
+  const isActive = active || (isRoot ? pathname === '/' : isPathActive(pathname, normalizedLink))
   const linkId = useMemo(() => `trigger_${menu.id}`, [menu.id])
 
   const hoverCardRef = useCallback(

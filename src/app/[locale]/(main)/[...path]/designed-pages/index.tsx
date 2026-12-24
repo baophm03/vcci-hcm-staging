@@ -14,6 +14,9 @@ import Locations from "./locations";
 import Contact from "./contact";
 import MemberDirectory from "./member-directory";
 import SoDoToChuc from "./so-do-to-chuc";
+import MemberList from "./member-list";
+import VideoLibrary from "./video-library";
+import ContactUs from "./contact-us";
 import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "../templates/types";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 import { DESIGNED_PAGE_METADATA, isDesignedPagePath, type DesignedPagePath } from "./metadata";
@@ -37,6 +40,58 @@ const DESIGNED_PAGE_RENDERERS: Record<DesignedPagePath, (ctx: DesignedPageContex
       pathname={pathname}
       searchParams={searchParams}
     />
+  ),
+  "/bao-cao": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
+    <DocumentLibrary
+      fallbackTitle="Báo cáo"
+      pageConfig={pageConfig}
+      headerItem={headerItem}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ),
+  "/policy-brief": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
+    <DocumentLibrary
+      fallbackTitle="Policy brief"
+      pageConfig={pageConfig}
+      headerItem={headerItem}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ),
+  "/hoi-vien-moi": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
+    <MemberList
+      title={pageConfig?.name ?? "Hội viên mới"}
+      order="newest"
+      headerItem={headerItem}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ),
+  "/hoi-vien-tieu-bieu": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
+    <MemberList
+      title={pageConfig?.name ?? "Hội viên tiêu biểu"}
+      order="featured"
+      headerItem={headerItem}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ),
+  "/video": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
+    <VideoLibrary
+      title={pageConfig?.name ?? "Video"}
+      headerItem={headerItem}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ),
+  "/lien-he": ({ pageConfig, headerItem, headerItems }) => (
+    <ContactUs title={pageConfig?.name ?? "Liên hệ"} headerItem={headerItem} headerItems={headerItems} />
   ),
   "/thu-vien-tai-lieu": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
     <DocumentLibrary

@@ -189,7 +189,7 @@ export default function PostApprovalPage() {
               header: "Ảnh đại diện",
               headerClassName: "w-[130px]",
               cell: (row) => (
-                <div className="relative mx-auto h-16 w-24 overflow-hidden rounded-xl border border-[#063e8e]/15 bg-[#063e8e]/[0.03]">
+                <div className="relative mx-auto aspect-[3/2] w-24 overflow-hidden rounded-md bg-[#edf1f5]">
                   {row.item.thumbnail ? (
                     <Image
                       src={row.item.thumbnail.url}
@@ -216,9 +216,6 @@ export default function PostApprovalPage() {
                     {row.item.title}
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline">
-                      {row.item.type === "tintuc" ? "Tin tức" : "Bài viết trang"}
-                    </Badge>
                     <Badge variant="neutral" className="uppercase">
                       {row.item.language}
                     </Badge>

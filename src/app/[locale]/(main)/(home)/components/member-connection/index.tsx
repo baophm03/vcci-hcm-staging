@@ -14,8 +14,8 @@ import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { MemberConnectionPost } from "./components/connection-card";
 
-const KET_NOI_HOI_VIEN_CATEGORY_ID = "a37b8a02-e8b3-42ce-9225-6dae460fed99";
-const SECTION_LINK_FALLBACK = "/hoi-vien/ket-noi-hoi-vien";
+const TIN_HOI_VIEN_PAGE_ID = "497eed1b-22f1-4be8-a737-cdc40b992f0e";
+const SECTION_LINK = "/hoi-vien/tin-hoi-vien";
 const PAGE_SIZE = 3;
 
 const CONNECTION_POSTS_PARAMS = {
@@ -25,7 +25,7 @@ const CONNECTION_POSTS_PARAMS = {
   sortOrder: "desc",
   priorityFeatured: false,
   filters: [
-    `page_config.id==${KET_NOI_HOI_VIEN_CATEGORY_ID}`,
+    `page_config.id==${TIN_HOI_VIEN_PAGE_ID}`,
     "is_hidden==false",
     "is_active==true",
     "type==news",
@@ -48,19 +48,9 @@ const toConnectionPost = (post: RawConnectionPost, locale: string): MemberConnec
   };
 };
 
-const resolveSectionLink = (posts: RawConnectionPost[]) => {
-  for (const post of posts) {
-    const pageConfig = post.page_configs?.find(
-      (item) => item?.id === KET_NOI_HOI_VIEN_CATEGORY_ID && item?.path,
-    );
-    if (pageConfig?.path) return pageConfig.path;
-  }
-  return SECTION_LINK_FALLBACK;
-};
-
 const toMockConnectionPosts = (): MemberConnectionPost[] =>
   MOCK_HOME_POSTS.filter((item) =>
-    item.page_configs.some((pageConfig) => pageConfig.id === KET_NOI_HOI_VIEN_CATEGORY_ID),
+    item.page_configs.some((pageConfig) => pageConfig.id === TIN_HOI_VIEN_PAGE_ID),
   )
     .slice(0, PAGE_SIZE)
     .map((item) => ({
@@ -73,25 +63,12 @@ const toMockConnectionPosts = (): MemberConnectionPost[] =>
       thumbnail: item.thumbnail,
     }));
 
-const toConnectionPostsResult = (response: unknown, locale: string): {
-  posts: MemberConnectionPost[];
-  sectionLink: string;
-} => {
+const toConnectionPosts = (response: unknown, locale: string): MemberConnectionPost[] => {
   const rows =
     (response as { responseData?: { rows?: RawConnectionPost[] } } | undefined)
       ?.responseData?.rows ?? [];
 
-  if (rows.length === 0) {
-    return {
-      posts: toMockConnectionPosts(),
-      sectionLink: SECTION_LINK_FALLBACK,
-    };
-  }
-
-  return {
-    posts: rows.map((post) => toConnectionPost(post, locale)),
-    sectionLink: resolveSectionLink(rows),
-  };
+  return rows.length === 0 ? toMockConnectionPosts() : rows.map((post) => toConnectionPost(post, locale));
 };
 
 export function MemberConnectionSkeleton() {
@@ -113,7 +90,7 @@ export function MemberConnectionSkeleton() {
             key={`member-connection-skeleton-${index}`}
             className="flex min-h-[104px] items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white p-2.5 shadow-[0_8px_24px_rgba(31,59,124,0.06)]"
           >
-            <div className="aspect-[16/9] w-32 shrink-0 animate-pulse rounded-md bg-[#eef3fb]" />
+            <div className="aspect-square w-20 shrink-0 animate-pulse rounded-md bg-[#eef3fb]" />
             <div className="min-w-0 flex-1">
               <div className="h-5 w-5/6 animate-pulse rounded bg-[#eef3fb]" />
               <div className="mt-2 h-4 w-24 animate-pulse rounded bg-[#f4f7fb]" />
@@ -128,7 +105,7 @@ export function MemberConnectionSkeleton() {
 export async function MemberConnection() {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const response = await getApiV10Post(withPostLanguage(CONNECTION_POSTS_PARAMS, locale)).catch(() => null);
-  const { posts: connectionPosts, sectionLink } = toConnectionPostsResult(response, locale);
+  const connectionPosts = toConnectionPosts(response, locale);
 
   return (
     <aside className="min-w-0">
@@ -141,7 +118,7 @@ export async function MemberConnection() {
         </div>
 
         <Link
-          href={sectionLink}
+          href={SECTION_LINK}
           className="text-[#24469c] transition-colors hover:text-[#1b55a1]"
         >
           <ChevronRight className="h-5 w-5" />
@@ -156,12 +133,12 @@ export async function MemberConnection() {
               href={item.path}
               className="group flex min-h-[104px] items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white p-2.5 shadow-[0_8px_24px_rgba(31,59,124,0.08)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(31,59,124,0.12)]"
             >
-              <div className="aspect-[16/9] w-32 shrink-0 overflow-hidden rounded-md">
+              <div className="aspect-square w-20 shrink-0 overflow-hidden rounded-md">
                 <Image
                   src={item.thumbnail?.url ?? "/home/20-2048x1365.webp"}
                   alt={item.thumbnail?.alt || item.title}
                   width={160}
-                  height={90}
+                  height={160}
                   className="h-full w-full object-cover"
                 />
               </div>

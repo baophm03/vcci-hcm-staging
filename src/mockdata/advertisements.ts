@@ -19,9 +19,9 @@ const ADVERTISEMENT_SEED: AdvertisementItem[] = [
   // === Loại ngang (banner full-width giữa các section) ===
   {
     id: "ad-h-001",
-    name: "Quảng cáo ngang VCCI HCM 1",
+    name: "Quảng cáo ngang VCCI-HCM 1",
     image: "/quang-cao/qc-1.jpg",
-    alt: "Quảng cáo VCCI HCM",
+    alt: "Quảng cáo VCCI-HCM",
     link: "https://vcci-hcm.org.vn1",
     type: "horizontal",
     status: "active",
@@ -33,9 +33,9 @@ const ADVERTISEMENT_SEED: AdvertisementItem[] = [
   },
   {
     id: "ad-h-002",
-    name: "Quảng cáo ngang VCCI HCM 2",
+    name: "Quảng cáo ngang VCCI-HCM 2",
     image: "/quang-cao/qc-1.jpg",
-    alt: "Quảng cáo VCCI HCM",
+    alt: "Quảng cáo VCCI-HCM",
     link: "https://vcci-hcm.org.vn2",
     type: "horizontal",
     status: "active",

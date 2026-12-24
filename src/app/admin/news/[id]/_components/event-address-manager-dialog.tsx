@@ -150,7 +150,7 @@ export function EventAddressManagerDialog({
         <DialogHeader>
           <DialogTitle>Quản lý địa điểm</DialogTitle>
           <DialogDescription>
-            Danh sách địa điểm dùng cho các sự kiện trong hệ thống.
+            Danh sách địa điểm dùng cho các sự kiện, khóa đào tạo trong hệ thống.
           </DialogDescription>
         </DialogHeader>
 

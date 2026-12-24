@@ -44,6 +44,26 @@
       "tradePromotion": "Trade Promotion"
     }
   },
+  "EventPage": {
+    "activeTitle": "Upcoming and ongoing",
+    "endedTitle": "Ended",
+    "undatedTitle": "Other notices",
+    "noActive": {
+      "event": "There are no upcoming events at the moment.",
+      "training": "There are no upcoming training courses at the moment.",
+      "recruitment": "There are no upcoming calls at the moment."
+    },
+    "viewDetail": "View details",
+    "viewRecap": "View recap",
+    "filterByDate": "Filter by date",
+    "searchPlaceholder": {
+      "event": "Search events",
+      "training": "Search training courses",
+      "recruitment": "Search notices"
+    },
+    "search": "Search",
+    "clearFilters": "Clear filters"
+  },
   "Home": {
     "siteTitle": "Vietnam Chamber of Commerce and Industry, Ho Chi Minh City Branch",
     "featuredNews": "Featured news",
@@ -51,19 +71,19 @@
     "viewAllNews": "View all news",
     "newsTabs": {
       "all": "All",
-      "tinVcci": "VCCI News",
-      "tinKinhTe": "Economy",
-      "chuyenDe": "Special Topics"
+      "doiNgoai": "External relations"
     },
     "upcomingEvents": "Upcoming events",
     "trainingSchedule": "Training schedule",
+    "noUpcomingEvents": "No upcoming events",
+    "noTrainingSchedule": "No upcoming training courses",
     "event": "Event",
     "businessOpportunities": "Business opportunities",
     "policiesAndLaws": "Policies & laws",
     "featuredMembers": "New members",
     "memberConnection": "Media support",
     "partners": "Partners",
-    "advertisement": "VCCI HCM advertisement"
+    "advertisement": "VCCI-HCM advertisement"
   },
   "NewsListing": {
     "title": "News",

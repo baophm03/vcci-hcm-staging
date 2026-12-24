@@ -24,7 +24,6 @@ import {
 } from "@/api/vcci-news/endpoints/post";
 import { useGetApiV10PageConfigId } from "@/api/vcci-news/endpoints/page-config";
 import {
-  ADMIN_NEWS_TYPE_LABELS,
   type AdminNewsItem,
 } from "@/api/vcci-news/types/post";
 import { mapPostRowToAdminNewsItem } from "@/lib/utils/admin-news";
@@ -260,17 +259,6 @@ export default function PageConfigPostsPage() {
                     </div>
                   )}
                 </div>
-              ),
-            },
-            {
-              key: "type",
-              header: "Loại bài viết",
-              headerClassName: "w-40",
-              align: "center",
-              cell: (item) => (
-                <Badge variant="outline">
-                  {ADMIN_NEWS_TYPE_LABELS[item.type]}
-                </Badge>
               ),
             },
             {

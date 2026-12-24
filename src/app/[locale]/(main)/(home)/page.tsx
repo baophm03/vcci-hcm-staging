@@ -60,7 +60,7 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
           </Suspense>
         </section>
 
-        <section className="grid gap-5 pb-8 lg:grid-cols-[7fr_5fr]">
+        <section className="grid grid-cols-1 gap-5 pb-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <Suspense fallback={<FeaturedMembersSkeleton />}>
             <FeaturedMembers />
           </Suspense>

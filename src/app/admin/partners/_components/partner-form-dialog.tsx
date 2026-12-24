@@ -240,15 +240,15 @@ function PartnerFormDialogContent({
                 <div className="rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-4">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <Label>Logo</Label>
-                    <span className="text-xs text-gray-500">Ảnh vuông / ngang</span>
+                    <span className="text-xs text-gray-500">Tỉ lệ 1:1</span>
                   </div>
-                  <div className="flex h-28 items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#063e8e]/15 bg-white">
+                  <div className="mx-auto flex aspect-square w-full max-w-[200px] items-center justify-center overflow-hidden rounded-md border border-dashed border-[#063e8e]/15 bg-white">
                     {form.logo_url ? (
                       <Image
                         src={form.logo_url}
                         alt={form.name || "Logo đối tác"}
-                        width={180}
-                        height={112}
+                        width={400}
+                        height={400}
                         className="h-full w-full object-contain p-2"
                       />
                     ) : (
@@ -283,16 +283,16 @@ function PartnerFormDialogContent({
                 <div className="rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-4">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <Label>Banner</Label>
-                    <span className="text-xs text-gray-500">Tỉ lệ 16:9</span>
+                    <span className="text-xs text-gray-500">Tỉ lệ 1:1</span>
                   </div>
-                  <div className="flex aspect-video items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#063e8e]/15 bg-white">
+                  <div className="mx-auto flex aspect-square w-full max-w-[200px] items-center justify-center overflow-hidden rounded-md border border-dashed border-[#063e8e]/15 bg-white">
                     {form.banner_url ? (
                       <Image
                         src={form.banner_url}
                         alt={form.name || "Banner đối tác"}
-                        width={320}
-                        height={180}
-                        className="h-full w-full object-contain p-2"
+                        width={400}
+                        height={400}
+                        className="h-full w-full object-cover"
                       />
                     ) : (
                       <ImagePlus className="h-7 w-7 text-[#063e8e]/40" />

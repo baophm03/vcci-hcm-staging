@@ -2,11 +2,8 @@
 
 import { toCmsSlug } from "@/lib/utils/cms-slug";
 import type { AdminNewsItem, AdminNewsFormValues, AdminNewsImageRef, AdminMediaItem } from "@/api/vcci-news/types/post";
-import { ADMIN_NEWS_TYPE_OPTIONS, ADMIN_NEWS_TYPE_LABELS } from "@/api/vcci-news/types/post";
-import type { AdminNewsType } from "@/api/vcci-news/types/post";
 
 export type { AdminNewsItem, AdminNewsFormValues, AdminNewsImageRef, AdminMediaItem, AdminNewsType, AdminNewsContentSection, AdminNewsContentImage } from "@/api/vcci-news/types/post";
-export { ADMIN_NEWS_TYPE_OPTIONS, ADMIN_NEWS_TYPE_LABELS } from "@/api/vcci-news/types/post";
 
 export const ADMIN_NEWS_STORAGE_KEY = "vcci-news.admin-news.data.v3";
 export const ADMIN_MEDIA_STORAGE_KEY = "vcci-news.admin-media-library.data.v1";
@@ -1167,30 +1164,6 @@ const newsSeed: Array<Omit<AdminNewsItem, "status" | "rejection_reason">> = [
 
 export function slugifyAdminNews(value: string) {
   return toCmsSlug(value);
-}
-
-export function resolveAdminNewsType(value?: string | null): AdminNewsType | undefined {
-  if (!value) return undefined;
-
-  const normalized = value.trim().toLowerCase();
-  const compact = normalized.replace(/[\s_-]+/g, "");
-
-  const direct = ADMIN_NEWS_TYPE_OPTIONS.find(
-    (option) => option.value === normalized || option.value === compact,
-  );
-
-  if (direct) return direct.value;
-
-  const aliases: Record<string, AdminNewsType> = {
-    news: "tintuc",
-    "tin tuc": "tintuc",
-    "tin tức": "tintuc",
-    pagepost: "baiviettrang",
-    "bai viet trang": "baiviettrang",
-    "bài viết trang": "baiviettrang",
-  };
-
-  return aliases[normalized] || aliases[compact];
 }
 
 export function createAdminNewsId() {

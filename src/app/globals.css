@@ -300,6 +300,12 @@ body {
   overflow-x: hidden;
 }
 
+/* Thanh cuộn nằm ở html nên vẫn còn khi Radix khóa cuộn body (select, dialog...);
+   bỏ lề phải Radix thêm để bù thanh cuộn, nếu không sẽ hở một dải trống */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+}
+
 img,
 video,
 canvas,

@@ -6,6 +6,7 @@ import { cn } from '@lib/utils'
 import { cva } from 'class-variance-authority'
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "@/i18n/navigation";
+import { isPathActive } from "@/lib/utils/route-path";
 import { useCallback, useMemo } from 'react'
 
 type MenuItemProps = {
@@ -19,12 +20,10 @@ const MenuItem = ({ title, link, items }: MenuItemProps) => {
   const normalizedLink = link && link !== '#' ? link : '/'
   const hasChildren = items.length > 0
   const isRoot = normalizedLink === '/'
-  const isChildActive = items.some((item) => pathname === item.link || pathname.startsWith(item.link))
+  const isChildActive = items.some((item) => isPathActive(pathname, item.link))
   const isActive = isRoot
     ? pathname === '/'
-    : pathname === normalizedLink ||
-      pathname.startsWith(normalizedLink) ||
-      isChildActive
+    : isPathActive(pathname, normalizedLink) || isChildActive
   const linkId = useMemo(() => `header-trigger-${title}`, [title])
 
   const hoverCardRef = useCallback(
@@ -44,7 +43,7 @@ const MenuItem = ({ title, link, items }: MenuItemProps) => {
       aria-selected={isActive}
       className={menuItemTriggerVariant()}
     >
-      <span className="relative z-10 whitespace-nowrap">{title}</span>
+      <span className={cn("relative z-10", title.length > 20 ? "w-min min-w-[136px] whitespace-normal text-center leading-[1.25]" : "whitespace-nowrap")}>{title}</span>
       <span
         className={`absolute bottom-[11px] left-1/2 h-[2px] -translate-x-1/2 rounded-full bg-[#25439A] transition-all duration-200 ${
           isActive ? 'w-[44px]' : 'w-0 group-hover:w-[44px]'

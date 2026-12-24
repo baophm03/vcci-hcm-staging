@@ -7,204 +7,105 @@ import type { RawEventCalendarPost } from "@/api/vcci-news/types/post-raw";
 import type { PagedResult } from "@/api/vcci-news/types/paged-result";
 import { resolvePostThumbnail } from "@/lib/utils/post";
 import { postPath } from "@/lib/utils/route-path";
-import { MOCK_HOME_POSTS } from "@/mockdata/home-posts";
-import dayjs from "dayjs";
 import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { getFallbackImage } from "@/lib/utils/fallback-image";
+import { toVnDate } from "../../../[...path]/templates/news-page/event-listing";
 
 const SU_KIEN_CATEGORY_ID = "b85f6710-bcbc-4c0b-8b3a-09fff0e5e51a";
 const DAO_TAO_CATEGORY_ID = "36df7021-9a74-43d6-9084-0d5ed347b7f4";
-const EVENT_SECTION_LINK_FALLBACK = "/hoat-dong/su-kien";
-const TRAINING_SECTION_LINK_FALLBACK = "/hoat-dong/dao-tao";
+const EVENT_SECTION_LINK = "/hoat-dong/su-kien";
+const TRAINING_SECTION_LINK = "/hoat-dong/dao-tao";
 const DISPLAY_SIZE = 2;
-const FETCH_SIZE = 15;
 
 type SectionTitleKey = "upcomingEvents" | "trainingSchedule";
+type SectionEmptyKey = "noUpcomingEvents" | "noTrainingSchedule";
 
 type EventSectionConfig = {
   categoryId: string;
   titleKey: SectionTitleKey;
-  fallbackPath: string;
+  emptyKey: SectionEmptyKey;
+  link: string;
 };
 
 const EVENT_SECTION: EventSectionConfig = {
   categoryId: SU_KIEN_CATEGORY_ID,
   titleKey: "upcomingEvents",
-  fallbackPath: EVENT_SECTION_LINK_FALLBACK,
+  emptyKey: "noUpcomingEvents",
+  link: EVENT_SECTION_LINK,
 };
 
 const TRAINING_SECTION: EventSectionConfig = {
   categoryId: DAO_TAO_CATEGORY_ID,
   titleKey: "trainingSchedule",
-  fallbackPath: TRAINING_SECTION_LINK_FALLBACK,
+  emptyKey: "noTrainingSchedule",
+  link: TRAINING_SECTION_LINK,
 };
 
-const buildSectionParams = (
-  now: Date,
-  categoryId: string,
-  options?: { skipDateFilter?: boolean },
-) => ({
-  page: 1,
-  pageSize: FETCH_SIZE,
-  sortField: "started_at",
-  sortOrder: "asc" as const,
-  priorityFeatured: false,
-  filters: [
-    `page_config.id==${categoryId}`,
-    "is_hidden==false",
-    "is_active==true",
-    "type==news",
-    ...(options?.skipDateFilter ? [] : [`started_at>=${dayjs(now).format("YYYY-MM-DD")}`]),
-  ].join(","),
-});
+/**
+ * Sắp diễn ra: từ hôm nay trở đi, gần nhất trước.
+ * Đang diễn ra: đã bắt đầu nhưng chưa kết thúc, mới bắt đầu trước. Tính theo ngày ở Việt Nam.
+ */
+const buildSectionParams = (categoryId: string, period: "upcoming" | "ongoing") => {
+  const today = `${toVnDate(Date.now())}T00:00:00+07:00`;
+  return {
+    page: 1,
+    pageSize: DISPLAY_SIZE,
+    sortField: "started_at",
+    sortOrder: period === "upcoming" ? ("asc" as const) : ("desc" as const),
+    priorityFeatured: false,
+    filters: [
+      `page_config.id==${categoryId}`,
+      "is_hidden==false",
+      "is_active==true",
+      "type==news",
+      ...(period === "upcoming" ? [`started_at>=${today}`] : [`started_at<${today}`, `ended_at>=${today}`]),
+    ].join(","),
+  };
+};
 
 type EventItem = {
   id: string;
   title: string;
   path: string;
-  createdAt: string;
-  publishedAt: string;
   startedAt: string;
-  endedAt: string;
-  contentText: string;
-  summary: string;
-  thumbnail: { url: string; alt: string } | null;
+  dateLabel: string;
+  thumbnail: { url: string; alt: string };
 };
 
-const eventSortDate = (item: EventItem) => {
-  const value = item.startedAt || item.publishedAt || item.createdAt;
-  const timestamp = dayjs(value).valueOf();
-  return Number.isFinite(timestamp) ? timestamp : Number.MAX_SAFE_INTEGER;
-};
+const formatDate = (value: string) => toVnDate(value).split("-").reverse().join("/");
 
-const sortEventItems = (items: EventItem[]) =>
-  [...items].sort((a, b) => eventSortDate(a) - eventSortDate(b));
-
-const isUpcomingEvent = (item: EventItem, now: number) => {
-  const endValue = item.endedAt || item.startedAt;
-  if (!endValue) return false;
-  const endAt = dayjs(endValue).valueOf();
-  return Number.isFinite(endAt) && endAt >= now;
-};
-
-const pickUpcomingEvents = (items: EventItem[], now: number) => {
-  const upcoming = sortEventItems(items.filter((item) => isUpcomingEvent(item, now)));
-  if (upcoming.length) return upcoming.slice(0, DISPLAY_SIZE);
-  return sortEventItems(items.filter((item) => !item.startedAt && !item.endedAt)).slice(0, DISPLAY_SIZE);
-};
-
-const toEventItem = (
-  post: RawEventCalendarPost,
-): EventItem => {
+const toEventItem = (post: RawEventCalendarPost, showEndDate: boolean): EventItem => {
   const title = String(post.title ?? "").trim();
-  const contentText = String(
-    post.content_structure?.post_content?.[0]?.content ??
-    post.summary ??
-    post.content ??
-    "",
-  );
-  const summary = String(post.summary ?? post.content ?? "");
+  const startedAt = String(post.started_at ?? "");
+  const dates = [startedAt, showEndDate ? String(post.ended_at ?? "") : ""].filter(Boolean).map(formatDate);
 
   return {
     id: String(post.id ?? ""),
     title,
     path: postPath(post.slug),
-    createdAt: String(post.created_at ?? ""),
-    publishedAt: String(post.published_at ?? post.published_at ?? post.created_at ?? ""),
-    startedAt: String(post.started_at ?? ""),
-    endedAt: String(post.ended_at ?? ""),
-    contentText,
-    summary,
+    startedAt,
+    dateLabel: dates.join(" - "),
     thumbnail: { url: resolvePostThumbnail(post), alt: title },
   };
 };
 
-const resolveSectionLink = (
-  posts: RawEventCalendarPost[],
-  categoryId: string,
-  fallbackPath: string,
-) => {
-  for (const post of posts) {
-    const pageConfig = post.page_configs?.find((item) => item?.id === categoryId && item?.path);
-    if (pageConfig?.path) return pageConfig.path;
-  }
-  return fallbackPath;
+const fetchPeriod = async (locale: string, categoryId: string, period: "upcoming" | "ongoing") => {
+  const response = await getApiV10Post(withPostLanguage(buildSectionParams(categoryId, period), locale));
+  const rows = (response as PagedResult<RawEventCalendarPost> | undefined)?.responseData?.rows ?? [];
+  return rows.map((post) => toEventItem(post, period === "ongoing"));
 };
 
-const fetchSectionPosts = async (
-  locale: string,
-  section: EventSectionConfig,
-): Promise<{
-  posts: EventItem[];
-  sectionLink: string;
-}> => {
-  const isSectionCategory = (id?: string | null) => id === section.categoryId;
-
+/** Ưu tiên bài sắp diễn ra; thiếu thì bù bằng bài đang diễn ra. Không lấy bài đã kết thúc. */
+const fetchSectionPosts = async (locale: string, section: EventSectionConfig): Promise<EventItem[]> => {
   try {
-    const response = await getApiV10Post(
-      withPostLanguage(buildSectionParams(new Date(), section.categoryId), locale),
-    );
-    const rows =
-      (response as PagedResult<RawEventCalendarPost> | undefined)?.responseData?.rows ?? [];
-    if (rows.length === 0) {
-      const fallbackResponse = await getApiV10Post(
-        withPostLanguage(
-          buildSectionParams(new Date(), section.categoryId, { skipDateFilter: true }),
-          locale,
-        ),
-      );
-      const fallbackRows =
-        (fallbackResponse as PagedResult<RawEventCalendarPost> | undefined)?.responseData?.rows ?? [];
-      if (fallbackRows.length === 0) throw new Error("Empty rows");
-
-      return {
-        posts: pickUpcomingEvents(
-          fallbackRows.map((post) => toEventItem(post)),
-          Date.now(),
-        ),
-        sectionLink: resolveSectionLink(
-          fallbackRows,
-          section.categoryId,
-          section.fallbackPath,
-        ),
-      };
-    }
-
-    return {
-      posts: pickUpcomingEvents(
-        rows.map((post) => toEventItem(post)),
-        Date.now(),
-      ),
-      sectionLink: resolveSectionLink(rows, section.categoryId, section.fallbackPath),
-    };
+    const upcoming = await fetchPeriod(locale, section.categoryId, "upcoming");
+    if (upcoming.length >= DISPLAY_SIZE) return upcoming;
+    const ongoing = await fetchPeriod(locale, section.categoryId, "ongoing");
+    return [...upcoming, ...ongoing].slice(0, DISPLAY_SIZE);
   } catch (error) {
-    console.warn(`[${section.titleKey}] CMS unavailable, falling back to mock data`, error);
-
-    const mockPosts = MOCK_HOME_POSTS.filter((item) =>
-      item.page_configs.some((pageConfig) => isSectionCategory(pageConfig.id)),
-    );
-    const mockSectionLink =
-      mockPosts
-        .flatMap((item) => item.page_configs)
-        .find((pageConfig) => isSectionCategory(pageConfig.id))?.path ?? section.fallbackPath;
-
-    return {
-      posts: pickUpcomingEvents(mockPosts.map((item) => ({
-        id: item.id,
-        title: item.title,
-        path: item.path,
-        createdAt: item.createdAt,
-        publishedAt: item.publishedAt,
-        startedAt: item.startedAt,
-        endedAt: item.endedAt,
-        contentText: item.contentText,
-        summary: item.summary,
-        thumbnail: item.thumbnail,
-      })), Date.now()),
-      sectionLink: mockSectionLink,
-    };
+    console.warn(`[${section.titleKey}] CMS unavailable`, error);
+    return [];
   }
 };
 
@@ -227,7 +128,7 @@ function EventSectionSkeleton({ titleKey }: { titleKey: SectionTitleKey }) {
             key={`events-skeleton-${index}`}
             className="flex h-full flex-col overflow-hidden rounded-[14px] bg-white text-[#20408f] shadow-[0_14px_28px_rgba(10,39,95,0.12)]"
           >
-            <div className="aspect-[16/9] animate-pulse bg-[#d7e3f9]" />
+            <div className="aspect-[3/2] animate-pulse bg-[#d7e3f9]" />
             <div className="space-y-2 p-3 pt-2.5">
               <div className="h-5 w-5/6 animate-pulse rounded bg-[#e7eefb]" />
             </div>
@@ -248,9 +149,7 @@ export function TrainingEventsSkeleton() {
 
 async function EventSection({ section }: { section: EventSectionConfig }) {
   const t = await getTranslations("Home");
-  const { posts, sectionLink } = await fetchSectionPosts(await getLocale(), section);
-  const eventSlots = Array.from({ length: 2 }, (_, index) => posts[index] ?? null);
-  const eventFallbacks = [getFallbackImage(0), getFallbackImage(1)];
+  const posts = await fetchSectionPosts(await getLocale(), section);
 
   return (
     <div className="min-w-0 flex-1 rounded-[16px] bg-linear-to-br from-[#14488f] to-[#2d67bf] p-4 text-white shadow-[0_18px_38px_rgba(16,61,130,0.24)] md:p-5">
@@ -263,34 +162,36 @@ async function EventSection({ section }: { section: EventSectionConfig }) {
         </div>
 
         <Link
-          href={sectionLink}
+          href={section.link}
           className="text-[#ffd34f] transition-colors hover:text-white"
         >
           <ChevronRight className="h-5 w-5" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
-        {eventSlots.map((item, index) =>
-          item ? (
+      {posts.length === 0 ? (
+        <p className="py-10 text-center text-sm text-white/85">{t(section.emptyKey)}</p>
+      ) : (
+        <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
+          {posts.map((item) => (
             <Link
               key={item.id}
               href={item.path}
               className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[14px] bg-white text-[#20408f] shadow-[0_14px_28px_rgba(10,39,95,0.18)]"
             >
-              <div className="relative aspect-[16/9] overflow-hidden">
+              <div className="relative aspect-[3/2] overflow-hidden">
                 <Image
-                  src={item.thumbnail?.url ?? eventFallbacks[index]}
-                  alt={item.thumbnail?.alt || item.title}
+                  src={item.thumbnail.url}
+                  alt={item.thumbnail.alt}
                   width={720}
-                  height={405}
+                  height={480}
                   className="h-full w-full object-cover"
                 />
                 <time
-                  dateTime={item.startedAt || item.publishedAt || item.createdAt}
-                  className="absolute left-3 top-3 inline-flex rounded-full bg-[#f7b500] px-2.5 py-1 text-[10px] font-bold text-[#15357a]"
+                  dateTime={item.startedAt}
+                  className="absolute left-3 top-3 inline-flex rounded-full bg-[#f7b500] px-3 py-1 text-[13px] font-bold text-[#15357a]"
                 >
-                  {dayjs(item.startedAt || item.publishedAt || item.createdAt).format("DD/MM/YYYY")}
+                  {item.dateLabel}
                 </time>
               </div>
 
@@ -300,19 +201,9 @@ async function EventSection({ section }: { section: EventSectionConfig }) {
                 </h3>
               </div>
             </Link>
-          ) : (
-            <div
-              key={`event-placeholder-${index}`}
-              className="flex h-full flex-col overflow-hidden rounded-[14px] bg-white text-[#20408f] shadow-[0_14px_28px_rgba(10,39,95,0.12)]"
-            >
-              <div className="aspect-[16/9] bg-[#d7e3f9]" />
-              <div className="space-y-2 p-3 pt-2.5">
-                <div className="h-5 w-5/6 rounded bg-[#e7eefb]" />
-              </div>
-            </div>
-          ),
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

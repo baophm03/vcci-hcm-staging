@@ -231,18 +231,6 @@ export function AdminImagePicker({
             <Pagination page={page} pageCount={totalPages} onChangePage={setPage} />
           </div>
         ) : null}
-
-        <div className="flex justify-end border-t border-[#063e8e]/10 px-6 py-4">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            className="text-gray-700"
-          >
-            <X className="mr-2 h-4 w-4" />
-            Đóng
-          </Button>
-        </div>
       </DialogContent>
     </Dialog>
   );

@@ -14,7 +14,7 @@ import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
 const CATEGORY_ID = "0a460499-89c1-4f52-8592-1fb7bb69c4a2";
-const SECTION_LINK_FALLBACK = "/xuc-tien-thuong-mai/co-hoi-kinh-doanh";
+const SECTION_LINK = "/xuc-tien-thuong-mai/co-hoi-kinh-doanh";
 
 const SECTION_PARAMS = {
   page: 1,
@@ -50,13 +50,8 @@ const toBusinessOpportunityItem = (post: RawPost): BusinessOpportunityItem => {
   };
 };
 
-const resolveSectionLink = (posts: RawPost[]) => {
-  return posts[0]?.page_configs?.find((pageConfig) => pageConfig?.path)?.path || SECTION_LINK_FALLBACK;
-};
-
 const fetchBusinessOpportunityPosts = async (locale: string): Promise<{
   posts: BusinessOpportunityItem[];
-  sectionLink: string;
 }> => {
   try {
     const response = await getApiV10Post(withPostLanguage(SECTION_PARAMS, locale));
@@ -67,7 +62,6 @@ const fetchBusinessOpportunityPosts = async (locale: string): Promise<{
 
     return {
       posts: rows.map(toBusinessOpportunityItem),
-      sectionLink: resolveSectionLink(rows),
     };
   } catch (error) {
     console.warn(
@@ -87,10 +81,6 @@ const fetchBusinessOpportunityPosts = async (locale: string): Promise<{
         createdAt: item.createdAt,
         publishedAt: item.publishedAt,
       })),
-      sectionLink:
-        mockPosts[0]?.page_configs.find(
-          (pageConfig) => pageConfig.id === CATEGORY_ID,
-        )?.path ?? SECTION_LINK_FALLBACK,
     };
   }
 };
@@ -129,7 +119,7 @@ export function BusinessOpportunitiesSkeleton() {
 
 export async function BusinessOpportunities() {
   const t = await getTranslations("Home");
-  const { posts, sectionLink } = await fetchBusinessOpportunityPosts(await getLocale());
+  const { posts } = await fetchBusinessOpportunityPosts(await getLocale());
   const listSlots = Array.from({ length: 3 }, (_, index) => posts[index] ?? null);
 
   return (
@@ -143,7 +133,7 @@ export async function BusinessOpportunities() {
         </div>
 
         <Link
-          href={sectionLink}
+          href={SECTION_LINK}
           className="text-[#24469c] transition-colors hover:text-[#1b55a1]"
         >
           <ChevronRight className="h-5 w-5" />

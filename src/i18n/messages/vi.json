@@ -44,6 +44,26 @@
       "tradePromotion": "Xúc tiến Thương mại"
     }
   },
+  "EventPage": {
+    "activeTitle": "Sắp và đang diễn ra",
+    "endedTitle": "Đã kết thúc",
+    "undatedTitle": "Thông báo khác",
+    "noActive": {
+      "event": "Hiện chưa có sự kiện sắp diễn ra.",
+      "training": "Hiện chưa có khóa đào tạo sắp diễn ra.",
+      "recruitment": "Hiện chưa có đợt tuyển chọn sắp diễn ra."
+    },
+    "viewDetail": "Xem chi tiết",
+    "viewRecap": "Xem lại",
+    "filterByDate": "Lọc theo ngày",
+    "searchPlaceholder": {
+      "event": "Tìm tên sự kiện",
+      "training": "Tìm tên khóa đào tạo",
+      "recruitment": "Tìm tên thông báo"
+    },
+    "search": "Tìm kiếm",
+    "clearFilters": "Bỏ lọc"
+  },
   "Home": {
     "siteTitle": "Liên đoàn Thương mại và Công nghiệp Việt Nam, CN TP.HCM",
     "featuredNews": "Tin nổi bật",
@@ -51,19 +71,19 @@
     "viewAllNews": "Xem tất cả tin tức",
     "newsTabs": {
       "all": "Tất cả",
-      "tinVcci": "Tin VCCI",
-      "tinKinhTe": "Tin Kinh tế",
-      "chuyenDe": "Chuyên đề"
+      "doiNgoai": "Đối ngoại, tiếp đoàn"
     },
     "upcomingEvents": "Sự kiện sắp diễn ra",
     "trainingSchedule": "Lịch đào tạo",
+    "noUpcomingEvents": "Chưa có sự kiện sắp diễn ra",
+    "noTrainingSchedule": "Chưa có khóa đào tạo sắp diễn ra",
     "event": "Sự kiện",
     "businessOpportunities": "Cơ hội kinh doanh",
     "policiesAndLaws": "Chính sách & pháp luật",
     "featuredMembers": "Hội viên mới",
     "memberConnection": "Hỗ trợ truyền thông",
     "partners": "Đối tác",
-    "advertisement": "Quảng cáo VCCI HCM"
+    "advertisement": "Quảng cáo VCCI-HCM"
   },
   "NewsListing": {
     "title": "Tin tức",

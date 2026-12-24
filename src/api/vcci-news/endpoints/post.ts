@@ -36,6 +36,8 @@ import type {
   GetApiV10PostIdHistory200,
   GetApiV10PostIdParams,
   GetApiV10PostParams,
+  GetApiV10PostResolveAlias200,
+  GetApiV10PostResolveAliasParams,
   GetApiV10PostStats200,
   GetApiV10PostStatsParams,
   PostApiV10Post200,
@@ -1118,6 +1120,201 @@ export const usePostApiV10Post = <TError = ErrorType<unknown>,
       return useMutation(mutationOptions, queryClient);
     }
     /**
+ * Used by the website to open posts from old WordPress URLs. Returns only the current slug; responseData is null when nothing matches.
+ * @summary Resolve a legacy URL to the current post slug (public)
+ */
+export const getApiV10PostResolveAlias = (
+    params: GetApiV10PostResolveAliasParams,
+ options?: SecondParameter<typeof useCustomClient>,signal?: AbortSignal
+) => {
+      
+      
+      return useCustomClient<GetApiV10PostResolveAlias200>(
+      {url: `/api/v1.0/post/resolveAlias`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetApiV10PostResolveAliasInfiniteQueryKey = (params?: GetApiV10PostResolveAliasParams,) => {
+    return [
+    'infinite', `/api/v1.0/post/resolveAlias`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+export const getGetApiV10PostResolveAliasQueryKey = (params?: GetApiV10PostResolveAliasParams,) => {
+    return [
+    `/api/v1.0/post/resolveAlias`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getGetApiV10PostResolveAliasInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>>, TError = ErrorType<unknown>>(params: GetApiV10PostResolveAliasParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV10PostResolveAliasInfiniteQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>> = ({ signal }) => getApiV10PostResolveAlias(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn,   retry: 3, retryDelay: 1000,  ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV10PostResolveAliasInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>>
+export type GetApiV10PostResolveAliasInfiniteQueryError = ErrorType<unknown>
+
+
+export function useGetApiV10PostResolveAliasInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PostResolveAliasParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10PostResolveAlias>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10PostResolveAlias>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10PostResolveAliasInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PostResolveAliasParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10PostResolveAlias>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10PostResolveAlias>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10PostResolveAliasInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PostResolveAliasParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Resolve a legacy URL to the current post slug (public)
+ */
+
+export function useGetApiV10PostResolveAliasInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PostResolveAliasParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient 
+ ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiV10PostResolveAliasInfiniteQueryOptions(params,options)
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+/**
+ * @summary Resolve a legacy URL to the current post slug (public)
+ */
+export const prefetchGetApiV10PostResolveAliasInfiniteQuery = async <TData = Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError = ErrorType<unknown>>(
+ queryClient: QueryClient, params: GetApiV10PostResolveAliasParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetApiV10PostResolveAliasInfiniteQueryOptions(params,options)
+
+  await queryClient.prefetchInfiniteQuery(queryOptions);
+
+  return queryClient;
+}
+
+
+
+export const getGetApiV10PostResolveAliasQueryOptions = <TData = Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError = ErrorType<unknown>>(params: GetApiV10PostResolveAliasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV10PostResolveAliasQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>> = ({ signal }) => getApiV10PostResolveAlias(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn,   retry: 3, retryDelay: 1000,  ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV10PostResolveAliasQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>>
+export type GetApiV10PostResolveAliasQueryError = ErrorType<unknown>
+
+
+export function useGetApiV10PostResolveAlias<TData = Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PostResolveAliasParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10PostResolveAlias>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10PostResolveAlias>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10PostResolveAlias<TData = Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PostResolveAliasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10PostResolveAlias>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10PostResolveAlias>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10PostResolveAlias<TData = Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PostResolveAliasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Resolve a legacy URL to the current post slug (public)
+ */
+
+export function useGetApiV10PostResolveAlias<TData = Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PostResolveAliasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiV10PostResolveAliasQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+/**
+ * @summary Resolve a legacy URL to the current post slug (public)
+ */
+export const prefetchGetApiV10PostResolveAliasQuery = async <TData = Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError = ErrorType<unknown>>(
+ queryClient: QueryClient, params: GetApiV10PostResolveAliasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PostResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetApiV10PostResolveAliasQueryOptions(params,options)
+
+  await queryClient.prefetchQuery(queryOptions);
+
+  return queryClient;
+}
+
+
+
+/**
  * Retrieve aggregate post counts (total, published, featured) matching the given filters in a single request.
  * @summary Get post stats
  */

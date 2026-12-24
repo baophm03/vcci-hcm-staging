@@ -4,7 +4,7 @@ import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 import { postPath } from "@/lib/utils/route-path";
 import { getDynamicPostExcerpt, getDynamicPostSeoImage, stripHtml } from "./helpers";
 
-const SITE_NAME = "VCCI HCM";
+const SITE_NAME = "VCCI-HCM";
 const SITE_DESCRIPTION = "Liên đoàn Thương mại và Công nghiệp Việt Nam - Chi nhánh khu vực TP.HCM";
 
 export const toAbsoluteUrl = (path: string) => `${(links.siteURL || "").replace(/\/+$/, "")}${path}`;
@@ -47,7 +47,7 @@ export async function buildPostMetadata(post: DynamicPostItem): Promise<Metadata
   const description =
     stripHtml(post.summary) ||
     getDynamicPostExcerpt(post).slice(0, 160) ||
-    "Tin tức từ VCCI HCM";
+    "Tin tức từ VCCI-HCM";
   const rawImageUrl = getDynamicPostSeoImage(post);
   const imageUrl = toAbsoluteSeoImageUrl((await isRemoteImageValid(rawImageUrl)) ? rawImageUrl : "/thumbnail.png");
   const articleUrl = toAbsoluteUrl(postPath(post.slug, "/"));
