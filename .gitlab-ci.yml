@@ -21,7 +21,7 @@ build-base:
       fi
   only:
     refs:
-      - release
+      - release/production
     changes:
       - "package*"
   tags:
@@ -45,7 +45,7 @@ build:
       fi
   only:
     refs:
-      - release
+      - release/production
   tags:
     - runner-builder
 
@@ -67,6 +67,6 @@ deploy:
       fi
   only:
     refs:
-      - release
+      - release/production
   tags:
     - runner-inet-149
