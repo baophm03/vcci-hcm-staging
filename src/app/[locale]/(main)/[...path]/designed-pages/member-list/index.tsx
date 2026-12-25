@@ -3,6 +3,7 @@ import { LinkPagination } from "@/components/base/link-pagination";
 import HeaderSubMenu from "@/components/base/header-sub-menu";
 import { getApiV10Member } from "@/api/vcci-news/endpoints/member";
 import links from "@/links";
+import { Building2 } from "lucide-react";
 import { readPageParam } from "@/lib/utils/search-params";
 import { buildHeaderSubMenu } from "../../templates/helpers";
 import type { HeaderConfigRouteItem } from "../../templates/types";
@@ -41,16 +42,23 @@ export default async function MemberList({ title, order, headerItem, headerItems
           <ul className="grid grid-cols-2 gap-5 md:grid-cols-3 xl:grid-cols-5">
             {members.map((member) => {
               const website = member.website?.trim();
+              const logoPath = member.logo?.path?.trim();
               const card = (
                 <>
-                  <span className="relative block aspect-[3/2]">
-                    <FallbackImage
-                      src={(member.logo?.path && links.resolveImageUrl(member.logo.path)) || "/img-error.png"}
-                      alt={member.name ?? ""}
-                      fill
-                      sizes="(min-width: 1280px) 220px, 50vw"
-                      className="object-contain"
-                    />
+                  <span className="relative block aspect-square overflow-hidden rounded-lg">
+                    {logoPath ? (
+                      <FallbackImage
+                        src={links.resolveImageUrl(logoPath)}
+                        alt={member.name ?? ""}
+                        fill
+                        sizes="(min-width: 1280px) 220px, (min-width: 768px) 33vw, 50vw"
+                        className="object-contain"
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center bg-[#eef3fb]">
+                        <Building2 aria-hidden="true" className="h-12 w-12 text-[#24469c]/40" />
+                      </span>
+                    )}
                   </span>
                   <span className="mt-3 block text-center text-sm font-semibold leading-snug text-[#1f2f57]">{member.name}</span>
                 </>

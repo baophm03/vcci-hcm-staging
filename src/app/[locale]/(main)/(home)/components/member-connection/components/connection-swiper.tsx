@@ -12,7 +12,7 @@ export function ConnectionSwiper({ posts }: { posts: MemberConnectionPost[] }) {
       autoplay={{ delay: 4000, disableOnInteraction: false }}
       loop={posts.length > 1}
       slidesPerView={1}
-      className="w-full overflow-hidden rounded-[14px]"
+      className="w-full overflow-hidden rounded-xl"
     >
       {posts.map((item) => (
         <SwiperSlide key={item.id}>

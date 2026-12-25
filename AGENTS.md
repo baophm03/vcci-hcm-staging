@@ -39,7 +39,7 @@
 - Keep one consistent ratio per image role. Do not switch the same role to another ratio by breakpoint unless the design explicitly creates a separate layout variant.
 - Advertisements beside the **Tin tức** section use **3:2** (`aspect-[3/2]`) on every breakpoint.
 - Article images use **3:2** (`aspect-[3/2]`) everywhere: homepage featured news, events and training cards, news listings, event cards, `/search`, images inside post content, the admin thumbnail preview, and their skeletons. Do not use 16:9 or other ratios for article images.
-- Publication covers in the document library stay **3:4**. Small article thumbnails on the public homepage (news list, media support cards, and their skeletons) use **1:1** (`aspect-square w-20`, 80px) on every breakpoint.
+- Publication covers in the document library stay **3:4**. Small article thumbnails on the public homepage (news list, media support cards, and their skeletons) use **1:1** (`aspect-square`): both use the shared `SmallPostCard`, whose image fills the card height from `lg` (`self-stretch`, min 80px) and use `w-24` below, with equal left/top/bottom gaps (`p-2.5`).
 - Use Next.js `Image` dimensions that match the container ratio (for example `720x480` for 3:2, `160x160` for 1:1). Use `object-cover` to crop source images consistently.
 - Do not reintroduce fixed-height article images when the responsive container can preserve the standard ratio.
 - The full image-ratio standard is documented in `docs/public-homepage-image-ratios.md`; agent rules are in `.agent/rules.md`.

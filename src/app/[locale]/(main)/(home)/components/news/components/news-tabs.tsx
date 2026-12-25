@@ -7,6 +7,7 @@ import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useMemo, useState } from "react";
+import { SmallPostCard, SmallPostCardSkeleton } from "../../small-post-card";
 
 const tabs = [
   { id: "all", labelKey: "all" },
@@ -77,7 +78,7 @@ export function NewsTabs({ tinVcci, doiNgoai }: NewsTabsProps) {
                 type="button"
                 onClick={() => setTab(item.id)}
                 className={`rounded-full px-5 py-2.5 text-[14px] font-semibold transition-all ${active
-                  ? "bg-[#1f5ba9] text-white"
+                  ? "bg-[#25439A] text-white"
                   : "bg-[#f4f7fb] text-[#7f8eab] hover:bg-[#eaf0f8]"
                   }`}
               >
@@ -93,9 +94,9 @@ export function NewsTabs({ tinVcci, doiNgoai }: NewsTabsProps) {
           {featuredArticle ? (
             <Link
               href={featuredArticle.path}
-              className="group block cursor-pointer overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white"
+              className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-[#dbe4f2] bg-white shadow-[0_8px_24px_rgba(31,59,124,0.08)]"
             >
-              <div className="relative aspect-[3/2] overflow-hidden">
+              <div className="relative aspect-[3/2] shrink-0 overflow-hidden">
                 <Image
                   src={featuredArticle.thumbnail?.url ?? "/thumbnail.png"}
                   alt={featuredArticle.thumbnail?.alt || featuredArticle.title}
@@ -108,7 +109,7 @@ export function NewsTabs({ tinVcci, doiNgoai }: NewsTabsProps) {
                 </span>
               </div>
 
-              <div className="space-y-1.5 p-3">
+              <div className="flex flex-1 flex-col gap-1.5 p-3">
                 <h3 className="line-clamp-2 text-[16px] font-bold leading-[1.28] text-[#20408f] transition-colors duration-200 group-hover:text-[#f7b500]">
                   {featuredArticle.title}
                 </h3>
@@ -117,13 +118,13 @@ export function NewsTabs({ tinVcci, doiNgoai }: NewsTabsProps) {
                   {stripHtml(featuredArticle.contentText || featuredArticle.summary) || "-"}
                 </p>
 
-                <p className="text-[14px] text-[#8a9bb6]">
+                <p className="mt-auto text-[14px] text-[#8a9bb6]">
                   {dayjs(featuredArticle.publishedAt || featuredArticle.createdAt).format("DD/MM/YYYY")}
                 </p>
               </div>
             </Link>
           ) : (
-            <div className="overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white">
+            <div className="overflow-hidden rounded-xl border border-[#dbe4f2] bg-white shadow-[0_8px_24px_rgba(31,59,124,0.08)]">
               <div className="aspect-[3/2] bg-[#eef3fb]" />
               <div className="space-y-2 p-3">
                 <div className="h-5 w-24 rounded bg-[#eef3fb]" />
@@ -134,61 +135,21 @@ export function NewsTabs({ tinVcci, doiNgoai }: NewsTabsProps) {
             </div>
           )}
 
-          <div className="flex h-full flex-col gap-3">
+          <div className="flex h-full flex-col gap-2.5">
             {Array.from({ length: 4 }, (_, index) => {
               const news = listArticles[index];
               return news ? (
-                <Link
+                <SmallPostCard
                   key={news.id}
-                  href={news.path}
-                  className="group flex min-h-[104px] cursor-pointer items-center gap-4 p-3.5 rounded-[16px] border border-[#dbe4f2] bg-white transition-all"
-                >
-                  <div className="aspect-square w-20 shrink-0 overflow-hidden rounded-md">
-                    <Image
-                      src={news.thumbnail?.url ?? "/thumbnail.png"}
-                      alt={news.thumbnail?.alt || news.title}
-                      width={160}
-                      height={160}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <h4 className="line-clamp-1 text-[14px] font-bold leading-[1.28] text-[#21408f] transition-colors duration-200 group-hover:text-[#f7b500]">
-                      {news.title}
-                    </h4>
-                    {(() => {
-                      const textOnly = stripHtml(news.contentText || news.summary);
-                      return textOnly.length > 10 ? (
-                        <p className="mt-1 line-clamp-1 text-[12px] leading-normal text-[#6c7b96]">
-                          {textOnly}
-                        </p>
-                      ) : null;
-                    })()}
-                    <div className="mt-1 flex items-center gap-2">
-                      <span className="text-[12px] font-medium text-[#e2a500]">
-                        {news.categoryName}
-                      </span>
-                      {news.categoryName && (
-                        <span className="text-[12px] text-[#8a9bb6]">•</span>
-                      )}
-                      <p className="text-[13px] text-[#8a9bb6]">
-                        {dayjs(news.publishedAt || news.createdAt).format("DD/MM/YYYY")}
-                      </p>
-                    </div>
-                  </div>
-                </Link>
+                  title={news.title}
+                  path={news.path}
+                  excerpt={stripHtml(news.contentText || news.summary)}
+                  categoryName={news.categoryName}
+                  publishedAt={news.publishedAt || news.createdAt}
+                  thumbnail={news.thumbnail}
+                />
               ) : (
-                <div
-                  key={`news-placeholder-${index}`}
-                  className="flex flex-1 items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-4 py-2.5"
-                >
-                  <div className="aspect-square w-20 shrink-0 rounded-[14px] bg-[#eef3fb]" />
-                  <div className="min-w-0 flex-1">
-                    <div className="h-5 w-5/6 rounded bg-[#eef3fb]" />
-                    <div className="mt-1 h-4 w-24 rounded bg-[#f4f7fb]" />
-                  </div>
-                </div>
+                <SmallPostCardSkeleton key={`news-placeholder-${index}`} />
               );
             })}
           </div>
@@ -199,7 +160,7 @@ export function NewsTabs({ tinVcci, doiNgoai }: NewsTabsProps) {
         {featuredArticle ? (
           <Link
             href={featuredArticle.path}
-            className="group block cursor-pointer overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white"
+            className="group block cursor-pointer overflow-hidden rounded-xl border border-[#dbe4f2] bg-white shadow-[0_8px_24px_rgba(31,59,124,0.08)]"
           >
             <div className="relative aspect-[3/2] overflow-hidden">
               <Image
@@ -232,7 +193,7 @@ export function NewsTabs({ tinVcci, doiNgoai }: NewsTabsProps) {
             </div>
           </Link>
         ) : (
-          <div className="overflow-hidden rounded-[16px] border border-[#dbe4f2] bg-white">
+          <div className="overflow-hidden rounded-xl border border-[#dbe4f2] bg-white shadow-[0_8px_24px_rgba(31,59,124,0.08)]">
             <div className="aspect-[3/2] bg-[#eef3fb]" />
             <div className="space-y-2 p-3">
               <div className="h-5 w-24 rounded bg-[#eef3fb]" />
@@ -242,63 +203,17 @@ export function NewsTabs({ tinVcci, doiNgoai }: NewsTabsProps) {
         )}
 
         <div className="flex flex-col gap-3">
-          {listArticles.map((news, index) => {
-            return news ? (
-              <Link
-                key={news.id}
-                href={news.path}
-                className="group flex min-h-[96px] cursor-pointer items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-3 py-3 transition-all"
-              >
-                <div className="aspect-square w-20 shrink-0 overflow-hidden rounded-md">
-                  <Image
-                    src={news.thumbnail?.url ?? "/thumbnail.png"}
-                    alt={news.thumbnail?.alt || news.title}
-                    width={160}
-                    height={160}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <h4 className="line-clamp-1 text-[14px] font-bold leading-[1.28] text-[#21408f] transition-colors duration-200 group-hover:text-[#f7b500]">
-                    {news.title}
-                  </h4>
-                  {(() => {
-                    const textOnly = stripHtml(news.contentText || news.summary);
-                    return textOnly.length > 10 ? (
-                      <p className="mt-1 line-clamp-1 text-[12px] leading-normal text-[#6c7b96]">
-                        {textOnly}
-                      </p>
-                    ) : null;
-                  })()}
-                  <div className="mt-1 flex items-center gap-2">
-                    {news.categoryName && (
-                      <>
-                        <span className="text-[12px] font-medium text-[#e2a500]">
-                          {news.categoryName}
-                        </span>
-                        <span className="text-[12px] text-[#8a9bb6]">•</span>
-                      </>
-                    )}
-                    <p className="text-[12px] text-[#8a9bb6]">
-                      {dayjs(news.publishedAt || news.createdAt).format("DD/MM/YYYY")}
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            ) : (
-              <div
-                key={`news-placeholder-${index}`}
-                className="flex items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-4 py-2.5"
-              >
-                <div className="aspect-square w-20 shrink-0 rounded-[14px] bg-[#eef3fb]" />
-                <div className="min-w-0 flex-1">
-                  <div className="h-5 w-5/6 rounded bg-[#eef3fb]" />
-                  <div className="mt-2 h-3 w-24 rounded bg-[#f4f7fb]" />
-                </div>
-              </div>
-            );
-          })}
+          {listArticles.map((news) => (
+            <SmallPostCard
+              key={news.id}
+              title={news.title}
+              path={news.path}
+              excerpt={stripHtml(news.contentText || news.summary)}
+              categoryName={news.categoryName}
+              publishedAt={news.publishedAt || news.createdAt}
+              thumbnail={news.thumbnail}
+            />
+          ))}
         </div>
       </div>
     </div>

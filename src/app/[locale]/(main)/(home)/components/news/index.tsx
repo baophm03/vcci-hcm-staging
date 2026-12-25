@@ -14,7 +14,6 @@ const NEWS_PAGE_SIZE = 6;
 
 const NEWS_CATEGORY_IDS = {
   tinVcci: "b89b2ba6-a699-47cb-87e4-0643aea549a9",
-  // Trang do BE `pnpm pages:restructure` tạo, id cố định theo đường dẫn
   doiNgoai: "872db656-0785-5f3f-850e-f674051e9662",
 } as const;
 
@@ -183,10 +182,10 @@ export function NewsSkeleton() {
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.02fr)_minmax(320px,0.98fr)]">
-        <div className="aspect-[3/2] rounded-[16px] bg-slate-200" />
+        <div className="aspect-[3/2] rounded-xl bg-slate-200" />
         <div className="space-y-4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="h-24 rounded-[12px] bg-slate-200" />
+            <div key={index} className="h-24 rounded-xl bg-slate-200" />
           ))}
         </div>
       </div>

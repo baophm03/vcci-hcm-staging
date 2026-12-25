@@ -3,20 +3,18 @@ import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 import type { RawPostWithContentAndThumbnail } from "@/api/vcci-news/types/post-raw";
-import dayjs from "dayjs";
-import Image from "next/image";
-import {
-  resolvePostThumbnail,
-} from "@/lib/utils/post";
+import { resolvePostThumbnail, stripHtml } from "@/lib/utils/post";
 import { postPath } from "@/lib/utils/route-path";
 import { MOCK_HOME_POSTS } from "@/mockdata/home-posts";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { SmallPostCard, SmallPostCardSkeleton } from "../small-post-card";
 import type { MemberConnectionPost } from "./components/connection-card";
 
 const TIN_HOI_VIEN_PAGE_ID = "497eed1b-22f1-4be8-a737-cdc40b992f0e";
 const SECTION_LINK = "/hoi-vien/tin-hoi-vien";
 const PAGE_SIZE = 3;
+const EXCERPT_LENGTH = 180;
 
 const CONNECTION_POSTS_PARAMS = {
   page: 1,
@@ -41,6 +39,12 @@ const toConnectionPost = (post: RawConnectionPost, locale: string): MemberConnec
     id: String(post.id ?? ""),
     title,
     path: postPath(post.slug),
+    // The first content block may hold only an image, so strip before falling back.
+    excerpt: (
+      stripHtml(post.content_structure?.post_content?.[0]?.content) ||
+      stripHtml(post.summary) ||
+      stripHtml(post.content)
+    ).slice(0, EXCERPT_LENGTH),
     createdAt: String(post.created_at ?? ""),
     publishedAt: String(post.published_at ?? post.published_at ?? post.created_at ?? ""),
     categoryName: localizedName(post.page_configs?.[0], locale),
@@ -57,6 +61,7 @@ const toMockConnectionPosts = (): MemberConnectionPost[] =>
       id: item.id,
       title: item.title,
       path: item.path,
+      excerpt: stripHtml(item.contentText || item.summary).slice(0, EXCERPT_LENGTH),
       createdAt: item.createdAt,
       publishedAt: item.publishedAt,
       categoryName: item.page_configs[0]?.name ?? "",
@@ -74,7 +79,7 @@ const toConnectionPosts = (response: unknown, locale: string): MemberConnectionP
 export function MemberConnectionSkeleton() {
   const t = useTranslations();
   return (
-    <aside className="min-w-0">
+    <aside className="flex min-w-0 flex-col">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <h2 className="client-section-title uppercase text-[#24469c]">
@@ -84,18 +89,12 @@ export function MemberConnectionSkeleton() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-1 flex-col gap-3 lg:gap-2.5">
         {Array.from({ length: PAGE_SIZE }, (_, index) => (
-          <div
+          <SmallPostCardSkeleton
             key={`member-connection-skeleton-${index}`}
-            className="flex min-h-[104px] items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white p-2.5 shadow-[0_8px_24px_rgba(31,59,124,0.06)]"
-          >
-            <div className="aspect-square w-20 shrink-0 animate-pulse rounded-md bg-[#eef3fb]" />
-            <div className="min-w-0 flex-1">
-              <div className="h-5 w-5/6 animate-pulse rounded bg-[#eef3fb]" />
-              <div className="mt-2 h-4 w-24 animate-pulse rounded bg-[#f4f7fb]" />
-            </div>
-          </div>
+            className="animate-pulse"
+          />
         ))}
       </div>
     </aside>
@@ -108,7 +107,7 @@ export async function MemberConnection() {
   const connectionPosts = toConnectionPosts(response, locale);
 
   return (
-    <aside className="min-w-0">
+    <aside className="flex min-w-0 flex-col">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <h2 className="client-section-title uppercase text-[#24469c]">
@@ -126,46 +125,21 @@ export async function MemberConnection() {
       </div>
 
       {connectionPosts.length > 0 ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-1 flex-col gap-3 lg:gap-2.5">
           {connectionPosts.map((item) => (
-            <Link
+            <SmallPostCard
               key={item.id}
-              href={item.path}
-              className="group flex min-h-[104px] items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white p-2.5 shadow-[0_8px_24px_rgba(31,59,124,0.08)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(31,59,124,0.12)]"
-            >
-              <div className="aspect-square w-20 shrink-0 overflow-hidden rounded-md">
-                <Image
-                  src={item.thumbnail?.url ?? "/home/20-2048x1365.webp"}
-                  alt={item.thumbnail?.alt || item.title}
-                  width={160}
-                  height={160}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <h3 className="line-clamp-2 text-[15px] font-bold leading-[1.28] text-[#21408f] transition-colors duration-200 group-hover:text-[#f7b500]">
-                  {item.title}
-                </h3>
-                <div className="mt-1 flex items-center gap-2">
-                  {item.categoryName ? (
-                    <>
-                      <span className="text-[13px] font-medium text-[#e2a500]">
-                        {item.categoryName}
-                      </span>
-                      <span className="text-[13px] text-[#8a9bb6]">•</span>
-                    </>
-                  ) : null}
-                  <p className="text-[13px] text-[#8a9bb6]">
-                    {dayjs(item.publishedAt || item.createdAt).format("DD/MM/YYYY")}
-                  </p>
-                </div>
-              </div>
-            </Link>
+              title={item.title}
+              path={item.path}
+              excerpt={item.excerpt}
+              categoryName={item.categoryName}
+              publishedAt={item.publishedAt || item.createdAt}
+              thumbnail={item.thumbnail}
+            />
           ))}
         </div>
       ) : (
-        <div className="rounded-[14px] bg-[#eef3fb] px-5 py-10 text-center text-sm text-[#7f8eab]">
+        <div className="rounded-xl bg-[#eef3fb] px-5 py-10 text-center text-sm text-[#7f8eab]">
           {t("Common.noData")}
         </div>
       )}

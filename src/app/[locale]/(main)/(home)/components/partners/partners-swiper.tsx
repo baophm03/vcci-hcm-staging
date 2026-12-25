@@ -15,17 +15,17 @@ export type PartnerLogoItem = {
 
 function PartnerLogo({ partner }: { partner: PartnerLogoItem }) {
   const logo = (
-    <span className="flex h-[150px] items-center justify-center rounded-[16px] border border-[#e5ebf4] bg-white p-5 shadow-[0_10px_22px_rgba(31,59,124,0.06)]">
+    <span className="flex aspect-square w-full items-center justify-center rounded-xl border border-[#e5ebf4] bg-white p-5 shadow-[0_10px_22px_rgba(31,59,124,0.06)]">
       {partner.logoUrl ? (
         <Image
           src={partner.logoUrl}
           alt={partner.name}
           width={240}
-          height={120}
-          className="h-full max-h-[110px] w-full object-contain"
+          height={240}
+          className="h-full w-full object-contain"
         />
       ) : (
-        <Building2 aria-hidden="true" className="h-8 w-8 text-[#24469c]/35" />
+        <Building2 aria-hidden="true" className="h-10 w-10 text-[#24469c]/35" />
       )}
     </span>
   );
@@ -38,7 +38,7 @@ function PartnerLogo({ partner }: { partner: PartnerLogoItem }) {
       target="_blank"
       rel="noreferrer"
       aria-label={partner.name}
-      className="block rounded-[16px] transition-transform hover:-translate-y-0.5"
+      className="block rounded-xl transition-transform hover:-translate-y-0.5"
     >
       {logo}
     </a>

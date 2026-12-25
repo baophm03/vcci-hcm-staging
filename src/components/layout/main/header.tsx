@@ -151,7 +151,7 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
             </Link>
             <Link
               className="px-3 py-1 text-[13px] font-medium text-white transition hover:opacity-80"
-              href="/so-do-to-chuc"
+              href="/gioi-thieu/so-do-to-chuc"
             >
               {t("orgChart")}
             </Link>

@@ -21,11 +21,39 @@ const DISPLAY_SIZE = 2;
 type SectionTitleKey = "upcomingEvents" | "trainingSchedule";
 type SectionEmptyKey = "noUpcomingEvents" | "noTrainingSchedule";
 
+type SectionTheme = {
+  panel: string;
+  title: string;
+  underline: string;
+  arrow: string;
+  empty: string;
+  date: string;
+};
+
+const BLUE_THEME: SectionTheme = {
+  panel: "bg-linear-to-br from-[#14488f] to-[#2d67bf]",
+  title: "text-white",
+  underline: "bg-[#f7b500]",
+  arrow: "text-[#ffd34f] hover:text-white",
+  empty: "text-white/85",
+  date: "bg-[#f7b500] text-[#15357a]",
+};
+
+const YELLOW_THEME: SectionTheme = {
+  panel: "bg-[#f7b500]",
+  title: "text-[#20449a]",
+  underline: "bg-white",
+  arrow: "text-[#20449a] hover:text-white",
+  empty: "text-[#1e2f5e]",
+  date: "bg-[#20449a] text-white",
+};
+
 type EventSectionConfig = {
   categoryId: string;
   titleKey: SectionTitleKey;
   emptyKey: SectionEmptyKey;
   link: string;
+  theme: SectionTheme;
 };
 
 const EVENT_SECTION: EventSectionConfig = {
@@ -33,6 +61,7 @@ const EVENT_SECTION: EventSectionConfig = {
   titleKey: "upcomingEvents",
   emptyKey: "noUpcomingEvents",
   link: EVENT_SECTION_LINK,
+  theme: BLUE_THEME,
 };
 
 const TRAINING_SECTION: EventSectionConfig = {
@@ -40,6 +69,7 @@ const TRAINING_SECTION: EventSectionConfig = {
   titleKey: "trainingSchedule",
   emptyKey: "noTrainingSchedule",
   link: TRAINING_SECTION_LINK,
+  theme: YELLOW_THEME,
 };
 
 /**
@@ -109,16 +139,17 @@ const fetchSectionPosts = async (locale: string, section: EventSectionConfig): P
   }
 };
 
-function EventSectionSkeleton({ titleKey }: { titleKey: SectionTitleKey }) {
+function EventSectionSkeleton({ section }: { section: EventSectionConfig }) {
   const t = useTranslations("Home");
+  const { theme, titleKey } = section;
   return (
-    <div className="min-w-0 flex-1 rounded-[16px] bg-linear-to-br from-[#14488f] to-[#2d67bf] p-4 text-white shadow-[0_18px_38px_rgba(16,61,130,0.24)] md:p-5">
+    <div className={`min-w-0 flex-1 rounded-xl p-4 md:p-5 ${theme.panel}`}>
       <div className="mb-4 flex items-center justify-between gap-4">
         <div>
-          <h2 className="client-section-title uppercase text-white">
+          <h2 className={`client-section-title uppercase ${theme.title}`}>
             {t(titleKey)}
           </h2>
-          <div className="mt-2.5 h-[4px] w-[60px] rounded-full bg-[#f7b500]" />
+          <div className={`mt-2.5 h-[4px] w-[60px] rounded-full ${theme.underline}`} />
         </div>
       </div>
 
@@ -126,7 +157,7 @@ function EventSectionSkeleton({ titleKey }: { titleKey: SectionTitleKey }) {
         {Array.from({ length: 2 }, (_, index) => (
           <div
             key={`events-skeleton-${index}`}
-            className="flex h-full flex-col overflow-hidden rounded-[14px] bg-white text-[#20408f] shadow-[0_14px_28px_rgba(10,39,95,0.12)]"
+            className="flex h-full flex-col overflow-hidden rounded-xl bg-white text-[#20408f]"
           >
             <div className="aspect-[3/2] animate-pulse bg-[#d7e3f9]" />
             <div className="space-y-2 p-3 pt-2.5">
@@ -140,44 +171,46 @@ function EventSectionSkeleton({ titleKey }: { titleKey: SectionTitleKey }) {
 }
 
 export function EventsSkeleton() {
-  return <EventSectionSkeleton titleKey="upcomingEvents" />;
+  return <EventSectionSkeleton section={EVENT_SECTION} />;
 }
 
 export function TrainingEventsSkeleton() {
-  return <EventSectionSkeleton titleKey="trainingSchedule" />;
+  return <EventSectionSkeleton section={TRAINING_SECTION} />;
 }
 
 async function EventSection({ section }: { section: EventSectionConfig }) {
   const t = await getTranslations("Home");
+  const { theme } = section;
   const posts = await fetchSectionPosts(await getLocale(), section);
 
   return (
-    <div className="min-w-0 flex-1 rounded-[16px] bg-linear-to-br from-[#14488f] to-[#2d67bf] p-4 text-white shadow-[0_18px_38px_rgba(16,61,130,0.24)] md:p-5">
+    <div className={`min-w-0 flex-1 rounded-xl p-4 md:p-5 ${theme.panel}`}>
       <div className="mb-4 flex items-center justify-between gap-4">
         <div>
-          <h2 className="client-section-title uppercase text-white">
+          <h2 className={`client-section-title uppercase ${theme.title}`}>
             {t(section.titleKey)}
           </h2>
-          <div className="mt-2.5 h-[4px] w-[60px] rounded-full bg-[#f7b500]" />
+          <div className={`mt-2.5 h-[4px] w-[60px] rounded-full ${theme.underline}`} />
         </div>
 
         <Link
           href={section.link}
-          className="text-[#ffd34f] transition-colors hover:text-white"
+          aria-label={t(section.titleKey)}
+          className={`transition-colors ${theme.arrow}`}
         >
-          <ChevronRight className="h-5 w-5" />
+          <ChevronRight aria-hidden="true" className="h-5 w-5" />
         </Link>
       </div>
 
       {posts.length === 0 ? (
-        <p className="py-10 text-center text-sm text-white/85">{t(section.emptyKey)}</p>
+        <p className={`py-10 text-center text-sm ${theme.empty}`}>{t(section.emptyKey)}</p>
       ) : (
         <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
           {posts.map((item) => (
             <Link
               key={item.id}
               href={item.path}
-              className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[14px] bg-white text-[#20408f] shadow-[0_14px_28px_rgba(10,39,95,0.18)]"
+              className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl bg-white text-[#20408f]"
             >
               <div className="relative aspect-[3/2] overflow-hidden">
                 <Image
@@ -189,7 +222,7 @@ async function EventSection({ section }: { section: EventSectionConfig }) {
                 />
                 <time
                   dateTime={item.startedAt}
-                  className="absolute left-3 top-3 inline-flex rounded-full bg-[#f7b500] px-3 py-1 text-[13px] font-bold text-[#15357a]"
+                  className={`absolute left-3 top-3 inline-flex rounded-full px-3 py-1 text-[13px] font-bold ${theme.date}`}
                 >
                   {item.dateLabel}
                 </time>

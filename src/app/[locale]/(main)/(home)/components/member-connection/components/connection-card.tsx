@@ -7,6 +7,7 @@ export type MemberConnectionPost = {
   id: string;
   title: string;
   path: string;
+  excerpt: string;
   createdAt: string;
   publishedAt: string;
   categoryName: string;
@@ -47,4 +48,4 @@ export const renderConnectionCard = (item: MemberConnectionPost, aspectClass = "
 );
 
 export const CONNECTION_CARD_LINK_CLASS =
-  "group relative block cursor-pointer overflow-hidden rounded-[14px] shadow-[0_16px_32px_rgba(31,59,124,0.12)]";
+  "group relative block cursor-pointer overflow-hidden rounded-xl shadow-[0_16px_32px_rgba(31,59,124,0.12)]";

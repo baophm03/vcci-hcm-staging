@@ -15,6 +15,7 @@ import { PolicyAndLaws, PolicyAndLawsSkeleton } from "./components/policies-and-
 import { Banner, BannerSkeleton } from "./components/banner";
 import { FeaturedMembers, FeaturedMembersSkeleton } from "./components/featured-members";
 import { MemberConnection, MemberConnectionSkeleton } from "./components/member-connection";
+import { CapacityBuilding, CapacityBuildingSkeleton } from "./components/capacity-building";
 import { Partners, PartnersSkeleton } from "./components/partners";
 
 export const revalidate = 60;
@@ -32,8 +33,8 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
       <Suspense fallback={<BannerSkeleton />}>
         <Banner />
       </Suspense>
-      <div className="container mx-auto px-3 sm:px-6 lg:px-10 space-y-6">
-        <section className="flex flex-col xl:flex-row py-8 gap-5">
+      <div className="container mx-auto flex flex-col gap-10 px-3 py-10 sm:px-6 md:gap-14 md:py-14 lg:px-10">
+        <section className="flex flex-col gap-5 xl:flex-row">
           <Suspense fallback={<NewsSkeleton />}>
             <News />
           </Suspense>
@@ -42,7 +43,7 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
 
         <HorizontalAdBanner index={0} count={1} />
 
-        <section className="flex flex-col gap-5 xl:flex-row xl:items-stretch" >
+        <section className="flex flex-col gap-10 md:gap-14 xl:flex-row xl:items-stretch xl:gap-5" >
           <Suspense fallback={<EventsSkeleton />}>
             <Events />
           </Suspense>
@@ -51,7 +52,11 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
           </Suspense>
         </section >
 
-        <section className="flex flex-col gap-5 pt-8 md:flex-row">
+        <Suspense fallback={<CapacityBuildingSkeleton />}>
+          <CapacityBuilding />
+        </Suspense>
+
+        <section className="flex flex-col gap-10 md:flex-row md:gap-5">
           <Suspense fallback={<BusinessOpportunitiesSkeleton />}>
             <BusinessOpportunities />
           </Suspense>
@@ -60,7 +65,7 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
           </Suspense>
         </section>
 
-        <section className="grid grid-cols-1 gap-5 pb-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <section className="grid grid-cols-1 gap-10 md:gap-14 lg:grid-cols-2 lg:gap-5">
           <Suspense fallback={<FeaturedMembersSkeleton />}>
             <FeaturedMembers />
           </Suspense>
@@ -68,7 +73,7 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
             <MemberConnection />
           </Suspense>
         </section>
-        <section className="pb-10">
+        <section>
           <Suspense fallback={<PartnersSkeleton />}>
             <Partners />
           </Suspense>

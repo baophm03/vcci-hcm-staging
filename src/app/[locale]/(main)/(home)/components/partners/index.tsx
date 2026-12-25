@@ -39,7 +39,7 @@ export function PartnersSkeleton() {
         {Array.from({ length: PARTNER_DISPLAY_LIMIT }, (_, index) => (
           <div
             key={`partner-skeleton-${index}`}
-            className="h-[150px] animate-pulse rounded-[16px] bg-[#edf1f7]"
+            className="aspect-square animate-pulse rounded-xl bg-[#edf1f7]"
           />
         ))}
       </div>
@@ -72,7 +72,7 @@ export async function Partners() {
   return (
     <PartnersShell title={t("Home.partners")}>
       {partners.length === 0 ? (
-        <div className="rounded-[16px] border border-[#e5ebf4] bg-white px-5 py-10 text-center text-sm text-slate-500">
+        <div className="rounded-xl border border-[#e5ebf4] bg-white px-5 py-10 text-center text-sm text-slate-500">
           {t("Common.noData")}
         </div>
       ) : (

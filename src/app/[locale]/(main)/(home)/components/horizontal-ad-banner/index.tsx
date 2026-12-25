@@ -34,7 +34,7 @@ export async function HorizontalAdBanner({ index = 0, count = 1 }: { index?: num
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="relative block overflow-hidden rounded-[16px] shadow-[0_16px_32px_rgba(28,52,120,0.2)]"
+      className="relative block overflow-hidden rounded-xl shadow-[0_16px_32px_rgba(28,52,120,0.2)]"
       style={{ aspectRatio: "1600 / 200" }}
       title={title}
     >
