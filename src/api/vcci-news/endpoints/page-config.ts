@@ -31,6 +31,8 @@ import type {
 
 import type {
   GetApiV10PageConfigParams,
+  GetApiV10PageConfigResolveAlias200,
+  GetApiV10PageConfigResolveAliasParams,
   PageConfigCreate,
   PageConfigDeleteResponse,
   PageConfigGetAllResponse,
@@ -628,4 +630,198 @@ export const usePostApiV10PageConfig = <TError = ErrorType<void>,
 
       return useMutation(mutationOptions, queryClient);
     }
+    /**
+ * Used by the website to keep old page URLs working. responseData is null when nothing matches.
+ * @summary Resolve a retired page path to the page replacing it (public)
+ */
+export const getApiV10PageConfigResolveAlias = (
+    params: GetApiV10PageConfigResolveAliasParams,
+ options?: SecondParameter<typeof useCustomClient>,signal?: AbortSignal
+) => {
+      
+      
+      return useCustomClient<GetApiV10PageConfigResolveAlias200>(
+      {url: `/api/v1.0/pageConfig/resolveAlias`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetApiV10PageConfigResolveAliasInfiniteQueryKey = (params?: GetApiV10PageConfigResolveAliasParams,) => {
+    return [
+    'infinite', `/api/v1.0/pageConfig/resolveAlias`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+export const getGetApiV10PageConfigResolveAliasQueryKey = (params?: GetApiV10PageConfigResolveAliasParams,) => {
+    return [
+    `/api/v1.0/pageConfig/resolveAlias`, ...(params ? [params]: [])
+    ] as const;
+    }
+
     
+export const getGetApiV10PageConfigResolveAliasInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>>, TError = ErrorType<unknown>>(params: GetApiV10PageConfigResolveAliasParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV10PageConfigResolveAliasInfiniteQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>> = ({ signal }) => getApiV10PageConfigResolveAlias(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn,   retry: 3, retryDelay: 1000,  ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV10PageConfigResolveAliasInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>>
+export type GetApiV10PageConfigResolveAliasInfiniteQueryError = ErrorType<unknown>
+
+
+export function useGetApiV10PageConfigResolveAliasInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PageConfigResolveAliasParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10PageConfigResolveAliasInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PageConfigResolveAliasParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10PageConfigResolveAliasInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PageConfigResolveAliasParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Resolve a retired page path to the page replacing it (public)
+ */
+
+export function useGetApiV10PageConfigResolveAliasInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PageConfigResolveAliasParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient 
+ ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiV10PageConfigResolveAliasInfiniteQueryOptions(params,options)
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+/**
+ * @summary Resolve a retired page path to the page replacing it (public)
+ */
+export const prefetchGetApiV10PageConfigResolveAliasInfiniteQuery = async <TData = Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError = ErrorType<unknown>>(
+ queryClient: QueryClient, params: GetApiV10PageConfigResolveAliasParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetApiV10PageConfigResolveAliasInfiniteQueryOptions(params,options)
+
+  await queryClient.prefetchInfiniteQuery(queryOptions);
+
+  return queryClient;
+}
+
+
+
+export const getGetApiV10PageConfigResolveAliasQueryOptions = <TData = Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError = ErrorType<unknown>>(params: GetApiV10PageConfigResolveAliasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV10PageConfigResolveAliasQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>> = ({ signal }) => getApiV10PageConfigResolveAlias(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn,   retry: 3, retryDelay: 1000,  ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV10PageConfigResolveAliasQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>>
+export type GetApiV10PageConfigResolveAliasQueryError = ErrorType<unknown>
+
+
+export function useGetApiV10PageConfigResolveAlias<TData = Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PageConfigResolveAliasParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10PageConfigResolveAlias<TData = Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PageConfigResolveAliasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10PageConfigResolveAlias<TData = Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PageConfigResolveAliasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Resolve a retired page path to the page replacing it (public)
+ */
+
+export function useGetApiV10PageConfigResolveAlias<TData = Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError = ErrorType<unknown>>(
+ params: GetApiV10PageConfigResolveAliasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiV10PageConfigResolveAliasQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+/**
+ * @summary Resolve a retired page path to the page replacing it (public)
+ */
+export const prefetchGetApiV10PageConfigResolveAliasQuery = async <TData = Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError = ErrorType<unknown>>(
+ queryClient: QueryClient, params: GetApiV10PageConfigResolveAliasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PageConfigResolveAlias>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetApiV10PageConfigResolveAliasQueryOptions(params,options)
+
+  await queryClient.prefetchQuery(queryOptions);
+
+  return queryClient;
+}
+
+
+

@@ -22,6 +22,7 @@
   },
   "Footer": {
     "subscribeTitle": "Subscribe to VCCI newsletter",
+    "subscribeDescription": "Updates on activities, training programs, events, and networking opportunities for the business community.",
     "emailPlaceholder": "Enter your email",
     "subscribe": "Subscribe to newsletter",
     "agreeTerms": "I agree to the email subscription terms",
@@ -43,6 +44,27 @@
       "tradePromotion": "Trade Promotion"
     }
   },
+  "EventPage": {
+    "activeTitle": "Upcoming and ongoing",
+    "endedTitle": "Ended",
+    "undatedTitle": "Other notices",
+    "noActive": {
+      "event": "There are no upcoming events at the moment.",
+      "training": "There are no upcoming training courses at the moment.",
+      "recruitment": "There are no upcoming calls at the moment."
+    },
+    "viewDetail": "View details",
+    "viewRecap": "View recap",
+    "viewMoreEnded": "View more",
+    "filterByDate": "Filter by date",
+    "searchPlaceholder": {
+      "event": "Search events",
+      "training": "Search training courses",
+      "recruitment": "Search notices"
+    },
+    "search": "Search",
+    "clearFilters": "Clear filters"
+  },
   "Home": {
     "siteTitle": "Vietnam Chamber of Commerce and Industry, Ho Chi Minh City Branch",
     "featuredNews": "Featured news",
@@ -50,40 +72,25 @@
     "viewAllNews": "View all news",
     "newsTabs": {
       "all": "All",
-      "tinVcci": "VCCI News",
-      "tinKinhTe": "Economy",
-      "chuyenDe": "Special Topics"
+      "doiNgoai": "External relations"
     },
     "upcomingEvents": "Upcoming events",
+    "trainingSchedule": "Training schedule",
+    "noUpcomingEvents": "No upcoming events",
+    "noTrainingSchedule": "No upcoming training courses",
     "event": "Event",
+    "capacityBuilding": "Capacity building",
+    "readMore": "Read more",
     "businessOpportunities": "Business opportunities",
     "policiesAndLaws": "Policies & laws",
-    "featuredMembers": "Featured members",
-    "memberConnection": "Member connection",
-    "videos": "Videos",
-    "noVideos": "No videos yet.",
+    "featuredMembers": "New members",
+    "previousMember": "Previous member",
+    "nextMember": "Next member",
+    "goToMember": "Show {name}",
+    "visitMemberWebsite": "Visit website",
+    "memberConnection": "Member news",
     "partners": "Partners",
-    "advertisement": "VCCI HCM advertisement"
-  },
-  "EventsCalendar": {
-    "title": "Event calendar",
-    "prevMonth": "Previous month",
-    "nextMonth": "Next month",
-    "loadingMonth": "Loading this month's data...",
-    "activities": "{count, plural, one {# activity} other {# activities}}",
-    "fee": "Fee: {value}",
-    "location": "Location: {value}",
-    "month": "{value}",
-    "registrationDeadline": "Registration deadline: {value}",
-    "weekDays": {
-      "sun": "Sun",
-      "mon": "Mon",
-      "tue": "Tue",
-      "wed": "Wed",
-      "thu": "Thu",
-      "fri": "Fri",
-      "sat": "Sat"
-    }
+    "advertisement": "VCCI-HCM advertisement"
   },
   "NewsListing": {
     "title": "News",
@@ -94,6 +101,42 @@
     "search": "Search",
     "searchPlaceholder": "Article title ...",
     "clearSearch": "Clear"
+  },
+  "Market": {
+    "tabs": "Trade promotion",
+    "tabProfile": "Market profiles",
+    "tabOpportunities": "Trade opportunities",
+    "tabSupport": "Business support",
+    "region": "Region",
+    "country": "Country",
+    "sector": "Sector",
+    "allRegions": "All regions",
+    "allCountries": "All countries",
+    "allSectors": "All sectors",
+    "keyword": "Keyword",
+    "keywordPlaceholder": "Article title ...",
+    "filter": "Filter",
+    "clearFilter": "Clear",
+    "mapAlt": "Map of {region}",
+    "pickCountry": "Select a country to see its details.",
+    "latestPosts": "Latest articles",
+    "viewProfile": "View full profile",
+    "profileUpdating": "This profile is being updated.",
+    "dataUpdating": "This data is being updated. Please check back later.",
+    "regionPosts": "Articles about {region}",
+    "backToRegion": "{region}",
+    "marketInfo": "Market information",
+    "opportunities": "Trade opportunities",
+    "viewAllOpportunities": "View all opportunities",
+    "activities": "VCCI-HCM cooperation activities",
+    "partners": "Partners",
+    "documents": "Documents",
+    "startsAt": "Starts {date}",
+    "registerBefore": "Register by {date}",
+    "noOpportunities": "No matching trade opportunities yet.",
+    "supportUpdating": "This content is being updated.",
+    "contactTitle": "Contact us",
+    "contactText": "Businesses needing trade promotion support can contact VCCI-HCM."
   },
   "NotFound": {
     "title": "Page not found",

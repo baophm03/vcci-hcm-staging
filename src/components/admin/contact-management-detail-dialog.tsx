@@ -40,14 +40,14 @@ export function ContactManagementDetailDialog({
 }: ContactManagementDetailDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl rounded-3xl border-[#063e8e]/15 bg-white">
+      <DialogContent className="max-w-4xl">
         <DialogHeader className="space-y-3">
           <div className="flex flex-col gap-3 pr-12 sm:flex-row sm:items-center sm:justify-between sm:pr-14">
-            <DialogTitle className="text-xl text-[#063e8e]">{title}</DialogTitle>
+            <DialogTitle>{title}</DialogTitle>
             {badge}
           </div>
           {description ? (
-            <DialogDescription className="text-sm leading-6 text-gray-600">
+            <DialogDescription className="text-sm leading-6 text-gray-500">
               {description}
             </DialogDescription>
           ) : null}
@@ -56,7 +56,7 @@ export function ContactManagementDetailDialog({
         <div className="max-h-[70vh] space-y-6 overflow-y-auto pr-1">
           {sections.map((section) => (
             <section key={section.title} className="space-y-3">
-              <div className="border-b border-[#063e8e]/12 pb-2">
+              <div className="border-b border-[#063e8e]/10 pb-2">
                 <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-[#063e8e]">
                   {section.title}
                 </h3>
@@ -67,14 +67,14 @@ export function ContactManagementDetailDialog({
                   <div
                     key={`${section.title}-${field.label}`}
                     className={cn(
-                      "rounded-2xl border border-[#063e8e]/12 bg-[#063e8e]/[0.03] p-4",
+                      "rounded-xl border border-[#063e8e]/10 bg-[#063e8e]/[0.03] p-4",
                       field.fullWidth && "md:col-span-2",
                     )}
                   >
                     <div className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-500">
                       {field.label}
                     </div>
-                    <div className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-gray-800">
+                    <div className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-gray-700">
                       {field.value || "—"}
                     </div>
                   </div>

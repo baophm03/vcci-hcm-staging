@@ -4,6 +4,8 @@ import AboutVcciHcm from "./about-vcci-hcm";
 import Service from "./service";
 import MemberRegistration from "./member-registration";
 import MarketProfile from "./market-profile";
+import TradeOpportunities from "./trade-opportunities";
+import BusinessSupport from "./business-support";
 import MemberBenefits from "./member-benefits";
 import PhapChe from "./phap-che";
 import CertificateTradeDocument from "./certificate-trade-document";
@@ -14,6 +16,9 @@ import Locations from "./locations";
 import Contact from "./contact";
 import MemberDirectory from "./member-directory";
 import SoDoToChuc from "./so-do-to-chuc";
+import MemberList from "./member-list";
+import VideoLibrary from "./video-library";
+import ContactUs from "./contact-us";
 import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "../templates/types";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 import { DESIGNED_PAGE_METADATA, isDesignedPagePath, type DesignedPagePath } from "./metadata";
@@ -38,6 +43,58 @@ const DESIGNED_PAGE_RENDERERS: Record<DesignedPagePath, (ctx: DesignedPageContex
       searchParams={searchParams}
     />
   ),
+  "/bao-cao": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
+    <DocumentLibrary
+      fallbackTitle="Báo cáo"
+      pageConfig={pageConfig}
+      headerItem={headerItem}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ),
+  "/policy-brief": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
+    <DocumentLibrary
+      fallbackTitle="Policy brief"
+      pageConfig={pageConfig}
+      headerItem={headerItem}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ),
+  "/hoi-vien-moi": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
+    <MemberList
+      title={pageConfig?.name ?? "Hội viên mới"}
+      order="newest"
+      headerItem={headerItem}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ),
+  "/hoi-vien-tieu-bieu": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
+    <MemberList
+      title={pageConfig?.name ?? "Hội viên tiêu biểu"}
+      order="featured"
+      headerItem={headerItem}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ),
+  "/video": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
+    <VideoLibrary
+      title={pageConfig?.name ?? "Video"}
+      headerItem={headerItem}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ),
+  "/lien-he": ({ pageConfig, headerItem, headerItems }) => (
+    <ContactUs title={pageConfig?.name ?? "Liên hệ"} headerItem={headerItem} headerItems={headerItems} />
+  ),
   "/thu-vien-tai-lieu": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
     <DocumentLibrary
       fallbackTitle="Thư viện tài liệu"
@@ -57,8 +114,19 @@ const DESIGNED_PAGE_RENDERERS: Record<DesignedPagePath, (ctx: DesignedPageContex
   "/dang-ky-hoi-vien": ({ post, headerItem, headerItems }) => (
     <MemberRegistration post={post} headerItem={headerItem} headerItems={headerItems} />
   ),
-  "/ho-so-thi-truong": ({ post, headerItem, headerItems }) => (
-    <MarketProfile post={post} headerItem={headerItem} headerItems={headerItems} />
+  "/ho-so-thi-truong": ({ headerItems, pathname, searchParams }) => (
+    <MarketProfile headerItems={headerItems} pathname={pathname} searchParams={searchParams} />
+  ),
+  "/co-hoi-giao-thuong": ({ pageConfig, headerItems, pathname, searchParams }) => (
+    <TradeOpportunities
+      title={pageConfig?.name ?? "Cơ hội giao thương"}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ),
+  "/ho-tro-doanh-nghiep": ({ pageConfig, post, headerItems }) => (
+    <BusinessSupport title={pageConfig?.name ?? "Hỗ trợ doanh nghiệp"} post={post} headerItems={headerItems} />
   ),
   "/loi-ich-hoi-vien-vcci": ({ headerItem, headerItems }) => <MemberBenefits headerItem={headerItem} headerItems={headerItems} />,
   "/phap-che": ({ headerItem, headerItems }) => <PhapChe headerItem={headerItem} headerItems={headerItems} />,

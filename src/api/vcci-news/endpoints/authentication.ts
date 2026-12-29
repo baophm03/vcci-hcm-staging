@@ -36,7 +36,7 @@ import type {
   ForgotPasswordVerifyOtpRequest,
   GetApiV10AuthMe200,
   LoginRequest,
-  PostApiV10AuthForgotPasswordRequestBody,
+  PostApiV10AuthForgotPasswordSendOtp200,
   PostApiV10AuthForgotPasswordVerifyOtp200,
   PostApiV10AuthLogin200,
   PostApiV10AuthLogin423,
@@ -57,74 +57,6 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 /**
- * User quên mật khẩu gửi yêu cầu reset về admin.
-Admin sẽ xem và xử lý (reset password) thay vì gửi OTP qua email.
-Anti-enumeration: luôn trả 200 kể cả khi email không tồn tại.
-
- * @summary Forgot password - submit reset request to admin
- */
-export const postApiV10AuthForgotPasswordRequest = (
-    postApiV10AuthForgotPasswordRequestBody: BodyType<PostApiV10AuthForgotPasswordRequestBody>,
- options?: SecondParameter<typeof useCustomClient>,signal?: AbortSignal
-) => {
-      
-      
-      return useCustomClient<void>(
-      {url: `/api/v1.0/auth/forgot-password/request`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: postApiV10AuthForgotPasswordRequestBody, signal
-    },
-      options);
-    }
-  
-
-
-export const getPostApiV10AuthForgotPasswordRequestMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV10AuthForgotPasswordRequest>>, TError,{data: BodyType<PostApiV10AuthForgotPasswordRequestBody>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof postApiV10AuthForgotPasswordRequest>>, TError,{data: BodyType<PostApiV10AuthForgotPasswordRequestBody>}, TContext> => {
-
-const mutationKey = ['postApiV10AuthForgotPasswordRequest'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV10AuthForgotPasswordRequest>>, {data: BodyType<PostApiV10AuthForgotPasswordRequestBody>}> = (props) => {
-          const {data} = props ?? {};
-
-          return  postApiV10AuthForgotPasswordRequest(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PostApiV10AuthForgotPasswordRequestMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV10AuthForgotPasswordRequest>>>
-    export type PostApiV10AuthForgotPasswordRequestMutationBody = BodyType<PostApiV10AuthForgotPasswordRequestBody>
-    export type PostApiV10AuthForgotPasswordRequestMutationError = ErrorType<void>
-
-    /**
- * @summary Forgot password - submit reset request to admin
- */
-export const usePostApiV10AuthForgotPasswordRequest = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV10AuthForgotPasswordRequest>>, TError,{data: BodyType<PostApiV10AuthForgotPasswordRequestBody>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof postApiV10AuthForgotPasswordRequest>>,
-        TError,
-        {data: BodyType<PostApiV10AuthForgotPasswordRequestBody>},
-        TContext
-      > => {
-
-      const mutationOptions = getPostApiV10AuthForgotPasswordRequestMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
  * Reset password using reset_token
  * @summary Forgot password - confirm reset
  */
@@ -199,7 +131,7 @@ export const postApiV10AuthForgotPasswordSendOtp = (
 ) => {
       
       
-      return useCustomClient<void>(
+      return useCustomClient<PostApiV10AuthForgotPasswordSendOtp200>(
       {url: `/api/v1.0/auth/forgot-password/send-otp`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: forgotPasswordSendOtpRequest, signal

@@ -1,57 +1,43 @@
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { getOrganizations } from "@/api/vcci-hcm/endpoints/organizations";
-import type { Organization } from "@/api/vcci-hcm/models";
-import memberImages from "@/constants/memberImages";
-import { MOCK_FEATURED_MEMBERS_RESPONSE } from "@/mockdata/bff-fallback";
+import { getApiV10Member } from "@/api/vcci-news/endpoints/member";
+import type { Member } from "@/api/vcci-news/models/member";
+import { resolveCmsFileUrl } from "@/lib/utils/file";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { MembersSwiper } from "./components/members-swiper";
+import { MembersSwiper, type FeaturedMemberItem } from "./members-swiper";
 
-const VCCI_HCM_SITE_URL = "https://vccihcm.vn";
-const FEATURED_MEMBER_MORE_URL =
-  `${VCCI_HCM_SITE_URL}/giao-thuong-b2b?filters=users.status_id+%3D%3D+36ca1cc5-7b6e-4f9f-b973-69c5207deb62&sortField=created_at&sortOrder=ASC`;
+const SECTION_LINK = "/hoi-vien/hoi-vien-moi";
+const DISPLAY_LIMIT = 9;
 
-const MOCK_FEATURED_MEMBER_ROWS =
-  MOCK_FEATURED_MEMBERS_RESPONSE.responseData?.rows as unknown as Organization[] ?? [];
-
-const resolveMemberImage = (avatar: string | null | undefined, index: number) => {
-  if (avatar?.startsWith("http://") || avatar?.startsWith("https://")) {
-    return avatar;
-  }
-
-  if (avatar?.startsWith("/")) {
-    return `${VCCI_HCM_SITE_URL}${avatar}`;
-  }
-
-  return memberImages[index % memberImages.length] ?? "/img-error.png";
+const normalizeWebsiteUrl = (value?: string | null) => {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 };
 
-const getMemberDetailUrl = (orgLink: string | null | undefined) => {
-  if (orgLink) {
-    return `${VCCI_HCM_SITE_URL}/giao-thuong-b2b/doanh-nghiep/${orgLink}`;
-  }
-  return null;
-};
+const toFeaturedMember = (member: Member): FeaturedMemberItem => ({
+  id: String(member.id),
+  name: member.name ?? "",
+  logoUrl: member.logo?.path?.trim() ? resolveCmsFileUrl(member.logo.path) : null,
+  websiteUrl: normalizeWebsiteUrl(member.website),
+});
 
 function FeaturedMembersShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <aside className="flex-1 rounded-[16px] bg-[#f7b500] p-4 shadow-[0_18px_34px_rgba(247,181,0,0.18)] md:p-5">
-      <div className="flex items-center justify-between gap-3 pb-10">
+    <aside className="flex min-w-0 flex-col">
+      <div className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <h2 className="client-section-title uppercase text-[#20449a]">
-            {title}
-          </h2>
-          <div className="mt-2.5 h-1 w-10 rounded-full bg-white" />
+          <h2 className="client-section-title uppercase text-[#24469c]">{title}</h2>
+          <div className="mt-2.5 h-[4px] w-[40px] rounded-full bg-[#f7b500]" />
         </div>
 
         <Link
-          href={FEATURED_MEMBER_MORE_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="text-[#1e2f5e] transition-colors hover:text-[#20449a]"
+          href={SECTION_LINK}
+          aria-label={title}
+          className="text-[#24469c] transition-colors hover:text-[#1b55a1]"
         >
-          <ChevronRight className="h-5 w-5" />
+          <ChevronRight aria-hidden="true" className="h-5 w-5" />
         </Link>
       </div>
       {children}
@@ -60,41 +46,35 @@ function FeaturedMembersShell({ title, children }: { title: string; children: Re
 }
 
 export function FeaturedMembersSkeleton() {
-  const t = useTranslations();
+  const t = useTranslations("Home");
   return (
-    <FeaturedMembersShell title={t("Home.featuredMembers")}>
-      <div className="rounded-[14px] bg-white/40 px-5 py-10 text-center text-sm text-[#1e2f5e]/70">
-        {t("Common.loadingData")}
-      </div>
+    <FeaturedMembersShell title={t("featuredMembers")}>
+      <div className="min-h-[336px] flex-1 animate-pulse rounded-xl bg-[#eef3fb]" />
     </FeaturedMembersShell>
   );
 }
 
 export async function FeaturedMembers() {
   const t = await getTranslations();
-  const response = await getOrganizations({
-    filters: "users.status_id==36ca1cc5-7b6e-4f9f-b973-69c5207deb62",
-    pageSize: "12",
+  const response = await getApiV10Member({
+    page: 1,
+    pageSize: DISPLAY_LIMIT,
     sortField: "created_at",
-    sortOrder: "DESC",
+    sortOrder: "desc",
   }).catch(() => null);
 
-  const rows = (response?.responseData?.rows ?? []) as Organization[];
-  const displayMembers = (rows.length > 0 ? rows : MOCK_FEATURED_MEMBER_ROWS).slice(0, 9).map((member, index) => ({
-    id: String(member.id),
-    name: member.name ?? "",
-    image: resolveMemberImage(member.avatar, index),
-    detailUrl: getMemberDetailUrl(member.org_link),
-  }));
+  const members = (response?.responseData?.rows ?? [])
+    .slice(0, DISPLAY_LIMIT)
+    .map(toFeaturedMember);
 
   return (
     <FeaturedMembersShell title={t("Home.featuredMembers")}>
-      {displayMembers.length === 0 ? (
-        <div className="rounded-[14px] bg-white/40 px-5 py-10 text-center text-sm text-[#1e2f5e]/70">
+      {members.length === 0 ? (
+        <div className="rounded-xl bg-[#eef3fb] px-5 py-10 text-center text-sm text-[#7f8eab]">
           {t("Common.noData")}
         </div>
       ) : (
-        <MembersSwiper members={displayMembers} />
+        <MembersSwiper members={members} />
       )}
     </FeaturedMembersShell>
   );

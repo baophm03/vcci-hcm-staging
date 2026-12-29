@@ -4,12 +4,14 @@ import type { ReactNode } from "react";
 
 import Link from "next/link";
 import {
+  CheckCircle2,
   Eye,
   EyeOff,
   FileText,
   FolderPlus,
   PencilLine,
   Trash2,
+  XCircle,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -22,7 +24,9 @@ type AdminRowActionKind =
   | "visible"
   | "delete"
   | "manage"
-  | "create-child";
+  | "create-child"
+  | "approve"
+  | "reject";
 
 type AdminRowActionBase = {
   label: string;
@@ -57,6 +61,14 @@ type AdminRowAction =
   | (AdminRowActionBase & {
       kind: "create-child";
       onClick: () => void;
+    })
+  | (AdminRowActionBase & {
+      kind: "approve";
+      onClick: () => void;
+    })
+  | (AdminRowActionBase & {
+      kind: "reject";
+      onClick: () => void;
     });
 
 interface AdminRowActionsProps {
@@ -73,45 +85,55 @@ const actionStyles: Record<
 > = {
   edit: {
     button:
-      "border-[#063e8e]/15 bg-white text-[#063e8e] hover:border-[#063e8e]/25 hover:bg-[#063e8e]/10 hover:text-[#063e8e]",
+      "border-[#063e8e]/15 bg-white text-[#063e8e] hover:border-[#063e8e]/30 hover:bg-[#063e8e]/10",
     icon: <PencilLine className="h-4 w-4" />,
   },
   view: {
     button:
-      "border-emerald-100 bg-white text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700",
+      "border-emerald-200 bg-white text-[#16803d] hover:bg-[#edf7ee]",
     icon: <Eye className="h-4 w-4" />,
   },
   visible: {
     button:
-      "border-emerald-100 bg-white text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700",
+      "border-emerald-200 bg-white text-[#16803d] hover:bg-[#edf7ee]",
     icon: <Eye className="h-4 w-4" />,
   },
   hidden: {
     button:
-      "border-red-100 bg-white text-red-600 hover:border-red-200 hover:bg-red-50 hover:text-red-700",
+      "border-red-200 bg-white text-red-700 hover:bg-red-50",
     icon: <EyeOff className="h-4 w-4" />,
   },
   delete: {
     button:
-      "border-red-100 bg-white text-red-600 hover:border-red-200 hover:bg-red-50 hover:text-red-700",
+      "border-red-200 bg-white text-red-700 hover:bg-red-50",
     icon: <Trash2 className="h-4 w-4" />,
   },
   manage: {
     button:
-      "border-[#063e8e]/15 bg-white text-[#063e8e] hover:border-[#063e8e]/25 hover:bg-[#063e8e]/10 hover:text-[#063e8e]",
+      "border-[#063e8e]/15 bg-white text-[#063e8e] hover:border-[#063e8e]/30 hover:bg-[#063e8e]/10",
     icon: <FileText className="h-4 w-4" />,
   },
   "create-child": {
     button:
-      "border-sky-100 bg-white text-sky-600 hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700",
+      "border-[#d5e1f7] bg-white text-[#063e8e] hover:bg-[#edf4ff]",
     icon: <FolderPlus className="h-4 w-4" />,
+  },
+  approve: {
+    button:
+      "border-emerald-200 bg-white text-[#16803d] hover:bg-[#edf7ee]",
+    icon: <CheckCircle2 className="h-4 w-4" />,
+  },
+  reject: {
+    button:
+      "border-red-200 bg-white text-red-700 hover:bg-red-50",
+    icon: <XCircle className="h-4 w-4" />,
   },
 };
 
 function AdminRowActionButton({ action }: { action: AdminRowAction }) {
   const style = actionStyles[action.kind];
 
-  const sharedClassName = cn("h-8 w-8 rounded-lg shadow-sm", style.button);
+  const sharedClassName = cn("h-8 w-8", style.button);
 
   if (action.kind === "manage") {
     return (

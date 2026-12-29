@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminTableLayout } from "@/components/admin/admin-table-layout";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TableCell, TableRow } from "@/components/ui/table";
 import type { HeaderConfigTreeItem } from "@/api/vcci-news/types/header-config";
@@ -60,20 +61,20 @@ function HeaderConfigTableLoading() {
       key={`loading-${index}`}
       className={index % 2 === 0 ? "bg-white" : "bg-[#063e8e]/[0.03]"}
     >
+      <TableCell className="w-[76px] py-4 text-center">
+        <Skeleton className="mx-auto h-5 w-8 rounded-full bg-[#063e8e]/15" />
+      </TableCell>
       <TableCell className="w-[34%] py-4">
         <div className="flex items-center gap-3">
-          <Skeleton className="h-4 w-4 rounded-sm bg-[#063e8e]/15" />
+          <Skeleton className="h-4 w-4 rounded bg-[#063e8e]/15" />
           <Skeleton className="h-4 w-40 bg-[#063e8e]/15" />
         </div>
       </TableCell>
-      <TableCell className="w-[140px] text-center">
-        <Skeleton className="mx-auto h-8 w-12 rounded-full bg-[#063e8e]/15" />
-      </TableCell>
-      <TableCell className="w-[280px] py-4">
-        <Skeleton className="mx-auto h-4 w-52 bg-[#063e8e]/15" />
+      <TableCell className="w-[280px] py-4 pl-4">
+        <Skeleton className="h-4 w-52 bg-[#063e8e]/15" />
       </TableCell>
       <TableCell className="w-[120px] text-center">
-        <Skeleton className="mx-auto h-8 w-8 rounded-md bg-[#063e8e]/15" />
+        <Skeleton className="mx-auto h-8 w-8 rounded-lg bg-[#063e8e]/15" />
       </TableCell>
     </TableRow>
   ));
@@ -109,6 +110,21 @@ export function HeaderConfigTable({
         tableClassName="table-fixed"
         columns={[
           {
+            key: "sort_order",
+            header: "Thứ tự",
+            headerClassName: "w-[76px]",
+            align: "center",
+            cellClassName: "py-4 font-medium text-[#163b73]",
+            cell: (item) => (
+              <Badge
+                variant={item.parent_id ? "neutral" : "secondary"}
+                className="min-w-7 justify-center tabular-nums"
+              >
+                {getDisplaySortOrder(item, rows)}
+              </Badge>
+            ),
+          },
+          {
             key: "name",
             header: "Tên danh mục",
             headerClassName: "w-[34%] pl-4",
@@ -135,38 +151,21 @@ export function HeaderConfigTable({
                   )}
 
                   <div className="mr-2">{getItemIcon(item)}</div>
-                  <div className="truncate font-medium text-black">{item.name}</div>
+                  <div className="truncate font-medium text-[#163b73]">{item.name}</div>
                 </div>
               );
             },
           },
           {
-            key: "sort_order",
-            header: "Thứ tự",
-            headerClassName: "w-[140px]",
-            align: "center",
-            cellClassName: "font-medium text-black",
-            cell: (item) => (
-              <span
-                className={
-                  item.parent_id
-                    ? "inline-flex min-w-8 items-center justify-center rounded-full border border-gray-300 px-2.5 py-1 text-sm text-gray-700"
-                    : "inline-flex min-w-8 items-center justify-center rounded-full border border-[#063e8e]/20 bg-[#063e8e]/10 px-2.5 py-1 text-sm text-[#063e8e]"
-                }
-              >
-                {getDisplaySortOrder(item, rows)}
-              </span>
-            ),
-          },
-          {
             key: "url",
             header: "Liên kết",
-            headerClassName: "w-[280px]",
-            cellClassName: "text-sm text-gray-700",
+            headerClassName: "w-[280px] pl-4",
+            align: "left",
+            cellClassName: "pl-4 text-sm text-gray-700",
             cell: (item) => (
-              <div className="mx-auto flex max-w-[220px] items-center justify-center gap-2">
-                <span className="block max-w-[180px] truncate">{item.url || "-"}</span>
-                {item.url ? <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#063e8e]" /> : null}
+              <div className="flex items-start gap-2">
+                <span className="min-w-0 break-all">{item.url || "-"}</span>
+                {item.url ? <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#063e8e]" /> : null}
               </div>
             ),
           },

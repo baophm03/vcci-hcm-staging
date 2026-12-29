@@ -5,6 +5,7 @@
  * Generated API documentation
  * OpenAPI spec version: 1.0.0
  */
+import type { File } from './file';
 import type { RolePermissionItem } from './rolePermissionItem';
 
 export interface UserMeResponse {
@@ -15,6 +16,8 @@ export interface UserMeResponse {
   first_name?: string | null;
   /** @nullable */
   last_name?: string | null;
+  /** @nullable */
+  avatar?: File;
   status?: string;
   created_at?: string;
   updated_at?: string;

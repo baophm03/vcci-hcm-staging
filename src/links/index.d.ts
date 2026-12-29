@@ -3,7 +3,6 @@ declare const links: {
   analyticsGoogle: string
   apiEndpoint: string
   externalApiOrigin: string
-  externalApiEndpoint: string
   siteURL: string
 }
 export default links

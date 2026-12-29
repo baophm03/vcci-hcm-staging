@@ -22,6 +22,7 @@
   },
   "Footer": {
     "subscribeTitle": "Đăng ký nhận thông tin VCCI",
+    "subscribeDescription": "Cập nhật các hoạt động, chương trình đào tạo, sự kiện và cơ hội kết nối dành cho cộng đồng doanh nghiệp.",
     "emailPlaceholder": "Nhập email của bạn",
     "subscribe": "Đăng ký nhận thông tin",
     "agreeTerms": "Đồng ý với Điều khoản nhận email",
@@ -43,6 +44,27 @@
       "tradePromotion": "Xúc tiến Thương mại"
     }
   },
+  "EventPage": {
+    "activeTitle": "Sắp và đang diễn ra",
+    "endedTitle": "Đã kết thúc",
+    "undatedTitle": "Thông báo khác",
+    "noActive": {
+      "event": "Hiện chưa có sự kiện sắp diễn ra.",
+      "training": "Hiện chưa có khóa đào tạo sắp diễn ra.",
+      "recruitment": "Hiện chưa có đợt tuyển chọn sắp diễn ra."
+    },
+    "viewDetail": "Xem chi tiết",
+    "viewRecap": "Xem lại",
+    "viewMoreEnded": "Xem thêm",
+    "filterByDate": "Lọc theo ngày",
+    "searchPlaceholder": {
+      "event": "Tìm tên sự kiện",
+      "training": "Tìm tên khóa đào tạo",
+      "recruitment": "Tìm tên thông báo"
+    },
+    "search": "Tìm kiếm",
+    "clearFilters": "Bỏ lọc"
+  },
   "Home": {
     "siteTitle": "Liên đoàn Thương mại và Công nghiệp Việt Nam, CN TP.HCM",
     "featuredNews": "Tin nổi bật",
@@ -50,40 +72,25 @@
     "viewAllNews": "Xem tất cả tin tức",
     "newsTabs": {
       "all": "Tất cả",
-      "tinVcci": "Tin VCCI",
-      "tinKinhTe": "Tin Kinh tế",
-      "chuyenDe": "Chuyên đề"
+      "doiNgoai": "Đối ngoại, tiếp đoàn"
     },
     "upcomingEvents": "Sự kiện sắp diễn ra",
+    "trainingSchedule": "Lịch đào tạo",
+    "noUpcomingEvents": "Chưa có sự kiện sắp diễn ra",
+    "noTrainingSchedule": "Chưa có khóa đào tạo sắp diễn ra",
     "event": "Sự kiện",
+    "capacityBuilding": "Phát triển và nâng cao năng lực",
+    "readMore": "Xem thêm",
     "businessOpportunities": "Cơ hội kinh doanh",
     "policiesAndLaws": "Chính sách & pháp luật",
-    "featuredMembers": "Hội viên tiêu biểu",
-    "memberConnection": "Kết nối hội viên",
-    "videos": "Video",
-    "noVideos": "Chưa có video nào.",
+    "featuredMembers": "Hội viên mới",
+    "previousMember": "Hội viên trước",
+    "nextMember": "Hội viên tiếp theo",
+    "goToMember": "Xem hội viên {name}",
+    "visitMemberWebsite": "Truy cập website",
+    "memberConnection": "Tin hội viên",
     "partners": "Đối tác",
-    "advertisement": "Quảng cáo VCCI HCM"
-  },
-  "EventsCalendar": {
-    "title": "Lịch sự kiện",
-    "prevMonth": "Tháng trước",
-    "nextMonth": "Tháng sau",
-    "loadingMonth": "Đang tải dữ liệu tháng này...",
-    "activities": "{count} hoạt động",
-    "fee": "Chi phí: {value}",
-    "location": "Địa điểm: {value}",
-    "month": "THÁNG {value}",
-    "registrationDeadline": "Hạn đăng ký: {value}",
-    "weekDays": {
-      "sun": "CN",
-      "mon": "T2",
-      "tue": "T3",
-      "wed": "T4",
-      "thu": "T5",
-      "fri": "T6",
-      "sat": "T7"
-    }
+    "advertisement": "Quảng cáo VCCI-HCM"
   },
   "NewsListing": {
     "title": "Tin tức",
@@ -94,6 +101,42 @@
     "search": "Tìm kiếm",
     "searchPlaceholder": "Tên bài viết ...",
     "clearSearch": "Bỏ tìm"
+  },
+  "Market": {
+    "tabs": "Xúc tiến thương mại",
+    "tabProfile": "Hồ sơ thị trường",
+    "tabOpportunities": "Cơ hội giao thương",
+    "tabSupport": "Hỗ trợ doanh nghiệp",
+    "region": "Khu vực",
+    "country": "Quốc gia",
+    "sector": "Lĩnh vực",
+    "allRegions": "Tất cả khu vực",
+    "allCountries": "Tất cả quốc gia",
+    "allSectors": "Tất cả lĩnh vực",
+    "keyword": "Từ khóa",
+    "keywordPlaceholder": "Tên bài viết ...",
+    "filter": "Lọc",
+    "clearFilter": "Bỏ lọc",
+    "mapAlt": "Bản đồ khu vực {region}",
+    "pickCountry": "Chọn một quốc gia để xem thông tin.",
+    "latestPosts": "Bài viết mới nhất",
+    "viewProfile": "Xem hồ sơ đầy đủ",
+    "profileUpdating": "Hồ sơ đang được cập nhật.",
+    "dataUpdating": "Dữ liệu đang được cập nhật. Vui lòng quay lại sau.",
+    "regionPosts": "Bài viết về khu vực {region}",
+    "backToRegion": "Khu vực {region}",
+    "marketInfo": "Thông tin thị trường",
+    "opportunities": "Cơ hội giao thương",
+    "viewAllOpportunities": "Xem tất cả cơ hội",
+    "activities": "Hoạt động hợp tác của VCCI-HCM",
+    "partners": "Đối tác",
+    "documents": "Tài liệu",
+    "startsAt": "Diễn ra {date}",
+    "registerBefore": "Hạn đăng ký {date}",
+    "noOpportunities": "Chưa có cơ hội giao thương phù hợp.",
+    "supportUpdating": "Nội dung đang được cập nhật.",
+    "contactTitle": "Liên hệ hỗ trợ",
+    "contactText": "Doanh nghiệp cần hỗ trợ xúc tiến thương mại vui lòng liên hệ VCCI-HCM."
   },
   "NotFound": {
     "title": "Trang không tồn tại",

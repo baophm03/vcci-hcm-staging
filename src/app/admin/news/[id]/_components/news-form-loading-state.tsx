@@ -19,7 +19,7 @@ export function NewsFormLoadingState() {
             <div className="h-11 animate-pulse rounded-xl bg-[#063e8e]/[0.05]" />
             <div className="h-11 animate-pulse rounded-xl bg-[#063e8e]/[0.05]" />
             <div className="h-11 animate-pulse rounded-xl bg-[#063e8e]/[0.05] md:col-span-2" />
-            <div className="h-40 animate-pulse rounded-2xl bg-[#063e8e]/[0.05] md:col-span-2" />
+            <div className="h-40 animate-pulse rounded-xl bg-[#063e8e]/[0.05] md:col-span-2" />
           </div>
         </div>
       ))}

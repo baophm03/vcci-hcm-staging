@@ -21,3 +21,15 @@ export function toIsoWithLocalOffset(value?: string | null): string | null {
   const parsed = dayjs(value);
   return parsed.isValid() ? parsed.format() : null;
 }
+
+/** dd/mm/yyyy theo giờ Việt Nam, không phụ thuộc múi giờ của máy chủ. */
+export function formatVnDate(value?: string | null): string {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(date);
+}

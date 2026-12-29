@@ -16,7 +16,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { BranchCard } from "./_components/BranchCard";
-import { fieldClassName } from "../types";
 import {
   mapApiBranchToConfig,
   mapConfigBranchToApi,
@@ -164,14 +163,14 @@ export function ContactTab() {
 
   return (
     <TabsContent value="contact" className="mt-0" aria-busy={isBranchesLoading}>
-      <Card className="rounded-[30px] border-[#063e8e]/10 shadow-sm">
+      <Card>
         <CardHeader>
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <CardTitle className="text-2xl text-[#163b73]">
+              <CardTitle>
                 Thông tin liên hệ website
               </CardTitle>
-              <CardDescription className="mt-2 text-sm text-slate-600">
+              <CardDescription className="mt-2 text-sm text-gray-500">
                 Quản lý nhiều địa chỉ chi nhánh.
               </CardDescription>
             </div>
@@ -188,12 +187,12 @@ export function ContactTab() {
           </div>
         </CardHeader>
         <CardContent className="grid gap-6 px-4 sm:px-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <div className="space-y-4 rounded-[28px] border border-[#063e8e]/10 bg-[#f8fbff] p-5">
+          <div className="space-y-4 rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-4">
             <div className="text-sm font-semibold uppercase text-[#4b74b8]">
               Danh sách chi nhánh
             </div>
             {branches.length === 0 ? (
-              <div className="py-8 text-center text-sm text-slate-500">
+              <div className="py-8 text-center text-sm text-gray-500">
                 Không có data chi nhánh
               </div>
             ) : (
@@ -208,7 +207,7 @@ export function ContactTab() {
               ))
             )}
           </div>
-          <div className="space-y-5 rounded-[28px] border border-[#063e8e]/10 bg-[#f8fbff] p-5">
+          <div className="space-y-5 rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-4">
             {current ? (
               <>
                 <div className="space-y-2">
@@ -218,7 +217,6 @@ export function ContactTab() {
                     onChange={(event) =>
                       change("branchName", event.target.value)
                     }
-                    className={fieldClassName}
                   />
                 </div>
                 <div className="space-y-2">
@@ -226,7 +224,6 @@ export function ContactTab() {
                   <Input
                     value={current.address}
                     onChange={(event) => change("address", event.target.value)}
-                    className={fieldClassName}
                   />
                 </div>
                 <div className="grid gap-5 md:grid-cols-2">
@@ -237,7 +234,6 @@ export function ContactTab() {
                       onChange={(event) =>
                         change("hotline", event.target.value)
                       }
-                      className={fieldClassName}
                     />
                   </div>
                   <div>
@@ -245,7 +241,6 @@ export function ContactTab() {
                     <Input
                       value={current.email}
                       onChange={(event) => change("email", event.target.value)}
-                      className={fieldClassName}
                     />
                   </div>
                   <div>
@@ -253,7 +248,6 @@ export function ContactTab() {
                     <Input
                       value={current.fax}
                       onChange={(event) => change("fax", event.target.value)}
-                      className={fieldClassName}
                     />
                   </div>
                   <div>
@@ -263,7 +257,6 @@ export function ContactTab() {
                       onChange={(event) =>
                         change("mapsEmbedUrl", event.target.value)
                       }
-                      className={fieldClassName}
                     />
                   </div>
                 </div>
@@ -276,10 +269,9 @@ export function ContactTab() {
                       onChange={(event) =>
                         change("sortOrder", Number(event.target.value || 1))
                       }
-                      className={fieldClassName}
                     />
                   </div>
-                  <div className="flex items-center justify-between rounded-2xl border bg-white px-4 py-3">
+                  <div className="flex items-center justify-between rounded-xl border border-[#063e8e]/15 bg-white px-4 py-3">
                     <div>
                       <div className="font-medium">Trạng thái hiển thị</div>
                       <div className="text-xs text-gray-500">

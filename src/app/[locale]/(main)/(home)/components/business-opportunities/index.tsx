@@ -14,11 +14,11 @@ import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
 const CATEGORY_ID = "0a460499-89c1-4f52-8592-1fb7bb69c4a2";
-const SECTION_LINK_FALLBACK = "/xuc-tien-thuong-mai/co-hoi-kinh-doanh";
+const SECTION_LINK = "/xuc-tien-thuong-mai/co-hoi-kinh-doanh";
 
 const SECTION_PARAMS = {
   page: 1,
-  pageSize: 4,
+  pageSize: 3,
   sortField: "published_at",
   sortOrder: "desc",
   priorityFeatured: false,
@@ -50,13 +50,8 @@ const toBusinessOpportunityItem = (post: RawPost): BusinessOpportunityItem => {
   };
 };
 
-const resolveSectionLink = (posts: RawPost[]) => {
-  return posts[0]?.page_configs?.find((pageConfig) => pageConfig?.path)?.path || SECTION_LINK_FALLBACK;
-};
-
 const fetchBusinessOpportunityPosts = async (locale: string): Promise<{
   posts: BusinessOpportunityItem[];
-  sectionLink: string;
 }> => {
   try {
     const response = await getApiV10Post(withPostLanguage(SECTION_PARAMS, locale));
@@ -67,7 +62,6 @@ const fetchBusinessOpportunityPosts = async (locale: string): Promise<{
 
     return {
       posts: rows.map(toBusinessOpportunityItem),
-      sectionLink: resolveSectionLink(rows),
     };
   } catch (error) {
     console.warn(
@@ -87,10 +81,6 @@ const fetchBusinessOpportunityPosts = async (locale: string): Promise<{
         createdAt: item.createdAt,
         publishedAt: item.publishedAt,
       })),
-      sectionLink:
-        mockPosts[0]?.page_configs.find(
-          (pageConfig) => pageConfig.id === CATEGORY_ID,
-        )?.path ?? SECTION_LINK_FALLBACK,
     };
   }
 };
@@ -110,10 +100,10 @@ export function BusinessOpportunitiesSkeleton() {
       </div>
 
       <div className="flex min-h-[270px] flex-1 flex-col gap-2.5">
-        {Array.from({ length: 4 }, (_, index) => (
+        {Array.from({ length: 3 }, (_, index) => (
           <div
             key={`business-skeleton-${index}`}
-            className={`flex min-h-[58px] gap-3 rounded-[16px] px-0.5 py-1 ${index === 0 ? "pt-0.5" : ""}`}
+            className={`flex min-h-[58px] gap-3 rounded-xl px-0.5 py-1 ${index === 0 ? "pt-0.5" : ""}`}
           >
             <span className="mt-1 h-[40px] w-[2px] shrink-0 rounded-full bg-[#f7b500]/40" />
             <div className="min-w-0 flex-1">
@@ -129,8 +119,8 @@ export function BusinessOpportunitiesSkeleton() {
 
 export async function BusinessOpportunities() {
   const t = await getTranslations("Home");
-  const { posts, sectionLink } = await fetchBusinessOpportunityPosts(await getLocale());
-  const listSlots = Array.from({ length: 4 }, (_, index) => posts[index] ?? null);
+  const { posts } = await fetchBusinessOpportunityPosts(await getLocale());
+  const listSlots = Array.from({ length: 3 }, (_, index) => posts[index] ?? null);
 
   return (
     <section className="flex flex-1 flex-col">
@@ -143,7 +133,7 @@ export async function BusinessOpportunities() {
         </div>
 
         <Link
-          href={sectionLink}
+          href={SECTION_LINK}
           className="text-[#24469c] transition-colors hover:text-[#1b55a1]"
         >
           <ChevronRight className="h-5 w-5" />
@@ -156,7 +146,7 @@ export async function BusinessOpportunities() {
             <Link
               key={item.id}
               href={item.path}
-              className={`group flex min-h-[58px] gap-3 rounded-[16px] pr-4 py-3 transition-all duration-200 hover:bg-[#f5f7fb] hover:shadow-[0_10px_24px_rgba(36,70,156,0.08)] ${index === 0 ? "pt-3.5" : ""
+              className={`group flex min-h-[58px] gap-3 rounded-xl pr-4 py-3 transition-all duration-200 hover:bg-[#f5f7fb] hover:shadow-[0_10px_24px_rgba(36,70,156,0.08)] ${index === 0 ? "pt-3.5" : ""
                 }`}
             >
               <span className="mt-1 h-[40px] w-[2px] shrink-0 rounded-full bg-[#f7b500] transition-opacity duration-200 group-hover:opacity-0" />
@@ -182,7 +172,7 @@ export async function BusinessOpportunities() {
           ) : (
             <div
               key={`business-placeholder-${index}`}
-              className={`flex min-h-[58px] gap-3 rounded-[16px] px-0.5 py-1 ${index === 0 ? "pt-0.5" : ""}`}
+              className={`flex min-h-[58px] gap-3 rounded-xl px-0.5 py-1 ${index === 0 ? "pt-0.5" : ""}`}
             >
               <span className="mt-1 h-[40px] w-[2px] shrink-0 rounded-full bg-[#f7b500]/40" />
               <div className="min-w-0 flex-1">

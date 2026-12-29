@@ -39,9 +39,9 @@ export function RoleDialog({
 }: RoleDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg rounded-2xl border-[#063e8e]/15 p-6">
+      <DialogContent className="max-w-lg">
         <DialogHeader className="mb-4">
-          <DialogTitle className="text-xl font-bold text-[#163b73]">Gán vai trò</DialogTitle>
+          <DialogTitle>Gán vai trò</DialogTitle>
           <DialogDescription className="text-sm">
             Gán vai trò cho người dùng: <strong>{selectedUser?.email}</strong>
           </DialogDescription>
@@ -53,27 +53,26 @@ export function RoleDialog({
             return (
               <label
                 key={role.id}
-                className={`flex cursor-pointer items-center gap-4 rounded-2xl border p-4 transition-all ${isSelected
+                className={`flex cursor-pointer items-center gap-4 rounded-xl border p-4 transition-all ${isSelected
                     ? "border-[#063e8e] bg-[#f8fbff]"
-                    : "border-[#063e8e]/10 hover:border-[#063e8e]/30"
+                    : "border-[#063e8e]/15 hover:border-[#063e8e]/30"
                   }`}
               >
                 <Checkbox
                   checked={isSelected}
                   onCheckedChange={() => handleToggleRole(role.name)}
-                  className="border-[#063e8e]/30 data-[state=checked]:bg-[#063e8e] data-[state=checked]:border-[#063e8e]"
                 />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <Shield className="h-4 w-4 text-[#063e8e]" />
                     <span className="font-semibold text-[#163b73]">{role.name}</span>
                     {role.name === "system_admin" && (
-                      <Badge variant="outline" className="border-slate-200 bg-slate-50 text-slate-700 text-xs">
+                      <Badge variant="neutral">
                         Hệ thống
                       </Badge>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-gray-500">
                     {role.description || "Không có mô tả"}
                   </p>
                 </div>
@@ -86,14 +85,14 @@ export function RoleDialog({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="h-10 rounded-xl border-[#063e8e]/15"
+            className="h-10"
           >
             Hủy
           </Button>
           <Button
             onClick={handleSaveRoles}
             disabled={userRoles.length === 0 || assignRolePending || removeRolePending}
-            className="h-10 rounded-xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
+            className="h-10"
           >
             {assignRolePending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Lưu vai trò

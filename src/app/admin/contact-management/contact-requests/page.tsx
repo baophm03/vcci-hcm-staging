@@ -26,12 +26,6 @@ import {
 } from "@/lib/utils/admin-contact";
 import { useMemo, useState } from "react";
 
-const selectTriggerClassName =
-  "w-full rounded-xl border-[#063e8e]/15 bg-white text-gray-700 data-[placeholder]:text-gray-700 focus:ring-[#063e8e]/30 lg:w-[220px]";
-
-const selectContentClassName = "border-[#063e8e]/15 bg-white text-gray-700";
-const selectItemClassName = "text-gray-700 focus:bg-[#063e8e]/10 focus:text-[#063e8e]";
-
 function formatDateTime(value: string) {
   if (!value) return "—";
   return dayjs(value).format("DD/MM/YYYY HH:mm");
@@ -98,7 +92,7 @@ export default function AdminContactRequestsPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <AdminTableLayout
         searchValue={search}
         searchPlaceholder="Tìm kiếm đơn liên hệ..."
@@ -109,15 +103,15 @@ export default function AdminContactRequestsPage() {
         }
         filters={
           <Select value={purposeFilter} onValueChange={setPurposeFilter}>
-            <SelectTrigger className={selectTriggerClassName}>
+            <SelectTrigger className="w-full lg:w-[220px]">
               <SelectValue placeholder="Mục đích liên hệ" />
             </SelectTrigger>
-            <SelectContent className={selectContentClassName}>
-              <SelectItem value="all" className={selectItemClassName}>
+            <SelectContent>
+              <SelectItem value="all">
                 Tất cả mục đích
               </SelectItem>
               {CONTACT_PURPOSE_OPTIONS.map((option) => (
-                <SelectItem key={option} value={option} className={selectItemClassName}>
+                <SelectItem key={option} value={option}>
                   {option}
                 </SelectItem>
               ))}
@@ -141,7 +135,7 @@ export default function AdminContactRequestsPage() {
               headerClassName: "w-[220px]",
               align: "center",
               cell: (item) => (
-                <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
+                <Badge variant="outline">
                   {item.purpose || "—"}
                 </Badge>
               ),
@@ -149,11 +143,11 @@ export default function AdminContactRequestsPage() {
             {
               key: "contact",
               header: "Người liên hệ",
-              cellClassName: "text-sm text-gray-800",
+              cellClassName: "text-sm text-gray-700",
               cell: (item) => (
                 <div className="space-y-1">
                   <div className="font-semibold">{item.contactName || "—"}</div>
-                  <div className="text-gray-600">{item.contactPhone || "—"}</div>
+                  <div className="text-gray-500">{item.contactPhone || "—"}</div>
                 </div>
               ),
             },
@@ -163,7 +157,7 @@ export default function AdminContactRequestsPage() {
               cellClassName: "text-sm text-gray-700",
               cell: (item) => (
                 <div className="space-y-1">
-                  <div className="font-medium text-gray-800">{item.organizationName || "—"}</div>
+                  <div className="font-medium text-gray-700">{item.organizationName || "—"}</div>
                   <div>{item.businessField || "—"}</div>
                 </div>
               ),
@@ -212,7 +206,7 @@ export default function AdminContactRequestsPage() {
         description="Thông tin đầy đủ của đơn liên hệ được gửi từ website VCCI News."
         badge={
           detailTarget ? (
-            <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
+            <Badge variant="outline">
               {detailTarget.purpose || "—"}
             </Badge>
           ) : null

@@ -2,7 +2,7 @@
 
 import { LanguageSwitcher } from "./language-switcher";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { Suspense, use, useCallback, useEffect, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import Image from "next/image";
 import { Facebook, Linkedin, Menu, Twitter, X, Youtube } from "lucide-react";
@@ -12,6 +12,7 @@ import links from "@/links";
 import type { Logo } from "@/api/vcci-news/models/logo";
 import MenuItem from "@/components/base/menu-item";
 import { ZaloIcon, TiktokIcon } from "@/components/ui/icons";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { HeaderMenuItem } from "./menu-tree";
 
 export type SocialLinkData = {
@@ -26,10 +27,13 @@ type SocialItem = {
   icon: React.ReactNode;
 };
 
+type HeaderLogoData = Pick<Logo, "logo_url" | "logo_name"> | null;
+
+/** Dữ liệu API truyền xuống dạng promise: khung header hiện ngay, từng phần tự chờ trong Suspense */
 type HeaderProps = {
-  menuItems: HeaderMenuItem[];
-  currentLogo: Pick<Logo, "logo_url" | "logo_name"> | null;
-  socials: SocialLinkData[];
+  menuItems: Promise<HeaderMenuItem[]>;
+  currentLogo: Promise<HeaderLogoData>;
+  socials: Promise<SocialLinkData[]>;
 };
 
 
@@ -76,6 +80,117 @@ const getSocialIcon = (key: string) => {
   return null;
 };
 
+function HeaderLogo({ logo }: { logo: Promise<HeaderLogoData> }) {
+  const currentLogo = use(logo);
+  return (
+    <Image
+      width={108}
+      height={40}
+      className="h-auto max-h-10 w-[108px] object-contain"
+      src={currentLogo?.logo_url ? links.resolveImageUrl(currentLogo.logo_url) : fallbackLogo}
+      alt={currentLogo?.logo_name || "VCCI-HCM"}
+      priority
+    />
+  );
+}
+
+function SocialLinks({ socials }: { socials: Promise<SocialLinkData[]> }) {
+  const active = use(socials)
+    .map((item): SocialItem | null => {
+      const icon = getSocialIcon(item.iconKey);
+      return icon ? { key: item.key, url: item.url, icon } : null;
+    })
+    .filter((item): item is SocialItem => Boolean(item));
+  const socialLinks = active.length ? active : fallbackSocials;
+
+  return (
+    <>
+      {socialLinks.map((item) => (
+        <a
+          key={item.key}
+          href={item.url}
+          target="_blank"
+          rel="noreferrer"
+          className="flex size-[22px] items-center justify-center rounded-full bg-white text-[#25439A] transition hover:opacity-80"
+        >
+          {item.icon}
+        </a>
+      ))}
+    </>
+  );
+}
+
+function SocialLinksSkeleton() {
+  return Array.from({ length: 4 }, (_, index) => (
+    <Skeleton key={index} className="size-[22px] rounded-full bg-white/30" />
+  ));
+}
+
+function DesktopMenu({ items }: { items: Promise<HeaderMenuItem[]> }) {
+  return (
+    <>
+      {use(items).map((item) => (
+        <MenuItem
+          key={item.id}
+          title={item.name}
+          link={item.url}
+          items={item.children.map((child) => ({
+            title: child.name,
+            link: child.url,
+          }))}
+        />
+      ))}
+    </>
+  );
+}
+
+function DesktopMenuSkeleton() {
+  return Array.from({ length: 7 }, (_, index) => <Skeleton key={index} className="h-5 w-24 shrink-0 rounded" />);
+}
+
+function MobileMenu({ items, onNavigate }: { items: Promise<HeaderMenuItem[]>; onNavigate: () => void }) {
+  return (
+    <>
+      {use(items).map((item) => (
+        <div
+          key={item.id}
+          className="border-t border-slate-100 first:border-t-0"
+        >
+          <Link
+            href={item.url || "#"}
+            className="block px-5 py-3 text-[15px] font-medium text-slate-700 transition hover:bg-slate-50 hover:text-[#25439A]"
+            onClick={onNavigate}
+          >
+            {item.name}
+          </Link>
+          {item.children.length > 0 ? (
+            <div className="pb-2 pl-8 pr-5">
+              {item.children.map((child) => (
+                <Link
+                  key={child.id}
+                  href={child.url || "#"}
+                  className="block py-2 text-sm text-slate-500 transition hover:text-[#25439A]"
+                  onClick={onNavigate}
+                >
+                  {child.name}
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ))}
+    </>
+  );
+}
+
+function MobileMenuSkeleton() {
+  return Array.from({ length: 7 }, (_, index) => (
+    <div key={index} className="border-t border-slate-100 px-5 py-3 first:border-t-0">
+      <Skeleton className="h-[22px] w-2/3 rounded" />
+    </div>
+  ));
+}
+
 function Header({ menuItems, currentLogo, socials }: HeaderProps) {
   const [toggleMenu, setToggleMenu] = useState(false);
   const [isTopBarHidden, setIsTopBarHidden] = useState(false);
@@ -94,17 +209,6 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
     },
     [],
   );
-
-  const socialLinks = useMemo(() => {
-    const active = socials
-      .map((item): SocialItem | null => {
-        const icon = getSocialIcon(item.iconKey);
-        return icon ? { key: item.key, url: item.url, icon } : null;
-      })
-      .filter((item): item is SocialItem => Boolean(item));
-
-    return active.length ? active : fallbackSocials;
-  }, [socials]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -151,7 +255,7 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
             </Link>
             <Link
               className="px-3 py-1 text-[13px] font-medium text-white transition hover:opacity-80"
-              href="/so-do-to-chuc"
+              href="/gioi-thieu/so-do-to-chuc"
             >
               {t("orgChart")}
             </Link>
@@ -174,55 +278,34 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
             />
 
             <div className="flex items-center gap-2">
-              {socialLinks.map((item) => (
-                <a
-                  key={item.key}
-                  href={item.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex size-[22px] items-center justify-center rounded-full bg-white text-[#2f57ff] transition hover:opacity-80"
-                >
-                  {item.icon}
-                </a>
-              ))}
+              <Suspense fallback={<SocialLinksSkeleton />}>
+                <SocialLinks socials={socials} />
+              </Suspense>
             </div>
           </div>
         </div>
       </div>
 
       <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-20 w-full max-w-[1460px] items-center justify-between gap-10 px-6 xl:px-8">
+        <div className="mx-auto flex h-20 w-full max-w-[1460px] items-center justify-between gap-6 px-6 xl:gap-10 xl:px-8">
           <Link
             href="/"
             className="flex w-[136px] shrink-0 items-center xl:w-[152px]"
           >
-            <Image
-              width={108}
-              height={40}
-              className="h-auto max-h-10 w-[108px] object-contain"
-              src={currentLogo?.logo_url ? links.resolveImageUrl(currentLogo.logo_url) : fallbackLogo}
-              alt={currentLogo?.logo_name || "VCCI-HCM"}
-              priority
-            />
+            <Suspense fallback={<Skeleton className="h-10 w-[108px] rounded-md" />}>
+              <HeaderLogo logo={currentLogo} />
+            </Suspense>
           </Link>
 
-          <div className="hidden min-w-0 flex-1 justify-end pl-6 lg:flex xl:pl-10">
+          <div className="hidden min-w-0 flex-1 justify-end lg:flex">
             <nav
               className="header-menu-scroll min-w-0 max-w-full overflow-x-auto overflow-y-hidden"
               onWheel={handleDesktopMenuWheel}
             >
-              <div className="flex w-max min-w-full items-center justify-end gap-4 whitespace-nowrap pr-1 xl:gap-6">
-                {menuItems.map((item) => (
-                  <MenuItem
-                    key={item.id}
-                    title={item.name}
-                    link={item.url}
-                    items={item.children.map((child) => ({
-                      title: child.name,
-                      link: child.url,
-                    }))}
-                  />
-                ))}
+              <div className="flex w-max min-w-full items-center justify-end gap-3 whitespace-nowrap pr-1 xl:gap-4 2xl:gap-6">
+                <Suspense fallback={<DesktopMenuSkeleton />}>
+                  <DesktopMenu items={menuItems} />
+                </Suspense>
               </div>
             </nav>
           </div>
@@ -250,14 +333,9 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
               className="flex w-[136px] shrink-0 items-center"
               onClick={() => setToggleMenu(false)}
             >
-              <Image
-                width={108}
-                height={40}
-                className="h-auto max-h-10 w-[108px] object-contain"
-                src={currentLogo?.logo_url ? links.resolveImageUrl(currentLogo.logo_url) : fallbackLogo}
-                alt={currentLogo?.logo_name || "VCCI-HCM"}
-                priority
-              />
+              <Suspense fallback={<Skeleton className="h-10 w-[108px] rounded-md" />}>
+                <HeaderLogo logo={currentLogo} />
+              </Suspense>
             </Link>
             <button
               onClick={() => setToggleMenu(false)}
@@ -273,7 +351,7 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
               <LanguageSwitcher variant="mobile" onSwitched={() => setToggleMenu(false)} />
             </div>
             <input
-              className="h-11 w-full shrink-0 rounded-md border border-slate-200 px-4 text-sm outline-none placeholder:text-slate-400 focus:border-[#2f57ff]"
+              className="h-11 w-full shrink-0 rounded-md border border-slate-200 px-4 text-sm outline-none placeholder:text-slate-400 focus:border-[#25439A]"
               type="text"
               placeholder={t("search")}
               onKeyDown={(e) => {
@@ -288,34 +366,9 @@ function Header({ menuItems, currentLogo, socials }: HeaderProps) {
             />
 
             <div className="pb-6">
-              {menuItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="border-t border-slate-100 first:border-t-0"
-                >
-                  <Link
-                    href={item.url || "#"}
-                    className="block px-5 py-3 text-[15px] font-medium text-slate-700 transition hover:bg-slate-50 hover:text-[#2f57ff]"
-                    onClick={() => setToggleMenu(false)}
-                  >
-                    {item.name}
-                  </Link>
-                  {item.children.length > 0 ? (
-                    <div className="pb-2 pl-8 pr-5">
-                      {item.children.map((child) => (
-                        <Link
-                          key={child.id}
-                          href={child.url || "#"}
-                          className="block py-2 text-sm text-slate-500 transition hover:text-[#2f57ff]"
-                          onClick={() => setToggleMenu(false)}
-                        >
-                          {child.name}
-                        </Link>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              ))}
+              <Suspense fallback={<MobileMenuSkeleton />}>
+                <MobileMenu items={menuItems} onNavigate={() => setToggleMenu(false)} />
+              </Suspense>
             </div>
           </div>
         </div>

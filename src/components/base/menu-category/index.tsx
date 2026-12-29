@@ -12,6 +12,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from '@components/ui/ho
 import { cn } from '@lib/utils'
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "@/i18n/navigation";
+import { isPathActive } from "@/lib/utils/route-path";
 import { useCallback, useMemo } from 'react'
 
 export function MenuItem(props: { variant?: 'main' | 'secondary'; menu: Menu; active?: boolean }) {
@@ -21,7 +22,7 @@ export function MenuItem(props: { variant?: 'main' | 'secondary'; menu: Menu; ac
   const normalizedLink = menu.link && menu.link !== '#' ? menu.link : '/'
   const hasChildren = Boolean(menu.children?.length)
   const isRoot = normalizedLink === '/'
-  const isActive = active || (isRoot ? pathname === '/' : pathname.startsWith(normalizedLink))
+  const isActive = active || (isRoot ? pathname === '/' : isPathActive(pathname, normalizedLink))
   const linkId = useMemo(() => `trigger_${menu.id}`, [menu.id])
 
   const hoverCardRef = useCallback(
@@ -76,8 +77,8 @@ function menuItemTriggerClass(variant: 'main' | 'secondary') {
   return cn(
     buttonVariants({ variant: 'ghost' }),
     'group relative inline-flex h-[60px] rounded-none border-b-2 border-transparent px-3 py-0 text-[15px] font-semibold text-slate-700 shadow-none transition-colors duration-150',
-    'hover:bg-transparent hover:text-[#2f57ff]',
-    'aria-selected:bg-transparent aria-selected:text-[#2f57ff]',
+    'hover:bg-transparent hover:text-[#25439A]',
+    'aria-selected:bg-transparent aria-selected:text-[#25439A]',
     'focus-visible:ring-0 focus-visible:ring-offset-0 xl:px-4'
   )
 }
@@ -93,6 +94,6 @@ function menuItemChildVariant(_variant: 'main' | 'secondary') {
   return cn(
     buttonVariants({ variant: 'ghost' }),
     'h-10 justify-start rounded-md px-3 text-sm font-medium text-slate-600 transition-colors',
-    'hover:bg-slate-50 hover:text-[#2f57ff]'
+    'hover:bg-slate-50 hover:text-[#25439A]'
   )
 }

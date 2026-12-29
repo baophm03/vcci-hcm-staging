@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import links from "@links/index";
 import { getLocale } from "next-intl/server";
@@ -15,6 +16,7 @@ import {
 import { postPath } from "@/lib/utils/route-path";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 import SidebarSearchForm from "@/components/shared/sidebar-search-form";
+import { PostListSkeleton } from "@/components/shared/skeletons";
 
 const PAGE_SIZE = 10;
 
@@ -53,13 +55,13 @@ function SearchResultItem({ item, index, locale }: { item: DynamicPostItem; inde
         href={postPath(item.slug)}
         className="group grid gap-5 sm:grid-cols-[250px_minmax(0,1fr)]"
       >
-        <div className="overflow-hidden rounded-md bg-[#edf1f5]">
+        <div className="aspect-[3/2] self-start overflow-hidden rounded-md bg-[#edf1f5]">
           <Image
             src={getDynamicPostSeoImage(item)}
             alt={item.title}
             width={520}
-            height={360}
-            className="h-[170px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] sm:h-[150px]"
+            height={347}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         </div>
 
@@ -112,13 +114,48 @@ export async function generateMetadata({
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { q, page: pageParam } = await searchParams;
-  const locale = await getLocale();
 
   const query = (q ?? "").trim();
   const pageFromUrl = Number(pageParam ?? "1");
   const page =
     Number.isFinite(pageFromUrl) && pageFromUrl > 0 ? Math.floor(pageFromUrl) : 1;
 
+  return (
+    <div className="min-h-screen bg-white">
+      <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold leading-tight text-[#111827] md:text-4xl">
+            Tìm kiếm
+          </h1>
+          <div className="mt-2 h-[3px] w-16 rounded-full bg-[#f5a400]" />
+          {query ? (
+            <p className="mt-4 text-sm text-[#5f6875]">
+              Kết quả tìm kiếm cho:{" "}
+              <span className="font-semibold text-[#111827]">{query}</span>
+            </p>
+          ) : null}
+        </div>
+
+        <div className="flex flex-col gap-10 xl:flex-row xl:gap-14">
+          <main className="order-2 min-w-0 xl:order-1 xl:flex-1">
+            <Suspense key={`${query}|${page}`} fallback={<PostListSkeleton count={PAGE_SIZE} />}>
+              <SearchResults query={query} page={page} />
+            </Suspense>
+          </main>
+
+          <aside className="contents xl:order-2 xl:block xl:w-[320px] xl:space-y-5 xl:pt-0">
+            <SidebarSearchForm pathname="/search" defaultValue={query} />
+
+            <SidebarAdvertisements count={5} startIndex={0} />
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function SearchResults({ query, page }: { query: string; page: number }) {
+  const locale = await getLocale();
   const filters = [
     query ? `title@=${query}` : null,
     "is_hidden==false",
@@ -165,51 +202,24 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const totalPages = Math.max(1, Math.ceil(count / pageSize));
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold leading-tight text-[#111827] md:text-4xl">
-            Tìm kiếm
-          </h1>
-          <div className="mt-2 h-[3px] w-16 rounded-full bg-[#f5a400]" />
-          {query ? (
-            <p className="mt-4 text-sm text-[#5f6875]">
-              Kết quả tìm kiếm cho:{" "}
-              <span className="font-semibold text-[#111827]">{query}</span>
-            </p>
-          ) : null}
+    <div className="space-y-9">
+      {rows.length ? (
+        rows.map((item, index) => (
+          <SearchResultItem key={item.id} item={item} index={index} locale={locale} />
+        ))
+      ) : (
+        <div className="rounded-2xl border border-[#edf1f5] bg-white px-6 py-12 text-center text-gray-600">
+          Không tìm thấy bài viết phù hợp.
         </div>
+      )}
 
-        <div className="flex flex-col gap-10 xl:flex-row xl:gap-14">
-          <main className="order-2 min-w-0 xl:order-1 xl:flex-1">
-            <div className="space-y-9">
-              {rows.length ? (
-                rows.map((item, index) => (
-                  <SearchResultItem key={item.id} item={item} index={index} locale={locale} />
-                ))
-              ) : (
-                <div className="rounded-2xl border border-[#edf1f5] bg-white px-6 py-12 text-center text-gray-600">
-                  Không tìm thấy bài viết phù hợp.
-                </div>
-              )}
-
-              <div className="flex w-full justify-center pt-2">
-                <LinkPagination
-                  page={Math.min(currentPage, totalPages)}
-                  pageCount={totalPages}
-                  pathname="/search"
-                  query={{ q: query }}
-                />
-              </div>
-            </div>
-          </main>
-
-          <aside className="contents xl:order-2 xl:block xl:w-[320px] xl:space-y-5 xl:pt-0">
-            <SidebarSearchForm pathname="/search" defaultValue={query} />
-
-            <SidebarAdvertisements count={5} startIndex={0} />
-          </aside>
-        </div>
+      <div className="flex w-full justify-center pt-2">
+        <LinkPagination
+          page={Math.min(currentPage, totalPages)}
+          pageCount={totalPages}
+          pathname="/search"
+          query={{ q: query }}
+        />
       </div>
     </div>
   );

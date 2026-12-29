@@ -1,22 +1,25 @@
 import { normalizeUser } from "@/lib/utils/cms-user";
 import { normalizeDateTimeInput } from "@/lib/utils/datetime";
+import { normalizePostStatus } from "@/lib/utils/post-status";
 import { parseLegacyPostContent, parsePostContent } from "@/lib/utils/post-content";
 import links from "@/links";
 import {
-  ADMIN_NEWS_TYPE_OPTIONS,
   type AdminNewsFormValues,
   type AdminNewsItem,
   type AdminNewsPageConfigRef,
-  type AdminNewsType,
 } from "@/api/vcci-news/types/post";
 
 export const EMPTY_ADMIN_NEWS_FORM: AdminNewsFormValues = {
+  status: "pending",
+  rejection_reason: "",
   title: "",
   slug: "",
   summary: "",
   type: "tintuc",
   language: "vi",
   page_config_ids: [],
+  country_ids: [],
+  sector_ids: [],
   tagsearch_values: [],
   is_featured: false,
   thumbnail: null,
@@ -34,47 +37,29 @@ export const EMPTY_ADMIN_NEWS_FORM: AdminNewsFormValues = {
   post_content: [],
 };
 
-export function resolveAdminNewsType(value?: string | null): AdminNewsType | undefined {
-  if (!value) return undefined;
-
-  const normalized = value.trim().toLowerCase();
-  const compact = normalized.replace(/[\s_-]+/g, "");
-
-  const direct = ADMIN_NEWS_TYPE_OPTIONS.find(
-    (option) => option.value === normalized || option.value === compact,
-  );
-
-  if (direct) return direct.value;
-
-  const aliases: Record<string, AdminNewsType> = {
-    news: "tintuc",
-    "tin tuc": "tintuc",
-    "tin tức": "tintuc",
-    pagepost: "baiviettrang",
-    "bai viet trang": "baiviettrang",
-    "bài viết trang": "baiviettrang",
-  };
-
-  return aliases[normalized] || aliases[compact];
-}
-
 export function cloneAdminNewsFormValues(item?: AdminNewsItem | null): AdminNewsFormValues {
   if (!item) {
     return {
       ...EMPTY_ADMIN_NEWS_FORM,
       page_config_ids: [],
+      country_ids: [],
+      sector_ids: [],
       tagsearch_values: [],
       post_content: [],
     };
   }
 
   return {
+    status: item.status,
+    rejection_reason: item.rejection_reason,
     title: item.title,
     slug: item.slug,
     summary: item.summary,
     type: item.type,
     language: item.language ?? "vi",
     page_config_ids: [...item.page_config_ids],
+    country_ids: [...(item.country_ids ?? [])],
+    sector_ids: [...(item.sector_ids ?? [])],
     tagsearch_values: [...(item.tagsearch_values ?? [])],
     is_featured: item.is_featured ?? false,
     thumbnail: item.thumbnail ? { ...item.thumbnail } : null,
@@ -111,6 +96,9 @@ const toPageConfigRefs = (value: unknown): AdminNewsPageConfigRef[] =>
     }))
     .filter((item) => item.id);
 
+const toIds = (value: unknown): string[] =>
+  (Array.isArray(value) ? value : []).map((item) => String(item?.id ?? "")).filter(Boolean);
+
 /** Map 1 post từ API (GET /post, GET /post/{id}) sang AdminNewsItem cho màn quản trị. */
 export function mapPostRowToAdminNewsItem(item: any, tagsearchValues: string[] = []): AdminNewsItem {
   const structuredContent = parsePostContent(item.content_structure);
@@ -119,6 +107,8 @@ export function mapPostRowToAdminNewsItem(item: any, tagsearchValues: string[] =
 
   return {
     id: item.id ?? "",
+    status: normalizePostStatus(item.status),
+    rejection_reason: item.rejection_reason ?? "",
     title: item.title ?? "",
     slug: item.slug ?? "",
     summary: item.summary ?? "",
@@ -126,6 +116,8 @@ export function mapPostRowToAdminNewsItem(item: any, tagsearchValues: string[] =
     language: item.language === "en" ? "en" : "vi",
     page_config_ids: pageConfigs.map((page) => page.id),
     page_configs: pageConfigs,
+    country_ids: toIds(item.countries),
+    sector_ids: toIds(item.sectors),
     tagsearch_values: tagsearchValues,
     is_featured: Boolean(item.is_featured),
     thumbnail: item.thumbnail?.id ? {

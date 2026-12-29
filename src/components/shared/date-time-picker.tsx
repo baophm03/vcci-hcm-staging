@@ -64,7 +64,7 @@ export function DateTimePicker({
   );
 
   return (
-    <div className={cn("flex gap-2", className)}>
+    <div className={cn("grid grid-cols-2 gap-2", className)}>
       <Input
         type="date"
         value={date}

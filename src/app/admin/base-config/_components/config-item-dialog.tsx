@@ -16,7 +16,6 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { AdminMediaItem } from "@/mockdata/admin-news";
 import {
-  fieldClassName,
   type ConfigItemForm,
   type ConfigItemMode,
 } from "./types";
@@ -51,13 +50,13 @@ export function ConfigItemDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[88vh] max-w-xl flex-col overflow-hidden rounded-3xl border-[#063e8e]/15 bg-white p-0">
+      <DialogContent className="flex max-h-[88vh] max-w-xl flex-col overflow-hidden p-0">
         <DialogHeader>
           <div className="border-b border-[#063e8e]/10 px-6 py-5">
-            <DialogTitle className="text-xl text-[#063e8e]">
+            <DialogTitle>
               {title}
             </DialogTitle>
-            <DialogDescription className="mt-2 text-sm text-gray-600">
+            <DialogDescription className="mt-2 text-sm text-gray-500">
               {description}
             </DialogDescription>
           </div>
@@ -66,20 +65,19 @@ export function ConfigItemDialog({
         <div className="scrollbar min-h-0 flex-1 overflow-y-auto px-6 py-5">
           <div className="space-y-5">
             <div className="space-y-2">
-              <Label className="text-gray-700">Tên hiển thị</Label>
+              <Label>Tên hiển thị</Label>
               <Input
                 value={form.name}
                 onChange={(event) => onChange("name", event.target.value)}
                 placeholder={
                   mode === "logo" ? "Nhập tên logo..." : "Nhập tên banner..."
                 }
-                className={fieldClassName}
               />
             </div>
 
             {mode === "banner" ? (
               <div className="space-y-2">
-                <Label className="text-gray-700">
+                <Label>
                   Thời gian hiển thị (giây)
                 </Label>
                 <Input
@@ -93,14 +91,13 @@ export function ConfigItemDialog({
                       Number(event.target.value || 1),
                     )
                   }
-                  className={fieldClassName}
                 />
               </div>
             ) : null}
 
             {mode === "banner" ? (
               <div className="space-y-2">
-                <Label className="text-gray-700">Thứ tự hiển thị</Label>
+                <Label>Thứ tự hiển thị</Label>
                 <Input
                   type="number"
                   min={1}
@@ -108,14 +105,13 @@ export function ConfigItemDialog({
                   onChange={(event) =>
                     onChange("sortOrder", Number(event.target.value || 1))
                   }
-                  className={fieldClassName}
                 />
               </div>
             ) : null}
 
             <div className="space-y-3">
-              <Label className="text-gray-700">Hình ảnh</Label>
-              <div className="overflow-hidden rounded-3xl border border-dashed border-[#063e8e]/20 bg-[#eef4ff]/60">
+              <Label>Hình ảnh</Label>
+              <div className="overflow-hidden rounded-xl border border-dashed border-[#063e8e]/15 bg-[#edf4ff]/60">
                 <div className="relative aspect-[16/9]">
                   {previewMedia ? (
                     <Image
@@ -135,7 +131,7 @@ export function ConfigItemDialog({
                 type="button"
                 variant="outline"
                 onClick={onPickImage}
-                className="rounded-xl border-[#063e8e]/15 text-gray-700 hover:bg-[#edf4ff]"
+                className="text-gray-700"
               >
                 <ImagePlus className="mr-2 h-4 w-4" />
                 Chọn từ thư viện
@@ -143,7 +139,7 @@ export function ConfigItemDialog({
             </div>
 
             {mode === "banner" ? (
-              <div className="flex items-center justify-between rounded-2xl border border-[#063e8e]/10 bg-[#f7faff] px-4 py-3">
+              <div className="flex items-center justify-between rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] px-4 py-3">
                 <div>
                   <div className="text-sm font-medium text-[#163b73]">
                     Trạng thái hiển thị
@@ -167,7 +163,7 @@ export function ConfigItemDialog({
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="rounded-xl border-[#063e8e]/15 text-gray-700"
+              className="text-gray-700"
             >
               Hủy
             </Button>
@@ -175,7 +171,6 @@ export function ConfigItemDialog({
               type="button"
               onClick={onSubmit}
               disabled={saving}
-              className="rounded-xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
             >
               <Save className="mr-2 h-4 w-4" />
               {saving ? "Đang lưu..." : "Lưu cấu hình"}

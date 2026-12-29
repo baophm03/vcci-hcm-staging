@@ -134,7 +134,7 @@ export default function AdminTagsPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <TagsTable
         search={search}
         onSearchChange={setSearch}

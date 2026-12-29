@@ -76,8 +76,11 @@ export const ADMIN_ROUTE_PERMISSIONS: Record<string, PermissionCheck[]> = {
   "/admin/header-config": [view("HEADER_CONFIGS")],
   "/admin/page-config": [view("PAGE_CONFIGS")],
   "/admin/news": [view("POSTS")],
+  "/admin/post-approval": [view("POST_APPROVALS")],
+  "/admin/members": [view("MEMBERS")],
+  "/admin/partners": [view("PARTNERS")],
+  "/admin/countries": [view("COUNTRIES")],
   "/admin/tags": [view("TAGS")],
-  "/admin/videos": [view("VIDEOS")],
   "/admin/media": [view("FILES")],
   "/admin/advertisements": [view("ADVERTISEMENTS")],
   "/admin/so-do-to-chuc": [view("ORG_CHART")],
@@ -87,7 +90,6 @@ export const ADMIN_ROUTE_PERMISSIONS: Record<string, PermissionCheck[]> = {
   "/admin/contact-management": [view("NEWSLETTER"), view("CONTACT")],
   "/admin/roles": [view("ROLES")],
   "/admin/users": [view("USERS")],
-  "/admin/password-reset-requests": [view("USERS")],
 };
 
 const ROUTES_BY_LENGTH = Object.keys(ADMIN_ROUTE_PERMISSIONS).sort((a, b) => b.length - a.length);
@@ -101,17 +103,19 @@ export function getRoutePermissions(pathname: string): PermissionCheck[] | undef
 export const ADMIN_LANDING_ROUTES = [
   "/admin/dashboard",
   "/admin/news",
+  "/admin/post-approval",
+  "/admin/members",
+  "/admin/partners",
+  "/admin/countries",
   "/admin/base-config",
   "/admin/header-config",
   "/admin/page-config",
   "/admin/tags",
-  "/admin/videos",
   "/admin/media",
   "/admin/advertisements",
   "/admin/contact-management/newsletter-emails",
   "/admin/contact-management/contact-requests",
   "/admin/users",
-  "/admin/password-reset-requests",
   "/admin/roles",
 ];
 

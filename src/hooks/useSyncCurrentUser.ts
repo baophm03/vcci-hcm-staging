@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useGetApiV10AuthMe } from "@/api/vcci-news/endpoints/authentication";
 import { normalizePermissions } from "@/config/permissions";
+import { normalizeAdminUserAvatar } from "@/lib/utils/admin-user";
 import useUserStore from "@/store/useUserStore";
 
 const REFRESH_EVENT = "admin:refresh-current-user";
@@ -31,6 +32,7 @@ export function useSyncCurrentUser() {
           username: String(me.username ?? prev.username),
           first_name: (me.first_name as string | null) ?? null,
           last_name: (me.last_name as string | null) ?? null,
+          avatar: me.avatar === undefined ? prev.avatar : normalizeAdminUserAvatar(me.avatar),
           status: (me.status as string | null) ?? prev.status,
           roles: Array.isArray(me.roles) ? (me.roles as string[]) : [],
           permissions: normalizePermissions(me.permissions),

@@ -29,9 +29,9 @@ export function DeleteRoleDialog({
 }: DeleteRoleDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-3xl border-red-200">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-xl text-red-600">Xác nhận xóa vai trò</DialogTitle>
+          <DialogTitle className="text-red-700">Xác nhận xóa vai trò</DialogTitle>
           <DialogDescription>
             Bạn có chắc muốn xóa vai trò &ldquo;{roleToDelete?.name}&rdquo;? Hành động này không thể
             hoàn tác.
@@ -41,7 +41,6 @@ export function DeleteRoleDialog({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="rounded-xl border-[#063e8e]/15"
           >
             Hủy
           </Button>
@@ -49,7 +48,7 @@ export function DeleteRoleDialog({
             variant="destructive"
             onClick={onConfirm}
             disabled={isPending}
-            className="rounded-xl bg-red-600 hover:bg-red-700"
+            className="bg-red-600 hover:bg-red-700"
           >
             {isPending ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />

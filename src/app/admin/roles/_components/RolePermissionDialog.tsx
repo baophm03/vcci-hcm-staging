@@ -29,7 +29,7 @@ interface RolePermissionDialogProps {
 }
 
 const checkboxClass =
-  "border-[#063e8e]/30 data-[state=checked]:bg-[#063e8e] data-[state=checked]:border-[#063e8e] data-[state=indeterminate]:bg-[#063e8e]/40 data-[state=indeterminate]:border-[#063e8e]/40";
+  "data-[state=indeterminate]:border-[#063e8e]/30 data-[state=indeterminate]:bg-[#063e8e]/30";
 
 const checkState = (checked: number, total: number) =>
   total > 0 && checked === total ? true : checked > 0 ? "indeterminate" : false;
@@ -65,9 +65,9 @@ export function RolePermissionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-hidden rounded-2xl border-[#063e8e]/15 sm:max-w-4xl">
+      <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-4xl">
         <DialogHeader>
-          <DialogTitle className="text-xl text-[#163b73]">
+          <DialogTitle>
             Phân quyền{roleName ? ` — ${roleName}` : ""}
           </DialogTitle>
           <DialogDescription>Chọn các quyền hạn áp dụng cho vai trò này</DialogDescription>
@@ -77,7 +77,7 @@ export function RolePermissionDialog({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-semibold text-gray-700">Quyền hạn *</span>
             <div className="flex items-center gap-4">
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-gray-500">
                 Đã chọn: {selectedCount}/{allKeys.length}
               </span>
               <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#163b73]">
@@ -91,7 +91,7 @@ export function RolePermissionDialog({
               </label>
             </div>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-gray-500">
             <b>Xem trang</b>: hiện menu và vào được trang. <b>Đọc</b>: gọi API lấy dữ liệu. Thường cần chọn cả hai.
           </p>
         </div>
@@ -103,7 +103,7 @@ export function RolePermissionDialog({
             </div>
           )}
           {permsEmpty && (
-            <p className="py-4 text-center text-sm text-slate-500">Không tải được danh sách quyền</p>
+            <p className="py-4 text-center text-sm text-gray-500">Không tải được danh sách quyền</p>
           )}
           {permissionModules.map((mod) => {
             const keys = mod.actions.map((a) => permKey(mod.module, a.action));
@@ -120,9 +120,9 @@ export function RolePermissionDialog({
                   <span className="leading-tight">
                     <span className="block text-sm font-semibold text-[#163b73]">{mod.label}</span>
                     {mod.description ? (
-                      <span className="mt-0.5 block text-xs text-slate-500">{mod.description}</span>
+                      <span className="mt-0.5 block text-xs text-gray-500">{mod.description}</span>
                     ) : null}
-                    <span className="mt-0.5 block text-[11px] font-medium text-slate-400">
+                    <span className="mt-0.5 block text-[11px] font-medium text-gray-400">
                       Đã bật {checkedCount}/{keys.length} quyền
                     </span>
                   </span>
@@ -136,7 +136,7 @@ export function RolePermissionDialog({
                         onCheckedChange={() => toggle(mod.module, a.action)}
                         className={`mt-0.5 shrink-0 ${checkboxClass}`}
                       />
-                      <span className="min-w-0 text-sm leading-tight text-slate-800" title={a.description ?? undefined}>
+                      <span className="min-w-0 text-sm leading-tight text-gray-700" title={a.description ?? undefined}>
                         {a.label}
                       </span>
                     </label>
@@ -151,14 +151,12 @@ export function RolePermissionDialog({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="rounded-xl border-[#063e8e]/15"
           >
             Hủy
           </Button>
           <Button
             onClick={onSave}
             disabled={isPending || isLoadingModules || permsEmpty || editForm.permissions.size === 0}
-            className="rounded-xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
           >
             {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-1 h-4 w-4" />}
             Lưu quyền hạn

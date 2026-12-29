@@ -1,352 +1,253 @@
 import { getLocale } from "next-intl/server";
-import { localizedName, withPostLanguage } from "@/lib/i18n/localize";
+import { withPostLanguage } from "@/lib/i18n/localize";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 import type { RawEventCalendarPost } from "@/api/vcci-news/types/post-raw";
 import type { PagedResult } from "@/api/vcci-news/types/paged-result";
-import {
-  resolvePostThumbnail,
-  stripHtml,
-} from "@/lib/utils/post";
+import { resolvePostThumbnail } from "@/lib/utils/post";
 import { postPath } from "@/lib/utils/route-path";
-import { MOCK_HOME_POSTS } from "@/mockdata/home-posts";
-import dayjs from "dayjs";
 import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { getFallbackImage } from "@/lib/utils/fallback-image";
+import { toVnDate } from "../../../[...path]/templates/news-page/event-listing";
 
 const SU_KIEN_CATEGORY_ID = "b85f6710-bcbc-4c0b-8b3a-09fff0e5e51a";
 const DAO_TAO_CATEGORY_ID = "36df7021-9a74-43d6-9084-0d5ed347b7f4";
-const SECTION_LINK_FALLBACK = "/hoat-dong/su-kien";
-const DISPLAY_SIZE = 5;
-const FETCH_SIZE = 15;
+const EVENT_SECTION_LINK = "/hoat-dong/su-kien";
+const TRAINING_SECTION_LINK = "/hoat-dong/dao-tao";
+const DISPLAY_SIZE = 2;
 
-const buildSectionParams = (now: Date, options?: { skipDateFilter?: boolean }) => ({
-  page: 1,
-  pageSize: FETCH_SIZE,
-  sortField: "started_at",
-  sortOrder: "asc" as const,
-  priorityFeatured: false,
-  filters: [
-    `page_config.id==(${SU_KIEN_CATEGORY_ID}|${DAO_TAO_CATEGORY_ID})`,
-    "is_hidden==false",
-    "is_active==true",
-    "type==news",
-    ...(options?.skipDateFilter ? [] : [`started_at>=${dayjs(now).format("YYYY-MM-DD")}`]),
-  ].join(","),
-});
+type SectionTitleKey = "upcomingEvents" | "trainingSchedule";
+type SectionEmptyKey = "noUpcomingEvents" | "noTrainingSchedule";
+
+type SectionTheme = {
+  panel: string;
+  title: string;
+  underline: string;
+  arrow: string;
+  empty: string;
+  date: string;
+};
+
+const BLUE_THEME: SectionTheme = {
+  panel: "bg-linear-to-br from-[#14488f] to-[#2d67bf]",
+  title: "text-white",
+  underline: "bg-[#f7b500]",
+  arrow: "text-[#ffd34f] hover:text-white",
+  empty: "text-white/85",
+  date: "bg-[#f7b500] text-[#15357a]",
+};
+
+const YELLOW_THEME: SectionTheme = {
+  panel: "bg-[#f7b500]",
+  title: "text-[#20449a]",
+  underline: "bg-white",
+  arrow: "text-[#20449a] hover:text-white",
+  empty: "text-[#1e2f5e]",
+  date: "bg-[#20449a] text-white",
+};
+
+type EventSectionConfig = {
+  categoryId: string;
+  titleKey: SectionTitleKey;
+  emptyKey: SectionEmptyKey;
+  link: string;
+  theme: SectionTheme;
+};
+
+const EVENT_SECTION: EventSectionConfig = {
+  categoryId: SU_KIEN_CATEGORY_ID,
+  titleKey: "upcomingEvents",
+  emptyKey: "noUpcomingEvents",
+  link: EVENT_SECTION_LINK,
+  theme: BLUE_THEME,
+};
+
+const TRAINING_SECTION: EventSectionConfig = {
+  categoryId: DAO_TAO_CATEGORY_ID,
+  titleKey: "trainingSchedule",
+  emptyKey: "noTrainingSchedule",
+  link: TRAINING_SECTION_LINK,
+  theme: YELLOW_THEME,
+};
+
+/**
+ * Sắp diễn ra: từ hôm nay trở đi, gần nhất trước.
+ * Đang diễn ra: đã bắt đầu nhưng chưa kết thúc, mới bắt đầu trước. Tính theo ngày ở Việt Nam.
+ */
+const buildSectionParams = (categoryId: string, period: "upcoming" | "ongoing") => {
+  const today = `${toVnDate(Date.now())}T00:00:00+07:00`;
+  return {
+    page: 1,
+    pageSize: DISPLAY_SIZE,
+    sortField: "started_at",
+    sortOrder: period === "upcoming" ? ("asc" as const) : ("desc" as const),
+    priorityFeatured: false,
+    filters: [
+      `page_config.id==${categoryId}`,
+      "is_hidden==false",
+      "is_active==true",
+      "type==news",
+      ...(period === "upcoming" ? [`started_at>=${today}`] : [`started_at<${today}`, `ended_at>=${today}`]),
+    ].join(","),
+  };
+};
 
 type EventItem = {
   id: string;
   title: string;
   path: string;
-  createdAt: string;
-  publishedAt: string;
   startedAt: string;
-  endedAt: string;
-  contentText: string;
-  summary: string;
-  excerpt: string;
-  categoryName: string;
-  thumbnail: { url: string; alt: string } | null;
+  dateLabel: string;
+  thumbnail: { url: string; alt: string };
 };
 
-const eventSortDate = (item: EventItem) => {
-  const value = item.startedAt || item.publishedAt || item.createdAt;
-  const timestamp = dayjs(value).valueOf();
-  return Number.isFinite(timestamp) ? timestamp : Number.MAX_SAFE_INTEGER;
-};
+const formatDate = (value: string) => toVnDate(value).split("-").reverse().join("/");
 
-const sortEventItems = (items: EventItem[]) =>
-  [...items].sort((a, b) => eventSortDate(a) - eventSortDate(b));
-
-const isUpcomingEvent = (item: EventItem, now: number) => {
-  const endValue = item.endedAt || item.startedAt;
-  if (!endValue) return false;
-  const endAt = dayjs(endValue).valueOf();
-  return Number.isFinite(endAt) && endAt >= now;
-};
-
-const pickUpcomingEvents = (items: EventItem[], now: number) => {
-  const upcoming = sortEventItems(items.filter((item) => isUpcomingEvent(item, now)));
-  if (upcoming.length) return upcoming.slice(0, DISPLAY_SIZE);
-  return sortEventItems(items.filter((item) => !item.startedAt && !item.endedAt)).slice(0, DISPLAY_SIZE);
-};
-
-const toEventItem = (post: RawEventCalendarPost, locale: string): EventItem => {
+const toEventItem = (post: RawEventCalendarPost, showEndDate: boolean): EventItem => {
   const title = String(post.title ?? "").trim();
-  const categories = post.page_configs ?? [];
-  const contentText = String(
-    post.content_structure?.post_content?.[0]?.content ??
-    post.summary ??
-    post.content ??
-    "",
-  );
-  const summary = String(post.summary ?? post.content ?? "");
+  const startedAt = String(post.started_at ?? "");
+  const dates = [startedAt, showEndDate ? String(post.ended_at ?? "") : ""].filter(Boolean).map(formatDate);
 
   return {
     id: String(post.id ?? ""),
     title,
     path: postPath(post.slug),
-    createdAt: String(post.created_at ?? ""),
-    publishedAt: String(post.published_at ?? post.published_at ?? post.created_at ?? ""),
-    startedAt: String(post.started_at ?? ""),
-    endedAt: String(post.ended_at ?? ""),
-    contentText,
-    summary,
-    excerpt: stripHtml(contentText || summary),
-    categoryName: localizedName(categories[0], locale),
+    startedAt,
+    dateLabel: dates.join(" - "),
     thumbnail: { url: resolvePostThumbnail(post), alt: title },
   };
 };
 
-const resolveSectionLink = (posts: RawEventCalendarPost[]) => {
-  for (const post of posts) {
-    const pageConfig = post.page_configs?.find(
-      (item) =>
-        (item?.id === SU_KIEN_CATEGORY_ID || item?.id === DAO_TAO_CATEGORY_ID) &&
-        item?.path,
-    );
-    if (pageConfig?.path) return pageConfig.path;
-  }
-  return SECTION_LINK_FALLBACK;
+const fetchPeriod = async (locale: string, categoryId: string, period: "upcoming" | "ongoing") => {
+  const response = await getApiV10Post(withPostLanguage(buildSectionParams(categoryId, period), locale));
+  const rows = (response as PagedResult<RawEventCalendarPost> | undefined)?.responseData?.rows ?? [];
+  return rows.map((post) => toEventItem(post, period === "ongoing"));
 };
 
-const isEventCategoryId = (id?: string | null) =>
-  id === SU_KIEN_CATEGORY_ID || id === DAO_TAO_CATEGORY_ID;
-
-const fetchEventPosts = async (locale: string): Promise<{
-  posts: EventItem[];
-  sectionLink: string;
-}> => {
+/** Ưu tiên bài sắp diễn ra; thiếu thì bù bằng bài đang diễn ra. Không lấy bài đã kết thúc. */
+const fetchSectionPosts = async (locale: string, section: EventSectionConfig): Promise<EventItem[]> => {
   try {
-    const response = await getApiV10Post(withPostLanguage(buildSectionParams(new Date()), locale));
-    const rows =
-      (response as PagedResult<RawEventCalendarPost> | undefined)?.responseData?.rows ?? [];
-    if (rows.length === 0) {
-      const fallbackResponse = await getApiV10Post(
-        withPostLanguage(buildSectionParams(new Date(), { skipDateFilter: true }), locale),
-      );
-      const fallbackRows =
-        (fallbackResponse as PagedResult<RawEventCalendarPost> | undefined)?.responseData?.rows ?? [];
-      if (fallbackRows.length === 0) throw new Error("Empty rows");
-
-      return {
-        posts: pickUpcomingEvents(fallbackRows.map((post) => toEventItem(post, locale)), Date.now()),
-        sectionLink: resolveSectionLink(fallbackRows),
-      };
-    }
-
-    return {
-      posts: pickUpcomingEvents(rows.map((post) => toEventItem(post, locale)), Date.now()),
-      sectionLink: resolveSectionLink(rows),
-    };
+    const upcoming = await fetchPeriod(locale, section.categoryId, "upcoming");
+    if (upcoming.length >= DISPLAY_SIZE) return upcoming;
+    const ongoing = await fetchPeriod(locale, section.categoryId, "ongoing");
+    return [...upcoming, ...ongoing].slice(0, DISPLAY_SIZE);
   } catch (error) {
-    console.warn("[Events] CMS unavailable, falling back to mock data", error);
-
-    const mockPosts = MOCK_HOME_POSTS.filter((item) =>
-      item.page_configs.some((pageConfig) => isEventCategoryId(pageConfig.id)),
-    );
-    const mockSectionLink =
-      mockPosts
-        .flatMap((item) => item.page_configs)
-        .find((pageConfig) => isEventCategoryId(pageConfig.id))?.path ?? SECTION_LINK_FALLBACK;
-
-    return {
-      posts: pickUpcomingEvents(mockPosts.map((item) => ({
-        id: item.id,
-        title: item.title,
-        path: item.path,
-        createdAt: item.createdAt,
-        publishedAt: item.publishedAt,
-        startedAt: item.startedAt,
-        endedAt: item.endedAt,
-        contentText: item.contentText,
-        summary: item.summary,
-        excerpt: stripHtml(item.contentText || item.summary),
-        categoryName: item.page_configs[0]?.name ?? "",
-        thumbnail: item.thumbnail,
-      })), Date.now()),
-      sectionLink: mockSectionLink,
-    };
+    console.warn(`[${section.titleKey}] CMS unavailable`, error);
+    return [];
   }
 };
 
-export function EventsSkeleton() {
+function EventSectionSkeleton({ section }: { section: EventSectionConfig }) {
   const t = useTranslations("Home");
+  const { theme, titleKey } = section;
   return (
-    <div className="flex-1 rounded-[16px] bg-linear-to-br from-[#14488f] to-[#2d67bf] p-4 text-white shadow-[0_18px_38px_rgba(16,61,130,0.24)] md:p-5">
+    <div className={`min-w-0 flex-1 rounded-xl p-4 md:p-5 ${theme.panel}`}>
       <div className="mb-4 flex items-center justify-between gap-4">
         <div>
-          <h2 className="client-section-title uppercase text-white">
-            {t("upcomingEvents")}
+          <h2 className={`client-section-title uppercase ${theme.title}`}>
+            {t(titleKey)}
           </h2>
-          <div className="mt-2.5 h-[4px] w-[60px] rounded-full bg-[#f7b500]" />
+          <div className={`mt-2.5 h-[4px] w-[60px] rounded-full ${theme.underline}`} />
         </div>
       </div>
 
-      <div className="grid items-stretch gap-3 md:grid-cols-[minmax(0,1.02fr)_minmax(270px,0.98fr)]">
-        <div className="flex h-full flex-col overflow-hidden rounded-[14px] bg-white text-[#20408f] shadow-[0_14px_28px_rgba(10,39,95,0.12)]">
-          <div className="h-[180px] animate-pulse bg-[#d7e3f9] md:h-[220px] xl:h-[248px]" />
-          <div className="space-y-2 p-3 pt-2.5">
-            <div className="h-6 w-5/6 animate-pulse rounded bg-[#e7eefb]" />
-            <div className="h-4 w-24 animate-pulse rounded bg-[#eef3fb]" />
-          </div>
-        </div>
-
-        <div className="grid h-full grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-1">
-          {Array.from({ length: 4 }, (_, index) => (
-            <div
-              key={`events-skeleton-${index}`}
-              className="flex flex-1 items-center gap-3 rounded-[14px] bg-white/10 p-2.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
-            >
-              <div className="h-[64px] w-[64px] shrink-0 animate-pulse rounded-[14px] bg-white/20" />
-              <div className="min-w-0 flex-1">
-                <div className="h-5 w-5/6 animate-pulse rounded bg-white/25" />
-                <div className="mt-2 h-3 w-20 animate-pulse rounded bg-white/20" />
-              </div>
+      <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
+        {Array.from({ length: 2 }, (_, index) => (
+          <div
+            key={`events-skeleton-${index}`}
+            className="flex h-full flex-col overflow-hidden rounded-xl bg-white text-[#20408f]"
+          >
+            <div className="aspect-[3/2] animate-pulse bg-[#d7e3f9]" />
+            <div className="space-y-2 p-3 pt-2.5">
+              <div className="h-5 w-5/6 animate-pulse rounded bg-[#e7eefb]" />
+              <div className="h-7 w-28 animate-pulse rounded-full bg-[#e7eefb]" />
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-export async function Events() {
-  const t = await getTranslations("Home");
-  const { posts, sectionLink } = await fetchEventPosts(await getLocale());
-  const eventItems = pickUpcomingEvents(posts, Date.now());
-  const [featuredEvent, ...sideEvents] = eventItems;
-  const sideSlots = Array.from({ length: 4 }, (_, index) => sideEvents[index] ?? null);
+export function EventsSkeleton() {
+  return <EventSectionSkeleton section={EVENT_SECTION} />;
+}
 
-  const featuredFallback = getFallbackImage(0);
-  const sideFallbacks = Array.from({ length: 4 }, (_, i) => getFallbackImage(i + 1));
+export function TrainingEventsSkeleton() {
+  return <EventSectionSkeleton section={TRAINING_SECTION} />;
+}
+
+async function EventSection({ section }: { section: EventSectionConfig }) {
+  const t = await getTranslations("Home");
+  const { theme } = section;
+  const posts = await fetchSectionPosts(await getLocale(), section);
 
   return (
-    <div className="flex-1 rounded-[16px] bg-linear-to-br from-[#14488f] to-[#2d67bf] p-4 text-white shadow-[0_18px_38px_rgba(16,61,130,0.24)] md:p-5">
+    <div className={`min-w-0 flex-1 rounded-xl p-4 md:p-5 ${theme.panel}`}>
       <div className="mb-4 flex items-center justify-between gap-4">
         <div>
-          <h2 className="client-section-title uppercase text-white">
-            {t("upcomingEvents")}
+          <h2 className={`client-section-title uppercase ${theme.title}`}>
+            {t(section.titleKey)}
           </h2>
-          <div className="mt-2.5 h-[4px] w-[60px] rounded-full bg-[#f7b500]" />
+          <div className={`mt-2.5 h-[4px] w-[60px] rounded-full ${theme.underline}`} />
         </div>
 
         <Link
-          href={sectionLink}
-          className="text-[#ffd34f] transition-colors hover:text-white"
+          href={section.link}
+          aria-label={t(section.titleKey)}
+          className={`transition-colors ${theme.arrow}`}
         >
-          <ChevronRight className="h-5 w-5" />
+          <ChevronRight aria-hidden="true" className="h-5 w-5" />
         </Link>
       </div>
 
-      <div className="grid items-stretch gap-3 md:grid-cols-[minmax(0,1.02fr)_minmax(270px,0.98fr)]">
-        {featuredEvent ? (
-          <Link
-            href={featuredEvent.path}
-            className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[14px] bg-white text-[#20408f] shadow-[0_14px_28px_rgba(10,39,95,0.18)]"
-          >
-            <div className="relative h-[180px] overflow-hidden md:h-[220px] xl:h-[248px]">
-              <Image
-                src={featuredEvent.thumbnail?.url ?? featuredFallback}
-                alt={featuredEvent.thumbnail?.alt || featuredEvent.title}
-                width={720}
-                height={520}
-                className="h-full w-full object-cover"
-              />
-              <span className="absolute left-3 top-3 inline-flex rounded-full bg-[#f7b500] px-3 py-1 text-[12px] font-bold text-[#15357a]">
-                {featuredEvent.categoryName || t("event")}
-              </span>
-            </div>
+      {posts.length === 0 ? (
+        <p className={`py-10 text-center text-sm ${theme.empty}`}>{t(section.emptyKey)}</p>
+      ) : (
+        <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
+          {posts.map((item) => (
+            <Link
+              key={item.id}
+              href={item.path}
+              className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl bg-white text-[#20408f]"
+            >
+              <div className="aspect-[3/2] overflow-hidden">
+                <Image
+                  src={item.thumbnail.url}
+                  alt={item.thumbnail.alt}
+                  width={720}
+                  height={480}
+                  className="h-full w-full object-cover"
+                />
+              </div>
 
-            <div className="flex flex-col p-3 pt-2.5">
-              <h3 className="text-[16px] font-bold uppercase leading-[1.28] text-[#22459b] line-clamp-2 transition-colors duration-200 group-hover:text-[#f7b500] md:text-[18px]">
-                {featuredEvent.title}
-              </h3>
-              {featuredEvent.excerpt.length > 10 ? (
-                <p className="mt-2 line-clamp-1 text-[13px] leading-normal text-[#5f6f86]">
-                  {featuredEvent.excerpt.substring(0, 150)}
-                </p>
-              ) : null}
-              <p className="mt-auto pt-2 text-[13px] text-[#90a0bd]">
-                {dayjs(
-                  featuredEvent.startedAt || featuredEvent.publishedAt || featuredEvent.createdAt,
-                ).format("DD/MM/YYYY")}
-              </p>
-            </div>
-          </Link>
-        ) : (
-          <div className="flex h-full flex-col overflow-hidden rounded-[14px] bg-white text-[#20408f] shadow-[0_14px_28px_rgba(10,39,95,0.12)]">
-            <div className="h-[180px] bg-[#d7e3f9] md:h-[220px] xl:h-[248px]" />
-            <div className="space-y-2 p-3 pt-2.5">
-              <div className="h-6 w-5/6 rounded bg-[#e7eefb]" />
-              <div className="h-4 w-24 rounded bg-[#eef3fb]" />
-            </div>
-          </div>
-        )}
-
-        <div className="grid h-full grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-1">
-          {sideSlots.map((item, index) =>
-            item ? (
-              <Link
-                key={item.id}
-                href={item.path}
-                className="group flex flex-1 cursor-pointer items-center gap-3 rounded-[14px] bg-white/10 p-2.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] backdrop-blur-sm transition-colors hover:bg-white/14"
-              >
-                <div className="h-[64px] w-[64px] shrink-0 overflow-hidden rounded-md">
-                  <Image
-                    src={item.thumbnail?.url ?? sideFallbacks[index] ?? featuredFallback}
-                    alt={item.thumbnail?.alt || item.title}
-                    width={160}
-                    height={160}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-
-                <div className="min-w-0">
-                  <h4 className="line-clamp-1 text-[15px] font-semibold leading-[1.35] text-white transition-colors duration-200 group-hover:text-[#f7b500]">
-                    {item.title}
-                  </h4>
-                  {item.excerpt.length > 10 ? (
-                    <p className="mt-1 line-clamp-1 text-[12px] text-white/78">
-                      {item.excerpt.substring(0, 80)}
-                    </p>
-                  ) : null}
-                  <div className="mt-1 flex items-center gap-2">
-                    {item.categoryName && (
-                      <span className="text-[12px] font-medium text-[#f7b500]">
-                        {item.categoryName}
-                      </span>
-                    )}
-                    {item.categoryName && (
-                      <span className="text-[12px] text-white/50">•</span>
-                    )}
-                    <p className="text-[12px] text-white/78">
-                      {dayjs(item.startedAt || item.publishedAt || item.createdAt).format(
-                        "DD/MM/YYYY",
-                      )}
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            ) : (
-              <div
-                key={`event-placeholder-${index}`}
-                className="flex flex-1 items-center gap-3 rounded-[14px] bg-white/10 p-2.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
-              >
-                <div className="h-[64px] w-[64px] shrink-0 rounded-[14px] bg-white/20" />
-                <div className="min-w-0 flex-1">
-                  <div className="h-5 w-5/6 rounded bg-white/25" />
-                  <div className="mt-2 h-3 w-20 rounded bg-white/20" />
+              <div className="flex flex-1 flex-col p-3 pt-2.5">
+                <h3 className="text-[13px] font-bold uppercase leading-[1.28] text-[#22459b] line-clamp-2 transition-colors duration-200 group-hover:text-[#f7b500] md:text-[14px]">
+                  {item.title}
+                </h3>
+                <div className="mt-auto flex pt-2.5">
+                  <time
+                    dateTime={item.startedAt}
+                    className={`rounded-full px-3 py-1 text-[13px] font-bold ${theme.date}`}
+                  >
+                    {item.dateLabel}
+                  </time>
                 </div>
               </div>
-            ),
-          )}
+            </Link>
+          ))}
         </div>
-      </div>
+      )}
     </div>
   );
+}
+
+export function Events() {
+  return <EventSection section={EVENT_SECTION} />;
+}
+
+export function TrainingEvents() {
+  return <EventSection section={TRAINING_SECTION} />;
 }

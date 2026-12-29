@@ -5,9 +5,11 @@
  * Generated API documentation
  * OpenAPI spec version: 1.0.0
  */
+import type { PostStatus } from './postStatus';
 import type { PostLanguage } from './postLanguage';
 import type { PostContentStructure } from './postContentStructure';
 import type { PostEventDates } from './postEventDates';
+import type { MarketRef } from './marketRef';
 import type { PostPageConfigsItem } from './postPageConfigsItem';
 
 export interface Post {
@@ -21,7 +23,9 @@ export interface Post {
   updated_at?: string;
   updated_by?: string;
   is_featured?: boolean;
-  status?: string;
+  status?: PostStatus;
+  /** @nullable */
+  rejection_reason?: string | null;
   type?: string;
   slug?: string;
   language?: PostLanguage;
@@ -36,6 +40,8 @@ export interface Post {
   participation_fee?: string;
   content_structure?: PostContentStructure;
   event_dates?: PostEventDates;
+  countries?: MarketRef[];
+  sectors?: MarketRef[];
   page_configs?: PostPageConfigsItem[];
   check?: boolean;
 }

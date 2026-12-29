@@ -3,19 +3,18 @@ import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 import type { RawPostWithContentAndThumbnail } from "@/api/vcci-news/types/post-raw";
-import {
-  resolvePostThumbnail,
-} from "@/lib/utils/post";
+import { resolvePostThumbnail, stripHtml } from "@/lib/utils/post";
 import { postPath } from "@/lib/utils/route-path";
 import { MOCK_HOME_POSTS } from "@/mockdata/home-posts";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { ConnectionSwiper } from "./components/connection-swiper";
-import { CONNECTION_CARD_LINK_CLASS, renderConnectionCard, type MemberConnectionPost } from "./components/connection-card";
+import { SmallPostCard, SmallPostCardSkeleton } from "../small-post-card";
+import type { MemberConnectionPost } from "./components/connection-card";
 
-const KET_NOI_HOI_VIEN_CATEGORY_ID = "a37b8a02-e8b3-42ce-9225-6dae460fed99";
-const SECTION_LINK_FALLBACK = "/hoi-vien/ket-noi-hoi-vien";
-const PAGE_SIZE = 2;
+const TIN_HOI_VIEN_PAGE_ID = "497eed1b-22f1-4be8-a737-cdc40b992f0e";
+const SECTION_LINK = "/hoi-vien/tin-hoi-vien";
+const PAGE_SIZE = 3;
+const EXCERPT_LENGTH = 180;
 
 const CONNECTION_POSTS_PARAMS = {
   page: 1,
@@ -24,7 +23,7 @@ const CONNECTION_POSTS_PARAMS = {
   sortOrder: "desc",
   priorityFeatured: false,
   filters: [
-    `page_config.id==${KET_NOI_HOI_VIEN_CATEGORY_ID}`,
+    `page_config.id==${TIN_HOI_VIEN_PAGE_ID}`,
     "is_hidden==false",
     "is_active==true",
     "type==news",
@@ -40,6 +39,12 @@ const toConnectionPost = (post: RawConnectionPost, locale: string): MemberConnec
     id: String(post.id ?? ""),
     title,
     path: postPath(post.slug),
+    // The first content block may hold only an image, so strip before falling back.
+    excerpt: (
+      stripHtml(post.content_structure?.post_content?.[0]?.content) ||
+      stripHtml(post.summary) ||
+      stripHtml(post.content)
+    ).slice(0, EXCERPT_LENGTH),
     createdAt: String(post.created_at ?? ""),
     publishedAt: String(post.published_at ?? post.published_at ?? post.created_at ?? ""),
     categoryName: localizedName(post.page_configs?.[0], locale),
@@ -47,56 +52,34 @@ const toConnectionPost = (post: RawConnectionPost, locale: string): MemberConnec
   };
 };
 
-const resolveSectionLink = (posts: RawConnectionPost[]) => {
-  for (const post of posts) {
-    const pageConfig = post.page_configs?.find(
-      (item) => item?.id === KET_NOI_HOI_VIEN_CATEGORY_ID && item?.path,
-    );
-    if (pageConfig?.path) return pageConfig.path;
-  }
-  return SECTION_LINK_FALLBACK;
-};
-
 const toMockConnectionPosts = (): MemberConnectionPost[] =>
   MOCK_HOME_POSTS.filter((item) =>
-    item.page_configs.some((pageConfig) => pageConfig.id === KET_NOI_HOI_VIEN_CATEGORY_ID),
+    item.page_configs.some((pageConfig) => pageConfig.id === TIN_HOI_VIEN_PAGE_ID),
   )
     .slice(0, PAGE_SIZE)
     .map((item) => ({
       id: item.id,
       title: item.title,
       path: item.path,
+      excerpt: stripHtml(item.contentText || item.summary).slice(0, EXCERPT_LENGTH),
       createdAt: item.createdAt,
       publishedAt: item.publishedAt,
       categoryName: item.page_configs[0]?.name ?? "",
       thumbnail: item.thumbnail,
     }));
 
-const toConnectionPostsResult = (response: unknown, locale: string): {
-  posts: MemberConnectionPost[];
-  sectionLink: string;
-} => {
+const toConnectionPosts = (response: unknown, locale: string): MemberConnectionPost[] => {
   const rows =
     (response as { responseData?: { rows?: RawConnectionPost[] } } | undefined)
       ?.responseData?.rows ?? [];
 
-  if (rows.length === 0) {
-    return {
-      posts: toMockConnectionPosts(),
-      sectionLink: SECTION_LINK_FALLBACK,
-    };
-  }
-
-  return {
-    posts: rows.map((post) => toConnectionPost(post, locale)),
-    sectionLink: resolveSectionLink(rows),
-  };
+  return rows.length === 0 ? toMockConnectionPosts() : rows.map((post) => toConnectionPost(post, locale));
 };
 
 export function MemberConnectionSkeleton() {
   const t = useTranslations();
   return (
-    <aside className="w-full xl:w-[31%] xl:min-w-[320px]">
+    <aside className="flex min-w-0 flex-col">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <h2 className="client-section-title uppercase text-[#24469c]">
@@ -106,11 +89,11 @@ export function MemberConnectionSkeleton() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {Array.from({ length: 2 }, (_, index) => (
-          <div
+      <div className="flex flex-1 flex-col gap-3 lg:gap-2.5">
+        {Array.from({ length: PAGE_SIZE }, (_, index) => (
+          <SmallPostCardSkeleton
             key={`member-connection-skeleton-${index}`}
-            className="h-[220px] animate-pulse rounded-[14px] bg-[#dde5f3]"
+            className="animate-pulse"
           />
         ))}
       </div>
@@ -121,10 +104,10 @@ export function MemberConnectionSkeleton() {
 export async function MemberConnection() {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const response = await getApiV10Post(withPostLanguage(CONNECTION_POSTS_PARAMS, locale)).catch(() => null);
-  const { posts: connectionPosts, sectionLink } = toConnectionPostsResult(response, locale);
+  const connectionPosts = toConnectionPosts(response, locale);
 
   return (
-    <aside className="w-full xl:w-[31%] xl:min-w-[320px]">
+    <aside className="flex min-w-0 flex-col">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <h2 className="client-section-title uppercase text-[#24469c]">
@@ -134,34 +117,32 @@ export async function MemberConnection() {
         </div>
 
         <Link
-          href={sectionLink}
+          href={SECTION_LINK}
           className="text-[#24469c] transition-colors hover:text-[#1b55a1]"
         >
           <ChevronRight className="h-5 w-5" />
         </Link>
       </div>
 
-      <div>
-        {connectionPosts.length > 0 ? (
-          <>
-            <div className="md:hidden xl:block">
-              <ConnectionSwiper posts={connectionPosts} />
-            </div>
-
-            <div className="hidden gap-4 md:grid md:grid-cols-2 xl:hidden">
-              {connectionPosts.map((item) => (
-                <Link key={item.id} href={item.path} className={CONNECTION_CARD_LINK_CLASS}>
-                  {renderConnectionCard(item, "aspect-[16/10] overflow-hidden")}
-                </Link>
-              ))}
-            </div>
-          </>
-        ) : (
-          <div className="rounded-[14px] bg-[#eef3fb] px-5 py-10 text-center text-sm text-[#7f8eab]">
-            {t("Common.noData")}
-          </div>
-        )}
-      </div>
+      {connectionPosts.length > 0 ? (
+        <div className="flex flex-1 flex-col gap-3 lg:gap-2.5">
+          {connectionPosts.map((item) => (
+            <SmallPostCard
+              key={item.id}
+              title={item.title}
+              path={item.path}
+              excerpt={item.excerpt}
+              categoryName={item.categoryName}
+              publishedAt={item.publishedAt || item.createdAt}
+              thumbnail={item.thumbnail}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-xl bg-[#eef3fb] px-5 py-10 text-center text-sm text-[#7f8eab]">
+          {t("Common.noData")}
+        </div>
+      )}
     </aside>
   );
 }

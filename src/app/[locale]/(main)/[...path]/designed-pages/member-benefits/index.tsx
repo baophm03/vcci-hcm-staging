@@ -1,25 +1,24 @@
 import HeaderSubMenu from "@/components/base/header-sub-menu";
 import { buildHeaderSubMenu } from "../../templates/helpers";
 import type { HeaderConfigRouteItem } from "../../templates/types";
+import { Link } from "@/i18n/navigation";
 import {
   BadgeCheck,
   Bell,
   Globe2,
-  Mail,
-  MapPin,
   MessageCircleMore,
-  Phone,
   ShieldCheck,
   TrendingUp,
-  WalletCards,
 } from "lucide-react";
+
+const REGISTRATION_LINK = "/hoi-vien/dang-ky-hoi-vien";
+const CONTACT_LINK_CLASS = "wrap-break-word transition-colors hover:text-[#24469c] hover:underline";
 
 const MEMBER_BENEFITS = [
   {
     key: "voice",
     title: "Tiếng nói",
     icon: MessageCircleMore,
-    iconClassName: "bg-[#f59e0b]",
     bullets: [
       "Được hỗ trợ giải quyết các vướng mắc, kiến nghị của doanh nghiệp với các cơ quan quản lý trong quá trình kinh doanh và thực thi pháp luật.",
       "Được tham dự miễn phí các hội nghị, hội thảo, đối thoại với các cơ quan ban ngành về pháp luật và chính sách hàng năm.",
@@ -30,7 +29,6 @@ const MEMBER_BENEFITS = [
     key: "recognition",
     title: "Độ nhận diện",
     icon: BadgeCheck,
-    iconClassName: "bg-[#1f2937]",
     bullets: [
       "Hồ sơ doanh nghiệp được đăng tải miễn phí trên Danh bạ Hội viên CONNECTIONS.",
       "Thông tin doanh nghiệp được giới thiệu miễn phí trên website và các kênh truyền thông của VCCI-HCM.",
@@ -42,7 +40,6 @@ const MEMBER_BENEFITS = [
     key: "network",
     title: "Mạng lưới liên kết",
     icon: Globe2,
-    iconClassName: "bg-[#10b981]",
     bullets: [
       "Được tham dự miễn phí các sự kiện xúc tiến thương mại và đầu tư hằng năm.",
       "Được ưu đãi khi tham gia các đoàn khảo sát thị trường nước ngoài do VCCI-HCM tổ chức.",
@@ -53,7 +50,6 @@ const MEMBER_BENEFITS = [
     key: "growth",
     title: "Phát triển",
     icon: TrendingUp,
-    iconClassName: "bg-[#3b82f6]",
     bullets: [
       "Được tham gia các khóa đào tạo của VCCI-HCM với chi phí ưu đãi.",
       "Được tiếp cận các dự án hỗ trợ doanh nghiệp phát triển được tài trợ bởi các tổ chức trong nước và quốc tế.",
@@ -64,7 +60,6 @@ const MEMBER_BENEFITS = [
     key: "trust",
     title: "Độ tin cậy",
     icon: ShieldCheck,
-    iconClassName: "bg-[#9333ea]",
     bullets: [
       "Tăng uy tín và độ tin cậy cho doanh nghiệp khi trở thành hội viên VCCI-HCM.",
       "Tạo thuận lợi cho doanh nghiệp trong các hoạt động hợp tác kinh doanh - đầu tư.",
@@ -74,7 +69,6 @@ const MEMBER_BENEFITS = [
     key: "information",
     title: "Thông tin",
     icon: Bell,
-    iconClassName: "bg-[#ef4444]",
     bullets: [
       "Được nhận miễn phí Bản tin điện tử phát hành hằng tháng và Tạp chí VCCI-HCM phát hành hằng quý.",
       "Được nhận miễn phí Danh bạ Hội viên VCCI-HCM.",
@@ -94,97 +88,69 @@ export default function MemberBenefits({ headerItem, headerItems }: MemberBenefi
   return (
     <div className="min-h-screen bg-white">
       {headerSubMenu.length ? <HeaderSubMenu items={headerSubMenu} /> : null}
-      <div className="container mx-auto px-4 py-4 sm:px-6 lg:px-10 lg:pb-6">
-        <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-          <div>
-            <h1 className="text-3xl font-bold leading-tight text-[#111827] md:text-[38px] md:leading-[1.15]">
-              Lợi ích của hội viên VCCI
-            </h1>
-            <div className="mt-3 h-[3px] w-14 rounded-full bg-[#f5a400]" />
+      <div className="container mx-auto px-4 py-4 sm:px-6 lg:px-10 lg:pb-10">
+        <h1 className="text-3xl font-bold leading-tight text-[#111827] md:text-4xl">
+          Lợi ích của hội viên VCCI
+        </h1>
+        <div className="mt-2 h-[3px] w-16 rounded-full bg-[#f5a400]" />
 
-            <div className="mt-7 space-y-7">
-              {MEMBER_BENEFITS.map((section) => {
-                const Icon = section.icon;
+        <div className="mt-7 grid gap-x-14 gap-y-7 md:grid-cols-2">
+          {MEMBER_BENEFITS.map(({ key, title, icon: Icon, bullets }) => (
+            <section key={key}>
+              <h2 className="flex items-center gap-2.5 text-lg font-bold text-[#24469c]">
+                <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-[#f5a400]" />
+                {title}
+              </h2>
+              <ul className="mt-2 list-disc space-y-1.5 pl-[46px] text-[15px] leading-6 text-[#475569] marker:text-[#b6c4dc]">
+                {bullets.map((bullet) => (
+                  <li key={bullet}>{bullet}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
 
-                return (
-                  <article key={section.key} className="flex items-start gap-4">
-                    <div
-                      className={`mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-[0_12px_30px_rgba(17,24,39,0.12)] ${section.iconClassName}`}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
-
-                    <div className="min-w-0">
-                      <h2 className="text-[30px] font-bold leading-tight text-[#1f2a44]">
-                        {section.title}
-                      </h2>
-                      <ul className="mt-3 space-y-2.5">
-                        {section.bullets.map((bullet) => (
-                          <li
-                            key={bullet}
-                            className="flex items-start gap-3 text-[16px] leading-8 text-[#5f6f86]"
-                          >
-                            <span className="mt-3 h-2 w-2 shrink-0 rounded-full bg-[#f5a400]" />
-                            <span>{bullet}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+        <section className="mt-9 rounded-[16px] bg-[#eef3fb] p-5 md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-bold text-[#24469c]">
+              Liên hệ Phòng Hội viên Đào tạo và Truyền thông
+            </h2>
+            <Link
+              href={REGISTRATION_LINK}
+              className="inline-flex min-h-10 items-center rounded-full bg-[#24469c] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#1b3675] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#24469c]"
+            >
+              Đăng ký hội viên
+            </Link>
           </div>
 
-          <aside className="rounded-[28px] bg-[#1c56a1] px-6 py-6 text-white shadow-[0_22px_46px_rgba(28,52,120,0.18)] lg:sticky lg:top-24">
-            <h2 className="text-[28px] font-bold leading-tight">Liên hệ</h2>
-            <div className="mt-6 space-y-5 text-[15px] leading-7 text-white/90">
-              <div>
-                <div className="flex items-center gap-2 text-[#f5c21b]">
-                  <Phone className="h-4 w-4" />
-                  <span className="font-semibold">Phòng Hội viên Đào tạo và Truyền thông</span>
-                </div>
-                <p className="mt-1">C. Thanh Thủy</p>
-                <p>
-                  ĐT: <a href="tel:0901198756">0901.198.756</a>
-                </p>
-              </div>
-
-              <div>
-                <div className="flex items-center gap-2 text-[#f5c21b]">
-                  <Mail className="h-4 w-4" />
-                  <span className="font-semibold">Email</span>
-                </div>
-                <p className="mt-1 wrap-break-word">
-                  <a href="mailto:luuthanhthuy72@yahoo.com">luuthanhthuy72@yahoo.com</a>
-                </p>
-                <p className="wrap-break-word">
-                  <a href="mailto:hoivien@vcci-hcm.org.vn">hoivien@vcci-hcm.org.vn</a>
-                </p>
-              </div>
-
-              <div>
-                <div className="flex items-center gap-2 text-[#f5c21b]">
-                  <WalletCards className="h-4 w-4" />
-                  <span className="font-semibold">Điện thoại</span>
-                </div>
-                <p className="mt-1">
-                  <a href="tel:02839320817">028. 3932 0817</a> - Fax: {" "}
-                  <a href="tel:02839325472">028. 3932 5472</a>
-                </p>
-              </div>
-
-              <div>
-                <div className="flex items-center gap-2 text-[#f5c21b]">
-                  <MapPin className="h-4 w-4" />
-                  <span className="font-semibold">Địa chỉ</span>
-                </div>
-                <p className="mt-1">
-                  P. 306, Lầu 3, Tòa nhà VCCI, 171 Võ Thị Sáu, Phường Xuân Hoà, TP. HCM
-                </p>
-              </div>
+          <dl className="mt-4 grid gap-x-8 gap-y-4 text-[15px] leading-6 text-[#334155] sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <dt className="font-semibold text-[#1f2a44]">C. Thanh Thủy</dt>
+              <dd>
+                ĐT: <a href="tel:0901198756" className={CONTACT_LINK_CLASS}>0901.198.756</a>
+              </dd>
             </div>
-          </aside>
+            <div>
+              <dt className="font-semibold text-[#1f2a44]">Email</dt>
+              <dd>
+                <a href="mailto:luuthanhthuy72@yahoo.com" className={CONTACT_LINK_CLASS}>luuthanhthuy72@yahoo.com</a>
+              </dd>
+              <dd>
+                <a href="mailto:hoivien@vcci-hcm.org.vn" className={CONTACT_LINK_CLASS}>hoivien@vcci-hcm.org.vn</a>
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-[#1f2a44]">Điện thoại</dt>
+              <dd>
+                <a href="tel:02839320817" className={CONTACT_LINK_CLASS}>028. 3932 0817</a>
+              </dd>
+              <dd>Fax: 028. 3932 5472</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-[#1f2a44]">Địa chỉ</dt>
+              <dd>P. 306, Lầu 3, Tòa nhà VCCI, 171 Võ Thị Sáu, Phường Xuân Hoà, TP. HCM</dd>
+            </div>
+          </dl>
         </section>
       </div>
     </div>

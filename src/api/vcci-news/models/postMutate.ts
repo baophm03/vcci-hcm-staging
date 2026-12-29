@@ -15,7 +15,6 @@ export interface PostMutate {
   content?: string;
   is_active?: boolean;
   is_featured?: boolean;
-  status?: string;
   type?: string;
   slug?: string;
   language?: PostMutateLanguage;
@@ -30,6 +29,10 @@ export interface PostMutate {
   participation_fee?: string;
   content_structure?: PostMutateContentStructure;
   event_dates?: PostMutateEventDates;
+  /** Quốc gia liên quan. Không gửi = giữ nguyên, [] = gỡ hết. */
+  country_ids?: string[];
+  /** Lĩnh vực. Không gửi = giữ nguyên, [] = gỡ hết. */
+  sector_ids?: string[];
   /** Danh sách trang gắn bài viết (phần tử đầu là trang chính). [] để gỡ hết. */
   page_config_ids?: string[];
   check?: boolean;

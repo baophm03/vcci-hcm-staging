@@ -7,7 +7,7 @@ const LOCATIONS = [
   {
     title: "Điểm cấp số 1",
     address:
-      "Phòng 103, Lầu 1, Tòa nhà VCCI HCM, 171 Võ Thị Sáu, Phường Xuân Hòa, Thành phố Hồ Chí Minh",
+      "Phòng 103, Lầu 1, Tòa nhà VCCI-HCM, 171 Võ Thị Sáu, Phường Xuân Hòa, Thành phố Hồ Chí Minh",
     phone: "028-3932 6498",
   },
   {

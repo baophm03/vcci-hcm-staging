@@ -166,14 +166,14 @@ export function BannerTab() {
 
   return (
     <TabsContent value="banner" className="mt-0" aria-busy={isBannerLoading}>
-      <Card className="rounded-[30px] border-[#063e8e]/10 shadow-sm">
+      <Card>
         <CardHeader>
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <CardTitle className="text-2xl text-[#163b73]">
+              <CardTitle>
                 Banner trang chủ
               </CardTitle>
-              <CardDescription className="mt-2 text-sm text-slate-600">
+              <CardDescription className="mt-2 text-sm text-gray-500">
                 Quản lý hình ảnh slider trang chủ.
               </CardDescription>
             </div>
@@ -203,8 +203,8 @@ export function BannerTab() {
           </div>
         </CardHeader>
         <CardContent className="space-y-6 px-4 sm:px-6">
-          <div className="rounded-[28px] border border-[#063e8e]/10 bg-[#f8fbff] p-5">
-            <div className="relative aspect-[16/6] overflow-hidden rounded-[24px] bg-[#eef4ff]">
+          <div className="rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-4">
+            <div className="relative aspect-[16/6] overflow-hidden rounded-xl bg-[#edf4ff]">
               {current ? (
                 <CurrentBannerImage item={current} />
               ) : (
@@ -267,10 +267,12 @@ export function BannerTab() {
           {current ? (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <div>
-                Tên banner<div className="font-semibold">{current.name}</div>
+                Tên banner<div
+                className="font-semibold">{current.name}</div>
               </div>
               <div>
-                Thứ tự<div className="font-semibold">{current.sortOrder}</div>
+                Thứ tự<div
+                className="font-semibold">{current.sortOrder}</div>
               </div>
               <div>
                 Thời gian
@@ -281,7 +283,7 @@ export function BannerTab() {
               <div>
                 Trạng thái
                 <div>
-                  <Badge variant="outline">
+                  <Badge variant={current.isActive ? "success" : "neutral"}>
                     {current.isActive ? "Đang hiển thị" : "Đang ẩn"}
                   </Badge>
                 </div>

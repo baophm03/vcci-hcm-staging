@@ -2,11 +2,12 @@ import type { MetadataRoute } from "next";
 import links from "@links/index";
 import { getApiV10PageConfig } from "@/api/vcci-news/endpoints/page-config";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
+import { isUnlistedPagePath } from "@/app/[locale]/(main)/[...path]/designed-pages/metadata";
 import { normalizePath, postPath } from "@/lib/utils/route-path";
 
 const SITE_URL = links.siteURL.replace(/\/+$/, "");
 
-const STATIC_ROUTE_PATHS = ["/news", "/video"];
+const STATIC_ROUTE_PATHS = ["/news"];
 
 const POSTS_PER_SITEMAP = 2000;
 const POST_PAGE_SIZE = 100;
@@ -124,7 +125,7 @@ const buildStaticSitemap = async (): Promise<MetadataRoute.Sitemap> => {
   for (const pageConfig of pageConfigRows) {
     const path = normalizePath(pageConfig.path);
     const url = `${SITE_URL}${path}`;
-    if (path === "/" || seenPageUrls.has(url)) continue;
+    if (path === "/" || pageConfig.type === "custom" || isUnlistedPagePath(path) || seenPageUrls.has(url)) continue;
     seenPageUrls.add(url);
 
     entries.push({

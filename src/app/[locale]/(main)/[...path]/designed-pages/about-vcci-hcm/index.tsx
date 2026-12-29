@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getLocale } from "next-intl/server";
 import { postLanguageFilter } from "@/lib/i18n/localize";
 import dayjs from "dayjs";
@@ -16,6 +17,7 @@ import { postPath } from "@/lib/utils/route-path";
 import PostContent from "@/components/shared/post-content";
 import type { HeaderConfigRouteItem } from "../../templates/types";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
+import { BlocksSkeleton } from "@/components/shared/skeletons";
 
 const ABOUT_HIGHLIGHTS = [
   {
@@ -101,41 +103,7 @@ type AboutVcciHcmProps = {
   headerItems: HeaderConfigRouteItem[];
 };
 
-export default async function AboutVcciHcm({ post, headerItem, headerItems }: AboutVcciHcmProps) {
-  const locale = await getLocale();
-  const tinVcciFilters = [
-    `page_config.id==${TIN_VCCI_CATEGORY_ID}`,
-    "is_hidden==false",
-    "is_active==true",
-    "type==news",
-    postLanguageFilter(locale),
-  ]
-    .map((item) => item?.trim())
-    .filter(Boolean)
-    .join(",");
-
-  const tinVcciData = await getApiV10Post({
-    page: 1,
-    pageSize: 3,
-    sortField: "published_at",
-    sortOrder: "desc",
-    filters: tinVcciFilters || undefined,
-  }).catch(() => null);
-
-  const tinVcciItems = ((tinVcciData?.responseData?.rows ?? []) as unknown as TinVcciApiRow[]).map((item) => ({
-    id: String(item.id ?? ""),
-    title: String(item.title ?? "").trim(),
-    path: postPath(item.slug),
-    publishedAt: String(item.published_at ?? item.published_at ?? item.created_at ?? ""),
-    thumbnailUrl:
-      links.resolveImageUrl(
-        item.thumbnail?.url?.trim() ||
-        item.thumbnail?.path?.trim() ||
-        item.thumbnail?.original?.trim() ||
-        "",
-      ) || "/thumbnail.png",
-    thumbnailAlt: String(item.title ?? "").trim() || "Tin VCCI",
-  }));
+export default function AboutVcciHcm({ post, headerItem, headerItems }: AboutVcciHcmProps) {
   const summaryContent = renderSummary(post?.summary);
 
   if (!post) {
@@ -331,41 +299,92 @@ export default async function AboutVcciHcm({ post, headerItem, headerItems }: Ab
                 </Link>
               </div>
 
-              <div className="grid gap-5 pb-6 md:grid-cols-2 xl:grid-cols-3">
-                {tinVcciItems.map((item) => (
-                  <Link
-                    key={item.id}
-                    href={item.path}
-                    className="group overflow-hidden rounded-[22px] bg-white shadow-[0_18px_38px_rgba(28,52,120,0.16)] transition-transform hover:-translate-y-1"
-                  >
-                    <div className="relative aspect-[1.28] overflow-hidden">
-                      <Image
-                        src={item.thumbnailUrl}
-                        alt={item.thumbnailAlt}
-                        width={720}
-                        height={520}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                      />
-                      <div className="absolute inset-0 bg-linear-to-t from-[#1d2f56]/90 via-[#1d2f56]/28 to-transparent" />
-                      <div className="absolute inset-x-0 bottom-0 p-4">
-                        <span className="inline-flex rounded-[10px] bg-[#f5c21b] px-2.5 py-1 text-xs font-bold text-[#1d3f90]">
-                          Tin VCCI
-                        </span>
-                        <h3 className="mt-3 line-clamp-2 text-[17px] font-bold leading-6 text-white">
-                          {item.title}
-                        </h3>
-                        <p className="mt-2 text-sm text-white/78">
-                          {dayjs(item.publishedAt).format("DD/MM/YYYY")}
-                        </p>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
+              <Suspense
+                fallback={
+                  <BlocksSkeleton
+                    count={3}
+                    className="grid gap-5 pb-6 md:grid-cols-2 xl:grid-cols-3"
+                    itemClassName="aspect-[3/2] rounded-[22px]"
+                  />
+                }
+              >
+                <LatestVcciNews />
+              </Suspense>
             </div>
           </section>
         </>
       </div>
+    </div>
+  );
+}
+
+async function LatestVcciNews() {
+  const locale = await getLocale();
+  const tinVcciFilters = [
+    `page_config.id==${TIN_VCCI_CATEGORY_ID}`,
+    "is_hidden==false",
+    "is_active==true",
+    "type==news",
+    postLanguageFilter(locale),
+  ]
+    .map((item) => item?.trim())
+    .filter(Boolean)
+    .join(",");
+
+  const tinVcciData = await getApiV10Post({
+    page: 1,
+    pageSize: 3,
+    sortField: "published_at",
+    sortOrder: "desc",
+    filters: tinVcciFilters || undefined,
+  }).catch(() => null);
+
+  const tinVcciItems = ((tinVcciData?.responseData?.rows ?? []) as unknown as TinVcciApiRow[]).map((item) => ({
+    id: String(item.id ?? ""),
+    title: String(item.title ?? "").trim(),
+    path: postPath(item.slug),
+    publishedAt: String(item.published_at ?? item.published_at ?? item.created_at ?? ""),
+    thumbnailUrl:
+      links.resolveImageUrl(
+        item.thumbnail?.url?.trim() ||
+        item.thumbnail?.path?.trim() ||
+        item.thumbnail?.original?.trim() ||
+        "",
+      ) || "/thumbnail.png",
+    thumbnailAlt: String(item.title ?? "").trim() || "Tin VCCI",
+  }));
+
+  return (
+    <div className="grid gap-5 pb-6 md:grid-cols-2 xl:grid-cols-3">
+      {tinVcciItems.map((item) => (
+        <Link
+          key={item.id}
+          href={item.path}
+          className="group overflow-hidden rounded-[22px] bg-white shadow-[0_18px_38px_rgba(28,52,120,0.16)] transition-transform hover:-translate-y-1"
+        >
+          <div className="relative aspect-[3/2] overflow-hidden">
+            <Image
+              src={item.thumbnailUrl}
+              alt={item.thumbnailAlt}
+              width={720}
+              height={480}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+            />
+            <div className="absolute inset-0 bg-linear-to-t from-[#1d2f56]/90 via-[#1d2f56]/28 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-4">
+              <span className="inline-flex rounded-[10px] bg-[#f5c21b] px-2.5 py-1 text-xs font-bold text-[#1d3f90]">
+                Tin VCCI
+              </span>
+              <h3 className="mt-3 line-clamp-2 text-[17px] font-bold leading-6 text-white">
+                {item.title}
+              </h3>
+              <p className="mt-2 text-sm text-white/78">
+                {dayjs(item.publishedAt).format("DD/MM/YYYY")}
+              </p>
+            </div>
+          </div>
+        </Link>
+      ))}
     </div>
   );
 }

@@ -62,11 +62,8 @@ export function TagsTable({
             headerClassName: "w-[320px]",
             cellClassName: "px-4",
             cell: (item) => (
-              <Badge
-                variant="outline"
-                className="rounded-full border-[#063e8e]/20 bg-[#063e8e]/[0.04] px-3 py-1 text-[#063e8e]"
-              >
-                <Tag className="mr-1.5 h-3.5 w-3.5" />
+              <Badge variant="outline">
+                <Tag className="h-3.5 w-3.5" />
                 {item.name}
               </Badge>
             ),

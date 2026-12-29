@@ -33,9 +33,9 @@ export function CreateUserDialog({
 }: CreateUserDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-hidden rounded-2xl border-[#063e8e]/15 p-6">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-hidden">
         <DialogHeader className="mb-4">
-          <DialogTitle className="text-xl font-bold text-[#163b73]">Thêm người dùng mới</DialogTitle>
+          <DialogTitle>Thêm người dùng mới</DialogTitle>
           <DialogDescription className="text-sm">
             Tạo tài khoản mới. Mật khẩu mặc định: <strong>vcci@2026</strong>
           </DialogDescription>
@@ -43,54 +43,54 @@ export function CreateUserDialog({
 
         <div className="space-y-4 overflow-y-auto max-h-[60vh]">
           <div className="space-y-1.5">
-            <Label className="text-sm font-medium">Email *</Label>
+            <Label>Email *</Label>
             <Input
               type="email"
               value={createForm.email}
               onChange={(e) => setCreateForm((prev) => ({ ...prev, email: e.target.value }))}
               placeholder="email@example.com"
-              className="h-10 rounded-xl border-[#063e8e]/15"
+              className="h-10"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium">Họ</Label>
+              <Label>Họ</Label>
               <Input
                 value={createForm.first_name}
                 onChange={(e) => setCreateForm((prev) => ({ ...prev, first_name: e.target.value }))}
                 placeholder="Họ"
-                className="h-10 rounded-xl border-[#063e8e]/15"
+                className="h-10"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium">Tên</Label>
+              <Label>Tên</Label>
               <Input
                 value={createForm.last_name}
                 onChange={(e) => setCreateForm((prev) => ({ ...prev, last_name: e.target.value }))}
                 placeholder="Tên"
-                className="h-10 rounded-xl border-[#063e8e]/15"
+                className="h-10"
               />
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-sm font-medium">Username</Label>
+            <Label>Username</Label>
             <Input
               value={createForm.username}
               onChange={(e) => setCreateForm((prev) => ({ ...prev, username: e.target.value }))}
               placeholder="username"
-              className="h-10 rounded-xl border-[#063e8e]/15"
+              className="h-10"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-sm font-medium">Mật khẩu</Label>
+            <Label>Mật khẩu</Label>
             <Input
               type="password"
               value={createForm.password}
               onChange={(e) => setCreateForm((prev) => ({ ...prev, password: e.target.value }))}
               placeholder="vcci@2026"
-              className="h-10 rounded-xl border-[#063e8e]/15"
+              className="h-10"
             />
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-gray-500">
               Mật khẩu mặc định: vcci@2026
             </p>
           </div>
@@ -100,14 +100,14 @@ export function CreateUserDialog({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="h-10 rounded-xl border-[#063e8e]/15"
+            className="h-10"
           >
             Hủy
           </Button>
           <Button
             onClick={handleCreateUser}
             disabled={!createForm.email || isPending}
-            className="h-10 rounded-xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
+            className="h-10"
           >
             {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Tạo người dùng

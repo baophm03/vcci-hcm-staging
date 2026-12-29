@@ -68,7 +68,7 @@ export function TimePicker({
         <button
           type="button"
           className={cn(
-            "flex h-9 w-full items-center gap-2 rounded-xl border px-3 py-1 text-base shadow-sm transition-colors md:text-sm",
+            "flex h-10 w-full items-center gap-2 rounded-xl border px-3 py-2 text-sm shadow-sm transition-colors",
             "border-[#063e8e]/15 bg-white text-gray-700 placeholder:text-gray-700",
             "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#063e8e]/30",
           )}

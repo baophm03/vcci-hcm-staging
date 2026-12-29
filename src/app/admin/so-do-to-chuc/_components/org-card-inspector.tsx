@@ -92,9 +92,9 @@ function OrgLineInspector({
 	const { rotation, color, thickness, dashed } = data;
 
 	return (
-		<aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto border-l border-slate-200 bg-slate-50 p-4">
+		<aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto border-l border-[#063e8e]/15 bg-[#f8fbff] p-4">
 			<div className="flex items-center justify-between">
-				<h3 className="text-sm font-semibold text-slate-800">Sửa đường kẻ</h3>
+				<h3 className="text-sm font-semibold text-gray-700">Sửa đường kẻ</h3>
 				<Button
 					variant="ghost"
 					size="sm"
@@ -107,7 +107,7 @@ function OrgLineInspector({
 			</div>
 
 			<div className="space-y-1">
-				<Label className="text-xs text-slate-600">Góc xoay ({rotation}°)</Label>
+				<Label className="text-xs text-gray-500">Góc xoay ({rotation}°)</Label>
 				<input
 					type="range"
 					min={0}
@@ -120,7 +120,7 @@ function OrgLineInspector({
 			</div>
 
 			<div className="space-y-1">
-				<Label className="text-xs text-slate-600">Màu</Label>
+				<Label className="text-xs text-gray-500">Màu</Label>
 				<div className="flex items-center gap-2">
 					{LINE_COLORS.map((lineColor) => (
 						<button
@@ -136,7 +136,7 @@ function OrgLineInspector({
 			</div>
 
 			<div className="space-y-1">
-				<Label className="text-xs text-slate-600">Độ dày</Label>
+				<Label className="text-xs text-gray-500">Độ dày</Label>
 				<div className="flex items-center gap-2">
 					{[1, 2, 4, 6].map((t) => (
 						<Button
@@ -151,8 +151,8 @@ function OrgLineInspector({
 				</div>
 			</div>
 
-			<div className="flex items-center justify-between rounded-md border border-slate-200 bg-white px-3 py-2">
-				<Label htmlFor="org-line-dashed" className="text-xs text-slate-600">
+			<div className="flex items-center justify-between rounded-xl border border-[#063e8e]/15 bg-white px-3 py-2">
+				<Label htmlFor="org-line-dashed" className="text-xs text-gray-500">
 					Nét đứt
 				</Label>
 				<Switch
@@ -162,7 +162,7 @@ function OrgLineInspector({
 				/>
 			</div>
 
-			<p className="text-xs text-slate-400">
+			<p className="text-xs text-gray-400">
 				Kéo cạnh đường kẻ trên canvas để giãn chiều dài; dùng slider để xoay.
 			</p>
 		</aside>
@@ -239,9 +239,9 @@ function OrgCardRowsInspector({
 	);
 
 	return (
-		<aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto border-l border-slate-200 bg-slate-50 p-4">
+		<aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto border-l border-[#063e8e]/15 bg-[#f8fbff] p-4">
 			<div className="flex items-center justify-between">
-				<h3 className="text-sm font-semibold text-slate-800">Sửa card</h3>
+				<h3 className="text-sm font-semibold text-gray-700">Sửa card</h3>
 				<Button
 					variant="ghost"
 					size="sm"
@@ -253,8 +253,8 @@ function OrgCardRowsInspector({
 				</Button>
 			</div>
 
-			<div className="flex items-center justify-between rounded-md border border-slate-200 bg-white px-3 py-2">
-				<Label htmlFor="org-card-variant" className="text-xs text-slate-600">
+			<div className="flex items-center justify-between rounded-xl border border-[#063e8e]/15 bg-white px-3 py-2">
+				<Label htmlFor="org-card-variant" className="text-xs text-gray-500">
 					Card phòng ban
 				</Label>
 				<Switch
@@ -267,9 +267,9 @@ function OrgCardRowsInspector({
 			</div>
 
 			{/* Bề rộng card: slider + input nhập trực tiếp (cũng kéo được resize handle trên canvas) */}
-			<div className="space-y-1 rounded-md border border-slate-200 bg-white px-3 py-2">
+			<div className="space-y-1 rounded-xl border border-[#063e8e]/15 bg-white px-3 py-2">
 				<div className="flex items-center justify-between gap-2">
-					<Label htmlFor="org-card-width" className="text-xs text-slate-600">
+					<Label htmlFor="org-card-width" className="text-xs text-gray-500">
 						Bề rộng card
 					</Label>
 					<input
@@ -284,7 +284,7 @@ function OrgCardRowsInspector({
 								onChange({ w: value });
 							}
 						}}
-						className="h-7 w-20 rounded-md border border-slate-200 px-2 text-right text-xs"
+						className="h-7 w-20 rounded-lg border border-[#063e8e]/15 px-2 text-right text-xs"
 						aria-label="Nhập bề rộng card"
 					/>
 				</div>
@@ -300,8 +300,8 @@ function OrgCardRowsInspector({
 				/>
 			</div>
 
-			<div className="flex items-center justify-between rounded-md border border-slate-200 bg-white px-3 py-2">
-				<Label htmlFor="org-card-featured" className="text-xs text-slate-600">
+			<div className="flex items-center justify-between rounded-xl border border-[#063e8e]/15 bg-white px-3 py-2">
+				<Label htmlFor="org-card-featured" className="text-xs text-gray-500">
 					Card nổi bật (nền xanh)
 				</Label>
 				<Switch
@@ -313,7 +313,7 @@ function OrgCardRowsInspector({
 
 			{variant === "department" ? (
 				<div className="space-y-1">
-					<Label className="text-xs text-slate-600">Tên phòng ban</Label>
+					<Label className="text-xs text-gray-500">Tên phòng ban</Label>
 					<Input
 						value={departmentTitle}
 						onChange={(event) => onChange({ departmentTitle: event.target.value })}
@@ -323,7 +323,7 @@ function OrgCardRowsInspector({
 
 			<div className="space-y-2">
 				<div className="flex items-center justify-between">
-					<Label className="text-xs text-slate-600">Các hàng nội dung ({rows.length})</Label>
+					<Label className="text-xs text-gray-500">Các hàng nội dung ({rows.length})</Label>
 				</div>
 
 				{rows.map((row, index) => (
@@ -335,10 +335,10 @@ function OrgCardRowsInspector({
 							setOverIndex(index);
 						}}
 						onDrop={() => handleRowDrop(index)}
-						className={`space-y-2 rounded-md border bg-white p-3 ${
+						className={`space-y-2 rounded-xl border bg-white p-3 ${
 							dragIndex !== null && overIndex === index && dragIndex !== index
 								? "border-dashed border-[#174a83]"
-								: "border-slate-200"
+								: "border-[#063e8e]/15"
 						}`}
 					>
 						{/* Tiêu đề hàng: grip kéo-thả + kiểu hàng + xoá */}
@@ -352,13 +352,13 @@ function OrgCardRowsInspector({
 										event.dataTransfer.effectAllowed = "move";
 									}}
 									onDragEnd={clearDragState}
-									className="cursor-grab rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing"
+									className="cursor-grab rounded p-0.5 text-gray-400 hover:bg-[#edf4ff] hover:text-gray-500 active:cursor-grabbing"
 									aria-label="Kéo để đổi thứ tự hàng"
 									title="Kéo để đổi thứ tự"
 								>
 									<GripVertical className="h-4 w-4" />
 								</span>
-								<span className="text-xs font-semibold text-slate-700">
+								<span className="text-xs font-semibold text-gray-700">
 									{row.kind === "text" ? "Chữ" : "Ảnh"}
 								</span>
 							</div>
@@ -449,7 +449,7 @@ function OrgCardRowsInspector({
 													updateRow(index, { fontSize: value });
 												}
 											}}
-											className="h-7 w-16 shrink-0 rounded-md border border-slate-200 px-2 text-right text-xs"
+											className="h-7 w-16 shrink-0 rounded-lg border border-[#063e8e]/15 px-2 text-right text-xs"
 											aria-label="Nhập cỡ chữ"
 										/>
 									</div>
@@ -480,7 +480,7 @@ function OrgCardRowsInspector({
 											type="button"
 											aria-label={`Màu chữ ${textColor}`}
 											onClick={() => updateRow(index, { color: textColor })}
-											className={`h-6 w-6 rounded-full border-2 ${row.color === textColor ? "border-slate-900" : "border-slate-200"}`}
+											className={`h-6 w-6 rounded-full border-2 ${row.color === textColor ? "border-slate-900" : "border-[#063e8e]/15"}`}
 											style={{ background: textColor }}
 										/>
 									))}
@@ -491,7 +491,7 @@ function OrgCardRowsInspector({
 								<input
 									type="file"
 									accept="image/*"
-									className="text-xs text-slate-500 file:mr-2 file:rounded-md file:border-0 file:bg-slate-100 file:px-2 file:py-1 file:text-xs"
+									className="text-xs text-gray-500 file:mr-2 file:rounded-lg file:border-0 file:bg-[#f8fbff] file:px-2 file:py-1 file:text-xs"
 									onChange={(event) => {
 										const file = event.target.files?.[0];
 										if (!file) return;

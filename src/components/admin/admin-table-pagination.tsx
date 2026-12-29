@@ -43,14 +43,14 @@ export function AdminTablePagination({
         className,
       )}
     >
-      <div className="text-sm text-gray-700">
+      <div className="text-sm text-gray-500">
         Hiển thị {from} đến {to} của {total} {itemLabel}
       </div>
       <div className="flex items-center gap-2">
         <Button
           variant="outline"
           size="icon"
-          className="h-8 w-8 border-[#063e8e]/15 bg-white text-[#063e8e] hover:bg-[#063e8e]/10"
+          className="h-8 w-8"
           disabled={page === 1 || disabled}
           onClick={() => onPageChange(page - 1)}
         >
@@ -62,11 +62,7 @@ export function AdminTablePagination({
               key={pageNum}
               variant={page === pageNum ? "default" : "outline"}
               size="icon"
-              className={
-                page === pageNum
-                  ? "h-8 w-8 bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
-                  : "h-8 w-8 border-[#063e8e]/15 bg-white text-[#063e8e] hover:bg-[#063e8e]/10"
-              }
+              className="h-8 w-8"
               disabled={disabled}
               onClick={() => onPageChange(pageNum)}
             >
@@ -77,7 +73,7 @@ export function AdminTablePagination({
         <Button
           variant="outline"
           size="icon"
-          className="h-8 w-8 border-[#063e8e]/15 bg-white text-[#063e8e] hover:bg-[#063e8e]/10"
+          className="h-8 w-8"
           disabled={page >= totalPages || disabled}
           onClick={() => onPageChange(page + 1)}
         >

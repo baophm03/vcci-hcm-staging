@@ -8,6 +8,8 @@ type LinkPaginationProps = {
   pageCount: number;
   pathname: string;
   query?: Record<string, string | undefined>;
+  /** Tên query param của số trang, đổi khi một trang có nhiều danh sách phân trang */
+  pageParam?: string;
   neighborPageCount?: number;
   jumpedPageCount?: number;
   scroll?: boolean;
@@ -22,6 +24,7 @@ export function LinkPagination({
   pageCount,
   pathname,
   query = {},
+  pageParam = "page",
   neighborPageCount = 1,
   jumpedPageCount = 5,
   scroll = false,
@@ -31,9 +34,9 @@ export function LinkPagination({
   const buildHref = (targetPage: number) => {
     const nextQuery: Record<string, string> = {};
     Object.entries(query).forEach(([key, value]) => {
-      if (key !== "page" && value?.trim()) nextQuery[key] = value.trim();
+      if (key !== pageParam && value?.trim()) nextQuery[key] = value.trim();
     });
-    if (targetPage > 1) nextQuery.page = String(targetPage);
+    if (targetPage > 1) nextQuery[pageParam] = String(targetPage);
     return { pathname, query: nextQuery };
   };
 

@@ -12,12 +12,12 @@ export function ConnectionSwiper({ posts }: { posts: MemberConnectionPost[] }) {
       autoplay={{ delay: 4000, disableOnInteraction: false }}
       loop={posts.length > 1}
       slidesPerView={1}
-      className="w-full overflow-hidden rounded-[14px]"
+      className="w-full overflow-hidden rounded-xl"
     >
       {posts.map((item) => (
         <SwiperSlide key={item.id}>
           <Link href={item.path} className={CONNECTION_CARD_LINK_CLASS}>
-            {renderConnectionCard(item, "aspect-[16/10] overflow-hidden xl:aspect-[1.25/1]")}
+            {renderConnectionCard(item, "aspect-[3/2] overflow-hidden")}
           </Link>
         </SwiperSlide>
       ))}

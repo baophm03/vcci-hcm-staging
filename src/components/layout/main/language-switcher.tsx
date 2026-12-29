@@ -69,7 +69,7 @@ export function LanguageSwitcher({ variant = "topbar", onSwitched }: { variant?:
                 ? cn("h-7 px-2 text-[12px]", active ? "bg-white/15 text-white" : "text-white/70 hover:text-white")
                 : cn(
                     "h-9 border px-3 text-[13px]",
-                    active ? "border-[#2f57ff] bg-[#2f57ff]/5 text-[#2f57ff]" : "border-slate-200 text-slate-600 hover:bg-slate-50",
+                    active ? "border-[#25439A] bg-[#25439A]/5 text-[#25439A]" : "border-slate-200 text-slate-600 hover:bg-slate-50",
                   ),
             )}
           >

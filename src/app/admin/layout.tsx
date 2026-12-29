@@ -5,7 +5,7 @@ import {
   AdminAuthLoadingScreen,
   useAdminAuthStatus,
 } from '@/components/layout/admin/admin-auth-guard';
-import { AdminSidebar } from '@/components/layout/admin/admin-sidebar';
+import { AdminSidebar } from '@/components/layout/admin/sidebar';
 import { AdminHeader } from '@/components/layout/admin/admin-header';
 import { useSidebarStore } from '@/hooks/use-admin-sidebar';
 import { cn } from '@/lib/utils';
@@ -32,13 +32,13 @@ function AdminShell({ children }: { children: React.ReactNode }) {
   }, [close]);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white">
+    <div className="min-h-screen overflow-x-hidden bg-[#f6f9ff]">
       <AdminSidebar />
       {isOpen ? (
         <button
           type="button"
           aria-label="Close sidebar"
-          className="fixed inset-0 z-30 bg-slate-950/35 backdrop-blur-[1px] lg:hidden"
+          className="fixed inset-0 z-30 bg-slate-950/45 backdrop-blur-[1px] lg:hidden"
           onClick={close}
         />
       ) : null}
@@ -63,7 +63,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const authStatus = useAdminAuthStatus();
 
   if (isLoginPage) {
-    return <div className="min-h-screen bg-slate-50">{children}</div>;
+    return <div className="min-h-screen bg-[#f8fbff]">{children}</div>
   }
 
   if (authStatus === 'loading') {

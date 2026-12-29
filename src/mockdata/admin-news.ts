@@ -2,22 +2,23 @@
 
 import { toCmsSlug } from "@/lib/utils/cms-slug";
 import type { AdminNewsItem, AdminNewsFormValues, AdminNewsImageRef, AdminMediaItem } from "@/api/vcci-news/types/post";
-import { ADMIN_NEWS_TYPE_OPTIONS, ADMIN_NEWS_TYPE_LABELS } from "@/api/vcci-news/types/post";
-import type { AdminNewsType } from "@/api/vcci-news/types/post";
 
 export type { AdminNewsItem, AdminNewsFormValues, AdminNewsImageRef, AdminMediaItem, AdminNewsType, AdminNewsContentSection, AdminNewsContentImage } from "@/api/vcci-news/types/post";
-export { ADMIN_NEWS_TYPE_OPTIONS, ADMIN_NEWS_TYPE_LABELS } from "@/api/vcci-news/types/post";
 
 export const ADMIN_NEWS_STORAGE_KEY = "vcci-news.admin-news.data.v3";
 export const ADMIN_MEDIA_STORAGE_KEY = "vcci-news.admin-media-library.data.v1";
 
 export const EMPTY_ADMIN_NEWS_FORM: AdminNewsFormValues = {
+  status: "pending",
+  rejection_reason: "",
   title: "",
   slug: "",
   summary: "",
   type: "tintuc",
   language: "vi",
   page_config_ids: [],
+  country_ids: [],
+  sector_ids: [],
   tagsearch_values: [],
   is_featured: false,
   thumbnail: null,
@@ -124,7 +125,7 @@ function normalizeSeedMediaLabels(item: AdminMediaItem): AdminMediaItem {
   };
 }
 
-const newsSeed: AdminNewsItem[] = [
+const newsSeed: Array<Omit<AdminNewsItem, "status" | "rejection_reason">> = [
   {
     id: "admin-news-01",
     title: "VCCI th�c d?y kết n?i doanh nghi?p h?i vi�n khu v?c ph�a Nam",
@@ -1167,30 +1168,6 @@ export function slugifyAdminNews(value: string) {
   return toCmsSlug(value);
 }
 
-export function resolveAdminNewsType(value?: string | null): AdminNewsType | undefined {
-  if (!value) return undefined;
-
-  const normalized = value.trim().toLowerCase();
-  const compact = normalized.replace(/[\s_-]+/g, "");
-
-  const direct = ADMIN_NEWS_TYPE_OPTIONS.find(
-    (option) => option.value === normalized || option.value === compact,
-  );
-
-  if (direct) return direct.value;
-
-  const aliases: Record<string, AdminNewsType> = {
-    news: "tintuc",
-    "tin tuc": "tintuc",
-    "tin tức": "tintuc",
-    pagepost: "baiviettrang",
-    "bai viet trang": "baiviettrang",
-    "bài viết trang": "baiviettrang",
-  };
-
-  return aliases[normalized] || aliases[compact];
-}
-
 export function createAdminNewsId() {
   return `admin-news-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -1214,12 +1191,16 @@ export function cloneAdminNewsFormValues(item?: AdminNewsItem | null): AdminNews
   }
 
   return {
+    status: item.status ?? "pending",
+    rejection_reason: item.rejection_reason ?? "",
     title: item.title,
     slug: item.slug,
     summary: item.summary,
     type: item.type,
     language: item.language ?? "vi",
     page_config_ids: [...item.page_config_ids],
+    country_ids: [...(item.country_ids ?? [])],
+    sector_ids: [...(item.sector_ids ?? [])],
     tagsearch_values: [...(item.tagsearch_values ?? [])],
     is_featured: item.is_featured ?? false,
     thumbnail: item.thumbnail ? { ...item.thumbnail } : null,
@@ -1260,6 +1241,8 @@ export function normalizeAdminNewsItems(items: AdminNewsItem[]) {
   return [...items]
     .map((item) => ({
       ...item,
+      status: item.status ?? "published",
+      rejection_reason: item.rejection_reason ?? "",
       page_config_ids: Array.isArray(item.page_config_ids) ? item.page_config_ids : [],
       tagsearch_values: Array.isArray(item.tagsearch_values)
         ? item.tagsearch_values.filter(Boolean)
@@ -1279,7 +1262,13 @@ export function getAdminMediaSeed() {
 }
 
 export function getAdminNewsSeed() {
-  return normalizeAdminNewsItems(newsSeed);
+  return normalizeAdminNewsItems(
+    newsSeed.map((item) => ({
+      ...item,
+      status: "published" as const,
+      rejection_reason: "",
+    })),
+  );
 }
 
 export function readAdminMediaItems() {
