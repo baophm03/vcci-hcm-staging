@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import Form from "next/form";
-import { CalendarDays, Search } from "lucide-react";
+import { ArrowRight, CalendarDays, Search } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
@@ -14,10 +15,16 @@ import { eventDays, fetchMonthCounts, readCalendarParams, toVnDate } from "../ne
 import MonthCalendar from "../news-page/month-calendar";
 import type { DynamicPageConfigRouteItem, HeaderConfigRouteItem } from "../types";
 import EventCard, { type EventCardItem } from "./event-card";
+import { BlocksSkeleton, EventGridSkeleton } from "@/components/shared/skeletons";
+import { PersistentSuspense } from "@/components/shared/persistent-suspense";
 
 const ACTIVE_LIMIT = 100;
 const PAGE_SIZE = 8;
+const ENDED_LIMIT = 4;
+const ENDED_EVENTS_LINK = "/tin-tuc/su-kien-da-ket-thuc";
 const UNDATED_PAGE_PARAM = "noticePage";
+const CALENDAR_CLASS =
+  "absolute left-0 top-full z-20 mt-2 w-[320px] max-w-[calc(100vw-32px)] lg:left-auto lg:right-0";
 
 type EventPageProps = {
   page: DynamicPageConfigRouteItem;
@@ -48,7 +55,6 @@ const sortActive = (items: EventPost[], today: string) => {
 
 export default async function EventPage({ page: pageConfig, headerItem, headerItems, pathname, searchParams }: EventPageProps) {
   const [locale, t] = await Promise.all([getLocale(), getTranslations("EventPage")]);
-  const page = readPageParam(searchParams.page);
   const keyword = readSearchParam(searchParams.q).trim();
   const undatedPage = readPageParam(searchParams[UNDATED_PAGE_PARAM]);
   const { kind, calendar: hasCalendar, undated: hasUndated } = EVENT_PAGES[pageConfig.path];
@@ -56,11 +62,10 @@ export default async function EventPage({ page: pageConfig, headerItem, headerIt
     ? readCalendarParams(readSearchParam(searchParams.month), readSearchParam(searchParams.date))
     : { date: "", month: "" };
   const today = toVnDate(new Date());
-  const startOfToday = `${today}T00:00:00+07:00`;
   const calendarMonth = month || today.slice(0, 7);
   const calendarQuery: Record<string, string> = date ? { date } : month ? { month } : {};
 
-  const baseFilters = [
+  const filters = [
     `page_config.id==${pageConfig.id}`,
     ...(keyword ? [`title@=${keyword}`] : []),
     ...(month ? [`event_day==${date || month}`] : []),
@@ -69,71 +74,9 @@ export default async function EventPage({ page: pageConfig, headerItem, headerIt
     postLanguageFilter(locale),
   ];
 
-  const [activeData, endedData, undatedData, monthCounts] = await Promise.all([
-    getApiV10Post({
-      page: 1,
-      pageSize: ACTIVE_LIMIT,
-      sortField: "started_at",
-      sortOrder: "asc",
-      priorityFeatured: false,
-      filters: [...baseFilters, `(started_at|ended_at)>=${startOfToday}`].join(","),
-    }).catch(() => null),
-    getApiV10Post({
-      page,
-      pageSize: PAGE_SIZE,
-      sortField: "ended_at",
-      sortOrder: "desc",
-      priorityFeatured: false,
-      filters: [...baseFilters, `started_at<${startOfToday}`, `ended_at<${startOfToday}`].join(","),
-    }).catch(() => null),
-    // Bài không có ngày thì không bao giờ khớp bộ lọc theo ngày
-    hasUndated && !month
-      ? getApiV10Post({
-          page: undatedPage,
-          pageSize: PAGE_SIZE,
-          sortField: "published_at",
-          sortOrder: "desc",
-          priorityFeatured: false,
-          filters: [...baseFilters, "started_at==null", "ended_at==null"].join(","),
-        }).catch(() => null)
-      : null,
-    hasCalendar ? fetchMonthCounts(pageConfig.id, calendarMonth, locale) : null,
-  ]);
-
-  const activePosts = sortActive(toRows(activeData), today);
-  const endedPosts = toRows(endedData);
-  const undatedPosts = toRows(undatedData);
+  const filterKey = JSON.stringify([keyword, month, date]);
+  const sectionProps = { filters, day: date || month };
   const headerSubMenu = buildHeaderSubMenu(headerItem, headerItems);
-
-  const toCardItem = (item: EventPost): EventCardItem => {
-    const category = item.page_configs?.find((entry) => EVENT_PAGES[entry.path]?.category);
-    const matchedDay = month ? eventDays(item).find((day) => day.startsWith(date || month)) : undefined;
-    return {
-      id: item.id,
-      title: item.title,
-      slug: item.slug,
-      image: getDynamicPostSeoImage(item),
-      category: localizedName(category, locale),
-      location: item.location?.trim() ?? "",
-      startDay: matchedDay ?? startDayOf(item),
-      endDay: endDayOf(item),
-      publishedDay: item.published_at ? toVnDate(item.published_at) : "",
-    };
-  };
-
-  const renderGrid = (items: EventPost[], ended: boolean) => (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {items.map((item) => (
-        <EventCard
-          key={item.id}
-          item={toCardItem(item)}
-          ended={ended}
-          locale={locale}
-          actionLabel={t(ended ? "viewRecap" : "viewDetail")}
-        />
-      ))}
-    </div>
-  );
 
   return (
     <div className="min-h-screen bg-white">
@@ -146,7 +89,7 @@ export default async function EventPage({ page: pageConfig, headerItem, headerIt
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            {monthCounts ? (
+            {hasCalendar ? (
               <details className="relative" suppressHydrationWarning>
                 <summary className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-xl border border-[#dbe4f2] px-4 text-sm font-semibold text-[#14519f] transition hover:bg-[#f4f7fb] [&::-webkit-details-marker]:hidden">
                   <CalendarDays className="size-4" aria-hidden="true" />
@@ -156,14 +99,18 @@ export default async function EventPage({ page: pageConfig, headerItem, headerIt
                       ? month.split("-").reverse().join("/")
                       : t("filterByDate")}
                 </summary>
-                <MonthCalendar
-                  pathname={pathname}
-                  month={calendarMonth}
-                  selectedDate={date}
-                  counts={monthCounts}
-                  locale={locale}
-                  className="absolute left-0 top-full z-20 mt-2 w-[320px] max-w-[calc(100vw-32px)] lg:left-auto lg:right-0"
-                />
+                <PersistentSuspense
+                  resetKey={`${calendarMonth}|${date}`}
+                  fallback={<BlocksSkeleton className={CALENDAR_CLASS} itemClassName="h-[360px] rounded-[22px] bg-[#e6ecf4]" />}
+                >
+                  <EventCalendar
+                    pageId={pageConfig.id}
+                    pathname={pathname}
+                    month={calendarMonth}
+                    selectedDate={date}
+                    locale={locale}
+                  />
+                </PersistentSuspense>
               </details>
             ) : null}
             <Form action={getPathname({ href: pathname, locale })} scroll={false} className="relative sm:w-[280px]">
@@ -198,52 +145,193 @@ export default async function EventPage({ page: pageConfig, headerItem, headerIt
           <h2 id="active-events" className="mb-5 text-xl font-bold text-[#20408f] md:text-2xl">
             {t("activeTitle")}
           </h2>
-          {activePosts.length ? (
-            renderGrid(activePosts, false)
-          ) : (
-            <p className="rounded-2xl border border-[#edf1f5] px-6 py-12 text-center text-[#5f6875]">{t(`noActive.${kind}`)}</p>
-          )}
+          <PersistentSuspense resetKey={filterKey} fallback={<EventGridSkeleton count={4} />}>
+            <ActiveEvents {...sectionProps} emptyLabel={t(`noActive.${kind}`)} />
+          </PersistentSuspense>
         </section>
 
-        {endedPosts.length ? (
-          <section aria-labelledby="ended-events" className="mt-12 border-t border-[#e5eaf2] pt-10">
-            <h2 id="ended-events" className="mb-5 text-xl font-bold text-[#4b5563] md:text-2xl">
-              {t("endedTitle")}
-            </h2>
-            {renderGrid(endedPosts, true)}
-            <div className="mt-8 flex justify-center">
-              <LinkPagination
-                page={page}
-                pageCount={pageCountOf(endedData)}
-                pathname={pathname}
-                query={{
-                  q: keyword,
-                  ...calendarQuery,
-                  [UNDATED_PAGE_PARAM]: undatedPage > 1 ? String(undatedPage) : undefined,
-                }}
-              />
-            </div>
-          </section>
-        ) : null}
+        <PersistentSuspense resetKey={filterKey} fallback={<SectionSkeleton count={ENDED_LIMIT} />}>
+          <EndedEvents {...sectionProps} />
+        </PersistentSuspense>
 
-        {undatedPosts.length ? (
-          <section aria-labelledby="undated-events" className="mt-12 border-t border-[#e5eaf2] pt-10">
-            <h2 id="undated-events" className="mb-5 text-xl font-bold text-[#20408f] md:text-2xl">
-              {t("undatedTitle")}
-            </h2>
-            {renderGrid(undatedPosts, false)}
-            <div className="mt-8 flex justify-center">
-              <LinkPagination
-                page={undatedPage}
-                pageCount={pageCountOf(undatedData)}
-                pathname={pathname}
-                query={{ q: keyword, page: page > 1 ? String(page) : undefined }}
-                pageParam={UNDATED_PAGE_PARAM}
-              />
-            </div>
-          </section>
+        {/* Bài không có ngày thì không bao giờ khớp bộ lọc theo ngày */}
+        {hasUndated && !month ? (
+          <Suspense key={`${filterKey}|${undatedPage}`} fallback={<SectionSkeleton count={PAGE_SIZE} />}>
+            <UndatedPosts {...sectionProps} pathname={pathname} page={undatedPage} query={{ q: keyword }} />
+          </Suspense>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+type SectionProps = {
+  /** Bộ lọc chung của trang (trang, từ khoá, ngày) */
+  filters: string[];
+  /** "YYYY-MM-DD" hoặc "YYYY-MM" đang lọc, rỗng nếu không lọc theo ngày */
+  day: string;
+};
+
+type PagedSectionProps = SectionProps & {
+  pathname: string;
+  page: number;
+  query: Record<string, string | undefined>;
+};
+
+const startOfToday = (today: string) => `${today}T00:00:00+07:00`;
+
+function SectionSkeleton({ count }: { count: number }) {
+  return (
+    <div className="mt-12 border-t border-[#e5eaf2] pt-10">
+      <BlocksSkeleton className="mb-5" itemClassName="h-7 max-w-56 rounded" />
+      <EventGridSkeleton count={count} />
+    </div>
+  );
+}
+
+async function EventCalendar({
+  pageId,
+  pathname,
+  month,
+  selectedDate,
+  locale,
+}: {
+  pageId: string;
+  pathname: string;
+  month: string;
+  selectedDate: string;
+  locale: string;
+}) {
+  const counts = await fetchMonthCounts(pageId, month, locale);
+  return (
+    <MonthCalendar
+      pathname={pathname}
+      month={month}
+      selectedDate={selectedDate}
+      counts={counts}
+      locale={locale}
+      className={CALENDAR_CLASS}
+    />
+  );
+}
+
+async function ActiveEvents({ filters, day, emptyLabel }: SectionProps & { emptyLabel: string }) {
+  const today = toVnDate(new Date());
+  const response = await getApiV10Post({
+    page: 1,
+    pageSize: ACTIVE_LIMIT,
+    sortField: "started_at",
+    sortOrder: "asc",
+    priorityFeatured: false,
+    filters: [...filters, `(started_at|ended_at)>=${startOfToday(today)}`].join(","),
+  }).catch(() => null);
+  const posts = sortActive(toRows(response), today);
+
+  if (!posts.length) {
+    return <p className="rounded-2xl border border-[#edf1f5] px-6 py-12 text-center text-[#5f6875]">{emptyLabel}</p>;
+  }
+  return <EventGrid items={posts} day={day} ended={false} />;
+}
+
+async function EndedEvents({ filters, day }: SectionProps) {
+  const today = startOfToday(toVnDate(new Date()));
+  const [t, response] = await Promise.all([
+    getTranslations("EventPage"),
+    getApiV10Post({
+      page: 1,
+      pageSize: ENDED_LIMIT,
+      sortField: "ended_at",
+      sortOrder: "desc",
+      priorityFeatured: false,
+      filters: [...filters, `started_at<${today}`, `ended_at<${today}`].join(","),
+    }).catch(() => null),
+  ]);
+  const posts = toRows(response);
+  if (!posts.length) return null;
+
+  return (
+    <section aria-labelledby="ended-events" className="mt-12 border-t border-[#e5eaf2] pt-10">
+      <h2 id="ended-events" className="mb-5 text-xl font-bold text-[#4b5563] md:text-2xl">
+        {t("endedTitle")}
+      </h2>
+      <EventGrid items={posts} day={day} ended />
+      <div className="mt-8 flex justify-center">
+        <Link
+          href={ENDED_EVENTS_LINK}
+          className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#14519f] px-6 text-sm font-semibold text-[#14519f] transition hover:bg-[#14519f] hover:text-white"
+        >
+          {t("viewMoreEnded")}
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+async function UndatedPosts({ filters, day, pathname, page, query }: PagedSectionProps) {
+  const [t, response] = await Promise.all([
+    getTranslations("EventPage"),
+    getApiV10Post({
+      page,
+      pageSize: PAGE_SIZE,
+      sortField: "published_at",
+      sortOrder: "desc",
+      priorityFeatured: false,
+      filters: [...filters, "started_at==null", "ended_at==null"].join(","),
+    }).catch(() => null),
+  ]);
+  const posts = toRows(response);
+  if (!posts.length) return null;
+
+  return (
+    <section aria-labelledby="undated-events" className="mt-12 border-t border-[#e5eaf2] pt-10">
+      <h2 id="undated-events" className="mb-5 text-xl font-bold text-[#20408f] md:text-2xl">
+        {t("undatedTitle")}
+      </h2>
+      <EventGrid items={posts} day={day} ended={false} />
+      <div className="mt-8 flex justify-center">
+        <LinkPagination
+          page={page}
+          pageCount={pageCountOf(response)}
+          pathname={pathname}
+          query={query}
+          pageParam={UNDATED_PAGE_PARAM}
+        />
+      </div>
+    </section>
+  );
+}
+
+async function EventGrid({ items, day, ended }: { items: EventPost[]; day: string; ended: boolean }) {
+  const [locale, t] = await Promise.all([getLocale(), getTranslations("EventPage")]);
+
+  const toCardItem = (item: EventPost): EventCardItem => {
+    const category = item.page_configs?.find((entry) => EVENT_PAGES[entry.path]?.category);
+    const matchedDay = day ? eventDays(item).find((value) => value.startsWith(day)) : undefined;
+    return {
+      id: item.id,
+      title: item.title,
+      slug: item.slug,
+      image: getDynamicPostSeoImage(item),
+      category: localizedName(category, locale),
+      location: item.location?.trim() ?? "",
+      startDay: matchedDay ?? startDayOf(item),
+      endDay: endDayOf(item),
+      publishedDay: item.published_at ? toVnDate(item.published_at) : "",
+    };
+  };
+
+  return (
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {items.map((item) => (
+        <EventCard
+          key={item.id}
+          item={toCardItem(item)}
+          ended={ended}
+          locale={locale}
+          actionLabel={t(ended ? "viewRecap" : "viewDetail")}
+        />
+      ))}
     </div>
   );
 }

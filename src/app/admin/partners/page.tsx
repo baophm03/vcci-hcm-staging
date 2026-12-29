@@ -101,6 +101,7 @@ function PartnersManager() {
       description: data.description || null,
       logo_id: data.logo_id,
       banner_id: data.banner_id,
+      country_ids: data.country_ids,
       is_featured: data.is_featured,
       is_active: data.is_active,
       sort_order: data.sort_order,

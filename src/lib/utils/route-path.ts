@@ -22,6 +22,16 @@ export const toPagePath = (value?: string | null) => {
   return lastSegment ? `/${lastSegment}` : "";
 };
 
+export const MARKET_PROFILE_PATH = "/ho-so-thi-truong";
+
+export const countryPath = (slug: string) => `${MARKET_PROFILE_PATH}/${slug}`;
+
+/** Slug quốc gia của `.../ho-so-thi-truong/<slug>`; đường dẫn khác trả chuỗi rỗng. */
+export const toCountrySlug = (accessPath: string) => {
+  const segments = accessPath.split("/").filter(Boolean);
+  return segments.length > 1 && `/${segments.at(-2)}` === MARKET_PROFILE_PATH ? toPagePath(accessPath).slice(1) : "";
+};
+
 /** Khớp đúng đường dẫn hoặc trang con; `/su-kien-doi-tac` không tính là con của `/su-kien`. */
 export const isPathActive = (pathname: string, link: string) =>
   pathname === link || pathname.startsWith(`${link}/`);

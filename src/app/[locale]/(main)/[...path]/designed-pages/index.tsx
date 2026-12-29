@@ -4,6 +4,8 @@ import AboutVcciHcm from "./about-vcci-hcm";
 import Service from "./service";
 import MemberRegistration from "./member-registration";
 import MarketProfile from "./market-profile";
+import TradeOpportunities from "./trade-opportunities";
+import BusinessSupport from "./business-support";
 import MemberBenefits from "./member-benefits";
 import PhapChe from "./phap-che";
 import CertificateTradeDocument from "./certificate-trade-document";
@@ -112,8 +114,19 @@ const DESIGNED_PAGE_RENDERERS: Record<DesignedPagePath, (ctx: DesignedPageContex
   "/dang-ky-hoi-vien": ({ post, headerItem, headerItems }) => (
     <MemberRegistration post={post} headerItem={headerItem} headerItems={headerItems} />
   ),
-  "/ho-so-thi-truong": ({ post, headerItem, headerItems }) => (
-    <MarketProfile post={post} headerItem={headerItem} headerItems={headerItems} />
+  "/ho-so-thi-truong": ({ headerItems, pathname, searchParams }) => (
+    <MarketProfile headerItems={headerItems} pathname={pathname} searchParams={searchParams} />
+  ),
+  "/co-hoi-giao-thuong": ({ pageConfig, headerItems, pathname, searchParams }) => (
+    <TradeOpportunities
+      title={pageConfig?.name ?? "Cơ hội giao thương"}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ),
+  "/ho-tro-doanh-nghiep": ({ pageConfig, post, headerItems }) => (
+    <BusinessSupport title={pageConfig?.name ?? "Hỗ trợ doanh nghiệp"} post={post} headerItems={headerItems} />
   ),
   "/loi-ich-hoi-vien-vcci": ({ headerItem, headerItems }) => <MemberBenefits headerItem={headerItem} headerItems={headerItems} />,
   "/phap-che": ({ headerItem, headerItems }) => <PhapChe headerItem={headerItem} headerItems={headerItems} />,

@@ -34,6 +34,7 @@ const routeLabels: Record<string, string> = {
   '/admin/contact-management/contact-requests': 'Quản lý Đơn liên hệ',
   '/admin/contact-management/membership-applications': 'Quản lý Đơn đăng ký hội viên',
   '/admin/partners': 'Quản lý Đối tác',
+  '/admin/countries': 'Hồ sơ thị trường',
   '/admin/emails': 'Email nhận thông tin',
   '/admin/website-config': 'Thông tin website',
 };

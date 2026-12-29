@@ -57,6 +57,8 @@ export interface AdminNewsItem {
   summary: string;
   type: AdminNewsType;
   page_config_ids: string[];
+  country_ids?: string[];
+  sector_ids?: string[];
   page_configs: AdminNewsPageConfigRef[];
   tagsearch_values: string[];
   language?: PostLanguage;
@@ -87,6 +89,8 @@ export interface AdminNewsFormValues {
   type: AdminNewsType | "";
   language: PostLanguage;
   page_config_ids: string[];
+  country_ids: string[];
+  sector_ids: string[];
   tagsearch_values: string[];
   is_featured: boolean;
   thumbnail: AdminNewsImageRef | null;

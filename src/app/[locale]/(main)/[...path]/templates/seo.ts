@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import links from "@links/index";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 import { postPath } from "@/lib/utils/route-path";
+import { isUnlistedPagePath } from "../designed-pages/metadata";
 import { getDynamicPostExcerpt, getDynamicPostSeoImage, stripHtml } from "./helpers";
 
 const SITE_NAME = "VCCI-HCM";
@@ -39,6 +40,7 @@ export function buildPageMetadata(pagePath: string, title?: string | null, descr
     title: title || SITE_NAME,
     description: description || SITE_DESCRIPTION,
     alternates: { canonical: toAbsoluteUrl(pagePath) },
+    ...(isUnlistedPagePath(pagePath) ? { robots: { index: false, follow: false } } : {}),
   };
 }
 

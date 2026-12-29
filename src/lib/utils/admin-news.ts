@@ -18,6 +18,8 @@ export const EMPTY_ADMIN_NEWS_FORM: AdminNewsFormValues = {
   type: "tintuc",
   language: "vi",
   page_config_ids: [],
+  country_ids: [],
+  sector_ids: [],
   tagsearch_values: [],
   is_featured: false,
   thumbnail: null,
@@ -40,6 +42,8 @@ export function cloneAdminNewsFormValues(item?: AdminNewsItem | null): AdminNews
     return {
       ...EMPTY_ADMIN_NEWS_FORM,
       page_config_ids: [],
+      country_ids: [],
+      sector_ids: [],
       tagsearch_values: [],
       post_content: [],
     };
@@ -54,6 +58,8 @@ export function cloneAdminNewsFormValues(item?: AdminNewsItem | null): AdminNews
     type: item.type,
     language: item.language ?? "vi",
     page_config_ids: [...item.page_config_ids],
+    country_ids: [...(item.country_ids ?? [])],
+    sector_ids: [...(item.sector_ids ?? [])],
     tagsearch_values: [...(item.tagsearch_values ?? [])],
     is_featured: item.is_featured ?? false,
     thumbnail: item.thumbnail ? { ...item.thumbnail } : null,
@@ -90,6 +96,9 @@ const toPageConfigRefs = (value: unknown): AdminNewsPageConfigRef[] =>
     }))
     .filter((item) => item.id);
 
+const toIds = (value: unknown): string[] =>
+  (Array.isArray(value) ? value : []).map((item) => String(item?.id ?? "")).filter(Boolean);
+
 /** Map 1 post từ API (GET /post, GET /post/{id}) sang AdminNewsItem cho màn quản trị. */
 export function mapPostRowToAdminNewsItem(item: any, tagsearchValues: string[] = []): AdminNewsItem {
   const structuredContent = parsePostContent(item.content_structure);
@@ -107,6 +116,8 @@ export function mapPostRowToAdminNewsItem(item: any, tagsearchValues: string[] =
     language: item.language === "en" ? "en" : "vi",
     page_config_ids: pageConfigs.map((page) => page.id),
     page_configs: pageConfigs,
+    country_ids: toIds(item.countries),
+    sector_ids: toIds(item.sectors),
     tagsearch_values: tagsearchValues,
     is_featured: Boolean(item.is_featured),
     thumbnail: item.thumbnail?.id ? {

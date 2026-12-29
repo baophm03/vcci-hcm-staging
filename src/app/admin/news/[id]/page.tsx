@@ -14,6 +14,9 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { AdminImagePicker } from "@/components/admin/image-picker";
+import { FormSection } from "@/components/admin/form-section";
+import { CountryMultiSelect, SectorMultiSelect } from "@/components/admin/market-selects";
+import { MultiSelectField } from "@/components/admin/multi-select-field";
 import { AdminPostContentEditor } from "@/components/admin/post-content-editor";
 import { PostHistoryViewer } from "./_components/post-history-viewer";
 import { AdminRichTextEditor } from "@/components/shared/rich-text-editor";
@@ -31,6 +34,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import type { Post } from "@/api/vcci-news/models/post";
 import {
   type TagItem,
 } from "@/api/vcci-news/types/tag";
@@ -66,8 +70,6 @@ import {
 import { DateTimePicker } from "@/components/shared/date-time-picker";
 import { EventInfoSection } from "./_components/event-info-section";
 import { DraftRestoreDialog } from "./_components/draft-restore-dialog";
-import { FormSection } from "./_components/form-section";
-import { MultiSelectField } from "./_components/multi-select-field";
 import { PostPreviewDialog } from "./_components/post-preview-dialog";
 import { PageConfigMultiPicker } from "./_components/page-config-multi-picker";
 import { NewsFormLoadingState } from "./_components/news-form-loading-state";
@@ -95,6 +97,7 @@ export default function AdminNewsDetailPage() {
   // Orval hooks
   const { options: pageConfigOptions, isLoading: isLoadingPageConfigs } = usePageConfigOptions();
   const presetPageConfigId = searchParams.get("pageConfigId")?.trim() ?? "";
+  const presetCountryId = searchParams.get("countryId")?.trim() ?? "";
   const { data: tagsResponse, isLoading: isLoadingAllTags } = useGetApiV10Tag({
     page: 1,
     pageSize: 1000,
@@ -174,6 +177,7 @@ export default function AdminNewsDetailPage() {
         ...cloneAdminNewsFormValues(),
         type: "tintuc",
         page_config_ids: presetPageConfigId ? [presetPageConfigId] : [],
+        country_ids: presetCountryId ? [presetCountryId] : [],
         created_at: now,
         updated_at: now,
       });
@@ -198,7 +202,7 @@ export default function AdminNewsDetailPage() {
     const nextForm = cloneAdminNewsFormValues(currentItem);
     setForm(nextForm);
     setIsLoadingInitialData(false);
-  }, [isCreate, newsId, postDetailQuery.data, postDetailQuery.isLoading, postTagNames, presetPageConfigId]);
+  }, [isCreate, newsId, postDetailQuery.data, postDetailQuery.isLoading, postTagNames, presetPageConfigId, presetCountryId]);
 
   // Check draft sau khi load xong + store hydrated — chỉ hỏi 1 lần
   useEffect(() => {
@@ -225,13 +229,19 @@ export default function AdminNewsDetailPage() {
     // Deep clone để tránh tham chiếu chung giữa store và state
     const restored = JSON.parse(JSON.stringify(pendingDraft.form)) as AdminNewsFormValues;
     restored.page_config_ids = Array.isArray(restored.page_config_ids) ? restored.page_config_ids : [];
+    // Bản nháp lưu trước khi có nhóm Thị trường không có các trường này
+    restored.country_ids = restored.country_ids ?? [];
+    restored.sector_ids = restored.sector_ids ?? [];
+    if (presetCountryId && !restored.country_ids.includes(presetCountryId)) {
+      restored.country_ids.push(presetCountryId);
+    }
     // Bản nháp cũ có thể còn loại "bài viết trang"; bài tạo mới luôn là tin tức
     restored.type = "tintuc";
     setForm(restored);
     setShowDraftDialog(false);
     setPendingDraft(null);
     toast.success("Đã khôi phục bản nháp");
-  }, [pendingDraft]);
+  }, [pendingDraft, presetCountryId]);
 
   const handleDiscardDraft = useCallback(() => {
     clearDraft();
@@ -327,6 +337,8 @@ export default function AdminNewsDetailPage() {
         language: form.language,
         content: form.summary || "",
         page_config_ids: form.page_config_ids,
+        country_ids: form.country_ids,
+        sector_ids: form.sector_ids,
         thumbnail_id: form.thumbnail && isUuid(form.thumbnail.id) ? form.thumbnail.id : null,
         is_featured: form.type === "tintuc" ? form.is_featured : false,
         is_hidden: form.is_hidden,
@@ -387,6 +399,8 @@ export default function AdminNewsDetailPage() {
       setIsSubmitting(false);
     }
   };
+
+  const linkedPost = (postDetailQuery.data as { responseData?: Post } | undefined)?.responseData;
 
   if (isLoadingInitialData) {
     return <NewsFormLoadingState />;
@@ -489,6 +503,26 @@ export default function AdminNewsDetailPage() {
                 ) : null}
               </div>
             </FormSection>
+
+            {form.type === "tintuc" ? (
+              <FormSection
+                title="Thị trường"
+                description="Bài sẽ tự hiện trong hồ sơ của các quốc gia được chọn, vẫn dùng đường dẫn gốc của bài. Không bắt buộc."
+              >
+                <div className="space-y-5">
+                  <CountryMultiSelect
+                    values={form.country_ids}
+                    selected={linkedPost?.countries}
+                    onChange={(values) => handleField("country_ids", values)}
+                  />
+                  <SectorMultiSelect
+                    values={form.sector_ids}
+                    selected={linkedPost?.sectors}
+                    onChange={(values) => handleField("sector_ids", values)}
+                  />
+                </div>
+              </FormSection>
+            ) : null}
 
             <EventInfoSection
               form={form}

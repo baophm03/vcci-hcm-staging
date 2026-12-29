@@ -4,6 +4,8 @@ import type { Advertisement } from "@/api/vcci-news/models/advertisement";
 import { getFallbackImage } from "@/lib/utils/fallback-image";
 import { SidebarAdItem } from "./components/sidebar-ad-item";
 import { FallbackSidebarAdItem } from "./components/fallback-sidebar-ad-item";
+import { BlocksSkeleton } from "@/components/shared/skeletons";
+import { PersistentSuspense } from "@/components/shared/persistent-suspense";
 
 /** Lấy danh sách quảng cáo square từ API public (BE đã lọc ACTIVE, sort sort_order ASC). */
 const fetchSquareAds = cache(async (): Promise<Advertisement[]> => {
@@ -22,7 +24,25 @@ const fetchSquareAds = cache(async (): Promise<Advertisement[]> => {
   }
 });
 
-async function SidebarAdvertisements({ count = 5, startIndex = 0 }: { count?: number; startIndex?: number }) {
+type SidebarAdvertisementsProps = { count?: number; startIndex?: number };
+
+export default function SidebarAdvertisements({ count = 5, startIndex = 0 }: SidebarAdvertisementsProps) {
+  return (
+    <PersistentSuspense
+      fallback={
+        <BlocksSkeleton
+          count={count}
+          className="order-3 flex flex-col gap-4 xl:order-none"
+          itemClassName="aspect-[16/10] rounded-[16px]"
+        />
+      }
+    >
+      <SidebarAds count={count} startIndex={startIndex} />
+    </PersistentSuspense>
+  );
+}
+
+async function SidebarAds({ count, startIndex }: Required<SidebarAdvertisementsProps>) {
   const ads = await fetchSquareAds();
   const visibleAds = ads.slice(startIndex, startIndex + count);
   const fallbackSrcs = Array.from({ length: count }, (_, i) => getFallbackImage(i));
@@ -40,5 +60,3 @@ async function SidebarAdvertisements({ count = 5, startIndex = 0 }: { count?: nu
     </div>
   );
 }
-
-export default SidebarAdvertisements;

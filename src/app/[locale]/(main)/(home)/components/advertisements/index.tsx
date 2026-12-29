@@ -5,6 +5,7 @@ import { getApiV10AdvertisementPublic } from "@/api/vcci-news/endpoints/advertis
 import type { Advertisement } from "@/api/vcci-news/models/advertisement";
 import links from "@/links";
 import { getFallbackImage } from "@/lib/utils/fallback-image";
+import { BlocksSkeleton } from "@/components/shared/skeletons";
 
 const FALLBACK_HREF = links.externalApiOrigin;
 
@@ -65,6 +66,13 @@ function FallbackAdItem({ src }: { src: string }) {
   );
 }
 
+const adGridClass = (count: number) =>
+  `flex w-full flex-col gap-4 md:grid ${count >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"} xl:grid xl:order-2 xl:w-[22%] xl:grid-cols-1 xl:gap-4 xl:self-center`;
+
+export function AdvertisementsSkeleton({ count = 2 }: { count?: number }) {
+  return <BlocksSkeleton count={count} className={adGridClass(count)} itemClassName="aspect-[3/2]" />;
+}
+
 export async function Advertisements({ count = 2, startIndex = 0 }: { count?: number; startIndex?: number }) {
   const ads = await fetchSquareAds();
   const visibleAds = ads.slice(startIndex, startIndex + count);
@@ -77,9 +85,8 @@ export async function Advertisements({ count = 2, startIndex = 0 }: { count?: nu
     return <FallbackAdItem key={`fallback-${startIndex + i}`} src={fallbackSrcs[i]} />;
   });
 
-  const mdCols = count >= 3 ? "md:grid-cols-3" : "md:grid-cols-2";
   return (
-    <aside className={`flex w-full flex-col gap-4 md:grid ${mdCols} xl:grid xl:order-2 xl:w-[22%] xl:grid-cols-1 xl:gap-4 xl:self-center`}>
+    <aside className={adGridClass(count)}>
       {items}
     </aside>
   );

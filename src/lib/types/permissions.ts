@@ -21,6 +21,7 @@ export const PERMISSION_MODULES = [
   "POST_APPROVALS",
   "MEMBERS",
   "PARTNERS",
+  "COUNTRIES",
   "BUSINESSES",
   "TAGS",
   "VIDEOS",

@@ -1,8 +1,8 @@
 import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { Suspense, use } from "react";
-import { Advertisements } from "./components/advertisements";
-import { HorizontalAdBanner } from "./components/horizontal-ad-banner";
+import { Advertisements, AdvertisementsSkeleton } from "./components/advertisements";
+import { HorizontalAdBanner, HorizontalAdBannerSkeleton } from "./components/horizontal-ad-banner";
 import { News, NewsSkeleton } from "./components/news";
 import {
   Events,
@@ -38,10 +38,14 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
           <Suspense fallback={<NewsSkeleton />}>
             <News />
           </Suspense>
-          <Advertisements count={3} startIndex={0} />
+          <Suspense fallback={<AdvertisementsSkeleton count={3} />}>
+            <Advertisements count={3} startIndex={0} />
+          </Suspense>
         </section >
 
-        <HorizontalAdBanner index={0} count={1} />
+        <Suspense fallback={<HorizontalAdBannerSkeleton />}>
+          <HorizontalAdBanner index={0} count={1} />
+        </Suspense>
 
         <section className="flex flex-col gap-10 md:gap-14 xl:flex-row xl:items-stretch xl:gap-5" >
           <Suspense fallback={<EventsSkeleton />}>

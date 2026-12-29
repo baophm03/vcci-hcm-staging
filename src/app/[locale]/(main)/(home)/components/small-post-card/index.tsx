@@ -18,7 +18,7 @@ const CARD_CLASS =
 const THUMBNAIL_CLASS =
   "relative aspect-square w-24 shrink-0 overflow-hidden rounded-md lg:w-auto lg:min-w-20 lg:self-stretch";
 
-/** Small horizontal post card shared by "Tin tức" and "Hỗ trợ truyền thông". The parent is a flex column. */
+/** Small horizontal post card shared by "Tin tức" and "Tin hội viên". The parent is a flex column. */
 export function SmallPostCard({
   title,
   path,

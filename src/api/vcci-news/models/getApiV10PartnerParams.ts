@@ -29,4 +29,8 @@ page?: PageParameter;
  * @minimum 1
  */
 pageSize?: PageSizeParameter;
+/**
+ * Lấy mọi đối tác đang bật của quốc gia này thay vì chỉ đối tác tiêu biểu
+ */
+country_id?: string;
 };

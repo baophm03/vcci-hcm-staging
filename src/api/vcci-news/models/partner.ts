@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { PartnerImageSummary } from './partnerImageSummary';
+import type { MarketRef } from './marketRef';
 
 export interface Partner {
   id: string;
@@ -27,6 +28,7 @@ export interface Partner {
   logo: PartnerImageSummary;
   /** @nullable */
   banner: PartnerImageSummary;
+  countries?: MarketRef[];
   is_featured: boolean;
   is_active: boolean;
   sort_order: number;

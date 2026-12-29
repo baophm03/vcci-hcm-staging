@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { AdminImagePicker } from "@/components/admin/image-picker";
+import { CountryMultiSelect } from "@/components/admin/market-selects";
 import { resolveCmsFileUrl } from "@/lib/utils/file";
 import type { Partner as CmsPartnerItem } from "@/api/vcci-news/models/partner";
 import {
@@ -43,6 +44,7 @@ const toFormValues = (initial: CmsPartnerItem | null): PartnerFormValues => {
     logo_url: initial.logo?.path ? resolveCmsFileUrl(initial.logo.path) : "",
     banner_id: initial.banner?.id ?? null,
     banner_url: initial.banner?.path ? resolveCmsFileUrl(initial.banner.path) : "",
+    country_ids: (initial.countries ?? []).map((country) => country.id),
     is_featured: initial.is_featured,
     is_active: initial.is_active,
     sort_order: initial.sort_order ?? 0,
@@ -227,6 +229,13 @@ function PartnerFormDialogContent({
                 rows={3}
               />
             </div>
+
+            <CountryMultiSelect
+              values={form.country_ids}
+              selected={initial?.countries}
+              onChange={(values) => handleField("country_ids", values)}
+              helpText="Đối tác sẽ hiện trong hồ sơ của các quốc gia được chọn."
+            />
 
             <div className="space-y-3">
               <div>

@@ -9,6 +9,7 @@ import type { PostStatus } from './postStatus';
 import type { PostLanguage } from './postLanguage';
 import type { PostContentStructure } from './postContentStructure';
 import type { PostEventDates } from './postEventDates';
+import type { MarketRef } from './marketRef';
 import type { PostPageConfigsItem } from './postPageConfigsItem';
 
 export interface Post {
@@ -39,6 +40,8 @@ export interface Post {
   participation_fee?: string;
   content_structure?: PostContentStructure;
   event_dates?: PostEventDates;
+  countries?: MarketRef[];
+  sectors?: MarketRef[];
   page_configs?: PostPageConfigsItem[];
   check?: boolean;
 }

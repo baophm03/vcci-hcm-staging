@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { Suspense, use, useState } from "react";
 import {
   Facebook,
   Linkedin,
@@ -17,6 +17,7 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { postApiV10NewsletterSubscription } from "@/api/vcci-news/endpoints/newsletter-subscription";
 import { ZaloIcon, TiktokIcon } from "@/components/ui/icons";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { SocialLinkData } from "./header";
 import { footerBranches } from "./footer-branches";
 
@@ -73,7 +74,39 @@ const quickLinks = [
 const isValidEmail = (value: string) =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
-function Footer({ socials }: { socials: SocialLinkData[] }) {
+function SocialLinks({ socials }: { socials: Promise<SocialLinkData[]> }) {
+  const active = use(socials)
+    .map((item): SocialItem | null => {
+      const icon = getSocialIcon(item.iconKey);
+      return icon ? { key: item.key, url: item.url, icon } : null;
+    })
+    .filter((item): item is SocialItem => item !== null);
+  const socialLinks = active.length ? active : fallbackSocials;
+
+  return (
+    <>
+      {socialLinks.map((item) => (
+        <a
+          key={item.key}
+          href={item.url}
+          target="_blank"
+          rel="noreferrer"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2a4ec4] text-white transition-colors hover:bg-[#3b60da]"
+        >
+          {item.icon}
+        </a>
+      ))}
+    </>
+  );
+}
+
+function SocialLinksSkeleton() {
+  return Array.from({ length: 4 }, (_, index) => (
+    <Skeleton key={index} className="h-11 w-11 rounded-full bg-white/15" />
+  ));
+}
+
+function Footer({ socials }: { socials: Promise<SocialLinkData[]> }) {
   const t = useTranslations("Footer");
   const [email, setEmail] = useState("");
   const [accepted, setAccepted] = useState(false);
@@ -83,17 +116,6 @@ function Footer({ socials }: { socials: SocialLinkData[] }) {
   const [messageType, setMessageType] = useState<"success" | "error">("success");
   const [submitting, setSubmitting] = useState(false);
 
-
-  const socialLinks = (() => {
-    const active = socials
-      .map((item) => {
-        const icon = getSocialIcon(item.iconKey);
-        return icon ? ({ key: item.key, url: item.url, icon } as SocialItem) : null;
-      })
-      .filter((item): item is SocialItem => item !== null);
-
-    return active.length ? active : fallbackSocials;
-  })();
 
   const handleSubmit = async () => {
     const trimmedEmail = email.trim();
@@ -317,17 +339,9 @@ function Footer({ socials }: { socials: SocialLinkData[] }) {
             <div className="mt-2.5 h-[4px] w-[48px] rounded-full bg-[#f7b500]" />
 
             <div className="mt-5 flex flex-wrap gap-3">
-              {socialLinks.map((item) => (
-                <a
-                  key={item.key}
-                  href={item.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2a4ec4] text-white transition-colors hover:bg-[#3b60da]"
-                >
-                  {item.icon}
-                </a>
-              ))}
+              <Suspense fallback={<SocialLinksSkeleton />}>
+                <SocialLinks socials={socials} />
+              </Suspense>
             </div>
 
             <div className="mt-5 space-y-2 text-[14px] text-[#c7d8ff]">

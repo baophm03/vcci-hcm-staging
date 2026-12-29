@@ -33,4 +33,5 @@ export interface PartnerUpdate {
   is_active?: boolean | null;
   /** @nullable */
   sort_order?: number | null;
+  country_ids?: string[];
 }

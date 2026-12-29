@@ -16,6 +16,7 @@ export interface PartnerFormValues {
   logo_url: string;
   banner_id: string | null;
   banner_url: string;
+  country_ids: string[];
   is_featured: boolean;
   is_active: boolean;
   sort_order: number;
@@ -34,6 +35,7 @@ export const EMPTY_PARTNER_FORM: PartnerFormValues = {
   logo_url: "",
   banner_id: null,
   banner_url: "",
+  country_ids: [],
   is_featured: true,
   is_active: true,
   sort_order: 0,

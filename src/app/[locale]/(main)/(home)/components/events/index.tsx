@@ -162,6 +162,7 @@ function EventSectionSkeleton({ section }: { section: EventSectionConfig }) {
             <div className="aspect-[3/2] animate-pulse bg-[#d7e3f9]" />
             <div className="space-y-2 p-3 pt-2.5">
               <div className="h-5 w-5/6 animate-pulse rounded bg-[#e7eefb]" />
+              <div className="h-7 w-28 animate-pulse rounded-full bg-[#e7eefb]" />
             </div>
           </div>
         ))}
@@ -212,7 +213,7 @@ async function EventSection({ section }: { section: EventSectionConfig }) {
               href={item.path}
               className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl bg-white text-[#20408f]"
             >
-              <div className="relative aspect-[3/2] overflow-hidden">
+              <div className="aspect-[3/2] overflow-hidden">
                 <Image
                   src={item.thumbnail.url}
                   alt={item.thumbnail.alt}
@@ -220,18 +221,20 @@ async function EventSection({ section }: { section: EventSectionConfig }) {
                   height={480}
                   className="h-full w-full object-cover"
                 />
-                <time
-                  dateTime={item.startedAt}
-                  className={`absolute left-3 top-3 inline-flex rounded-full px-3 py-1 text-[13px] font-bold ${theme.date}`}
-                >
-                  {item.dateLabel}
-                </time>
               </div>
 
               <div className="flex flex-1 flex-col p-3 pt-2.5">
                 <h3 className="text-[13px] font-bold uppercase leading-[1.28] text-[#22459b] line-clamp-2 transition-colors duration-200 group-hover:text-[#f7b500] md:text-[14px]">
                   {item.title}
                 </h3>
+                <div className="mt-auto flex pt-2.5">
+                  <time
+                    dateTime={item.startedAt}
+                    className={`rounded-full px-3 py-1 text-[13px] font-bold ${theme.date}`}
+                  >
+                    {item.dateLabel}
+                  </time>
+                </div>
               </div>
             </Link>
           ))}

@@ -1,11 +1,12 @@
 import { cache } from "react";
+import { getApiV10CountrySlugSlug } from "@/api/vcci-news/endpoints/country";
 import { getApiV10PageConfig, getApiV10PageConfigResolveAlias } from "@/api/vcci-news/endpoints/page-config";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 import { localizedName, pickLocalized, postLanguageFilter } from "@/lib/i18n/localize";
 import { resolveLegacyPostSlug } from "@/lib/legacy-post";
 import { loadHeaderConfigRows } from "@/lib/server/cms";
-import { normalizePath, toPagePath } from "@/lib/utils/route-path";
+import { normalizePath, toCountrySlug, toPagePath } from "@/lib/utils/route-path";
 import { getDesignedPage } from "../designed-pages";
 import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "./types";
 
@@ -55,9 +56,21 @@ const fetchNewsPostBySlug = async (slug: string) => {
   return (response?.responseData?.rows?.[0] ?? null) as unknown as DynamicPostItem | null;
 };
 
+const fetchCountry = async (slug: string) => {
+  const response = await getApiV10CountrySlugSlug(encodeURIComponent(slug)).catch(() => null);
+  return response?.responseData ?? null;
+};
+
 export const resolveRoute = cache(async (accessPath: string, locale: string) => {
   const pagePath = toPagePath(accessPath);
   if (!pagePath) return { kind: "notFound" as const };
+
+  // Hồ sơ quốc gia; không có nước này thì chạy tiếp luồng dưới vì URL cũ có thể trùng dạng
+  const countrySlug = toCountrySlug(accessPath);
+  if (countrySlug) {
+    const [country, countryHeaderItems] = await Promise.all([fetchCountry(countrySlug), fetchHeaderItems()]);
+    if (country) return { kind: "country" as const, country, headerItems: countryHeaderItems };
+  }
 
   const [post, currentPageConfig, rawHeaderItems] = await Promise.all([
     fetchNewsPostBySlug(pagePath.slice(1)),
