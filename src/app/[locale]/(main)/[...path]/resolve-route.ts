@@ -7,8 +7,8 @@ import { localizedName, pickLocalized, postLanguageFilter } from "@/lib/i18n/loc
 import { resolveLegacyPostSlug } from "@/lib/legacy-post";
 import { loadHeaderConfigRows } from "@/lib/server/cms";
 import { normalizePath, toCountrySlug, toPagePath } from "@/lib/utils/route-path";
-import { getDesignedPage } from "../designed-pages";
-import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "./types";
+import { getDesignedPage } from "./designed-pages";
+import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "@/api/vcci-news/types/route";
 
 const VISIBLE_POST_FILTERS = "is_hidden==false,is_active==true";
 
@@ -21,7 +21,7 @@ const fetchPageConfig = async (pagePath: string) => {
   return (response?.responseData?.rows?.[0] ?? null) as DynamicPageConfigRouteItem | null;
 };
 
-/** Trang đã bỏ/đổi (bảng page_aliases ở BE): lấy trang thay thế, hiển thị ngay tại URL cũ */
+
 const fetchReplacementPage = async (pagePath: string) => {
   const response = await getApiV10PageConfigResolveAlias({ path: pagePath }).catch(() => null);
   const path = response?.responseData?.path;
@@ -65,38 +65,35 @@ export const resolveRoute = cache(async (accessPath: string, locale: string) => 
   const pagePath = toPagePath(accessPath);
   if (!pagePath) return { kind: "notFound" as const };
 
-  // Hồ sơ quốc gia; không có nước này thì chạy tiếp luồng dưới vì URL cũ có thể trùng dạng
+
   const countrySlug = toCountrySlug(accessPath);
   if (countrySlug) {
     const [country, countryHeaderItems] = await Promise.all([fetchCountry(countrySlug), fetchHeaderItems()]);
     if (country) return { kind: "country" as const, country, headerItems: countryHeaderItems };
   }
 
-  const [post, currentPageConfig, rawHeaderItems] = await Promise.all([
-    fetchNewsPostBySlug(pagePath.slice(1)),
-    fetchPageConfig(pagePath),
-    fetchHeaderItems(),
-  ]);
-
-  const rawPageConfig = currentPageConfig ?? (post ? null : await fetchReplacementPage(pagePath));
-  const currentPagePath = rawPageConfig?.path ?? pagePath;
+  const [post, rawHeaderItems] = await Promise.all([fetchNewsPostBySlug(pagePath.slice(1)), fetchHeaderItems()]);
 
   const headerItems = rawHeaderItems.map((item) => ({ ...item, name: localizedName(item, locale) || item.name }));
-  const headerItem =
+  const findHeaderItem = (currentPath: string) =>
     headerItems.find((item) => normalizePath(item.url) === accessPath) ??
-    headerItems.find((item) => toPagePath(item.url) === currentPagePath) ??
+    headerItems.find((item) => toPagePath(item.url) === currentPath) ??
     null;
 
-  if (post) return { kind: "detail" as const, post, headerItem };
+  if (post) return { kind: "detail" as const, post, headerItem: findHeaderItem(pagePath) };
+
+  const currentPageConfig = await fetchPageConfig(pagePath);
+  const rawPageConfig = currentPageConfig ?? (await fetchReplacementPage(pagePath));
 
   if (!rawPageConfig) {
-    // URL WordPress cũ: hiển thị bài ngay tại URL đó, không redirect
     const legacySlug = await resolveLegacyPostSlug(accessPath);
     const legacyPost = legacySlug ? await fetchNewsPostBySlug(legacySlug) : null;
     return legacyPost
-      ? { kind: "detail" as const, post: legacyPost, headerItem }
+      ? { kind: "detail" as const, post: legacyPost, headerItem: findHeaderItem(pagePath) }
       : { kind: "notFound" as const };
   }
+
+  const headerItem = findHeaderItem(rawPageConfig.path);
 
   const pageConfig: DynamicPageConfigRouteItem = {
     ...rawPageConfig,
@@ -107,17 +104,13 @@ export const resolveRoute = cache(async (accessPath: string, locale: string) => 
 
   switch (pageConfig.type) {
     case "designed": {
-      const designedPage = getDesignedPage(currentPagePath);
+      const designedPage = getDesignedPage(rawPageConfig.path);
       if (!designedPage) return { kind: "notFound" as const };
       const pagePost = await fetchFirstPagePost(pageConfig.id, locale);
       return { kind: "designed" as const, designedPage, pageConfig, post: pagePost, headerItem, headerItems };
     }
-    case "information": {
-      const pagePost = await fetchFirstPagePost(pageConfig.id, locale);
-      return { kind: "information" as const, pageConfig, post: pagePost, headerItem, headerItems };
-    }
-    case "news":
-      return { kind: "news" as const, pageConfig, headerItem, headerItems };
+    case "custom":
+      return { kind: "custom" as const, pageConfig, headerItem, headerItems };
     default:
       return { kind: "notFound" as const };
   }

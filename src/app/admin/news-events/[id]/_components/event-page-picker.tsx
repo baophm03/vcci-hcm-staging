@@ -5,10 +5,9 @@ import { toast } from "sonner";
 import type { PageConfig } from "@/api/vcci-news/models/pageConfig";
 import { MultiSelectField } from "@/components/admin/multi-select-field";
 
-/** Một bài chỉ thuộc 1 trong các trang này: chọn trang này thì bỏ trang kia (backend cũng kiểm tra) */
 const EXCLUSIVE_PATHS = ["/su-kien", "/dao-tao"];
 
-export function PageConfigMultiPicker({
+export function EventPagePicker({
   values,
   options,
   isLoading,

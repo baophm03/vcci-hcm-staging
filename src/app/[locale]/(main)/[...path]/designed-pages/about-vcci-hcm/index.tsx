@@ -9,13 +9,11 @@ import HeaderSubMenu from "@/components/base/header-sub-menu";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 import Image from "next/image";
 import links from "@/links";
-import {
-  buildHeaderSubMenu,
-  stripHtml,
-} from "../../templates/helpers";
+import { stripHtml } from "@/lib/utils/dynamic-post";
+import { buildHeaderSubMenu } from "@/lib/utils/header-menu";
 import { postPath } from "@/lib/utils/route-path";
 import PostContent from "@/components/shared/post-content";
-import type { HeaderConfigRouteItem } from "../../templates/types";
+import type { HeaderConfigRouteItem } from "@/api/vcci-news/types/route";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 import { BlocksSkeleton } from "@/components/shared/skeletons";
 

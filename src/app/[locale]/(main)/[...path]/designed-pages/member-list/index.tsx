@@ -6,8 +6,8 @@ import { getApiV10Member } from "@/api/vcci-news/endpoints/member";
 import links from "@/links";
 import { Building2 } from "lucide-react";
 import { readPageParam } from "@/lib/utils/search-params";
-import { buildHeaderSubMenu } from "../../templates/helpers";
-import type { HeaderConfigRouteItem } from "../../templates/types";
+import { buildHeaderSubMenu } from "@/lib/utils/header-menu";
+import type { HeaderConfigRouteItem } from "@/api/vcci-news/types/route";
 import { MemberGridSkeleton } from "@/components/shared/skeletons";
 
 type MemberListProps = {

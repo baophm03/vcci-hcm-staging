@@ -13,6 +13,4 @@ export type PostPageConfigsItemType = typeof PostPageConfigsItemType[keyof typeo
 export const PostPageConfigsItemType = {
   designed: 'designed',
   custom: 'custom',
-  information: 'information',
-  news: 'news',
 } as const;

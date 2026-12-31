@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { PageConfigType } from './pageConfigType';
+import type { PageConfigContentType } from './pageConfigContentType';
 
 export interface PageConfig {
   id: string;
@@ -14,6 +15,7 @@ export interface PageConfig {
   name_en?: string | null;
   path: string;
   type: PageConfigType;
+  content_type: PageConfigContentType;
   /** @nullable */
   description?: string | null;
   /** @nullable */

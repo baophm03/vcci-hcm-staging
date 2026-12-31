@@ -16,6 +16,4 @@ export type PageConfigCreateType = typeof PageConfigCreateType[keyof typeof Page
 export const PageConfigCreateType = {
   designed: 'designed',
   custom: 'custom',
-  information: 'information',
-  news: 'news',
 } as const;

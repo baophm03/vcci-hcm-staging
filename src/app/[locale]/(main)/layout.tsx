@@ -44,7 +44,6 @@ const loadSocials = async (): Promise<SocialLinkData[]> => {
 
 export default async function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
-  // Không await: Header / Footer tự chờ từng phần trong Suspense, nội dung trang không bị chặn
   const socials = loadSocials();
 
   return (

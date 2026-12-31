@@ -1,8 +1,8 @@
 import Image from "next/image";
 import HeaderSubMenu from "@/components/base/header-sub-menu";
 import { footerBranches } from "@/components/layout/main/footer-branches";
-import { buildHeaderSubMenu } from "../../templates/helpers";
-import type { HeaderConfigRouteItem } from "../../templates/types";
+import { buildHeaderSubMenu } from "@/lib/utils/header-menu";
+import type { HeaderConfigRouteItem } from "@/api/vcci-news/types/route";
 
 type ContactUsProps = {
   title: string;

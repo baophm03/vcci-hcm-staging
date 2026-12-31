@@ -63,24 +63,26 @@ import {
 } from "@/lib/utils/admin-news";
 import { toCmsSlug } from "@/lib/utils/cms-slug";
 import { toIsoWithLocalOffset } from "@/lib/utils/datetime";
-import { usePageConfigOptions } from "../../page-config/_components/use-page-config-options";
 import {
   POST_LANGUAGE_OPTIONS,
 } from "./_components/constants";
 import { DateTimePicker } from "@/components/shared/date-time-picker";
-import { EventInfoSection } from "./_components/event-info-section";
 import { DraftRestoreDialog } from "./_components/draft-restore-dialog";
 import { PostPreviewDialog } from "./_components/post-preview-dialog";
-import { PageConfigMultiPicker } from "./_components/page-config-multi-picker";
+import { hasEventPage, usePostPageOptions } from "./_components/use-post-page-options";
 import { NewsFormLoadingState } from "./_components/news-form-loading-state";
 import { isUuid, toImageRef } from "./_components/utils";
 import useNewsDraftStore, { type NewsDraftData } from "@/store/useNewsDraftStore";
+
+const NO_PAGE_IDS: string[] = [];
+const POST_FORM_PATH = "/admin/news";
+const EVENT_POST_FORM_PATH = "/admin/news-events";
 
 export default function AdminNewsDetailPage() {
   const params = useParams();
   const searchParams = useSearchParams();
   const newsId = String(params.id ?? "");
-  const returnPath = searchParams.get("returnTo") || "/admin/news";
+  const returnPath = searchParams.get("returnTo") || POST_FORM_PATH;
 
   const router = useRouter();
   const isCreate = !newsId || newsId === "new";
@@ -95,7 +97,11 @@ export default function AdminNewsDetailPage() {
   const [postTagNames, setPostTagNames] = useState<string[]>([]);
 
   // Orval hooks
-  const { options: pageConfigOptions, isLoading: isLoadingPageConfigs } = usePageConfigOptions();
+  const {
+    options: pageConfigOptions,
+    allPages,
+    isLoading: isLoadingPageConfigs,
+  } = usePostPageOptions("news", form?.page_config_ids ?? NO_PAGE_IDS);
   const presetPageConfigId = searchParams.get("pageConfigId")?.trim() ?? "";
   const presetCountryId = searchParams.get("countryId")?.trim() ?? "";
   const { data: tagsResponse, isLoading: isLoadingAllTags } = useGetApiV10Tag({
@@ -126,6 +132,16 @@ export default function AdminNewsDetailPage() {
   const { mutateAsync: submitForReview, isPending: isSubmittingForReview } = usePostApiV10PostIdSubmit();
   const { mutateAsync: deletePostTag } = useDeleteApiV10PostTagPostId();
   const { mutateAsync: bulkAddPostTags } = usePostApiV10PostTagPostIdBulk();
+
+  const linkedPost = (postDetailQuery.data as { responseData?: Post } | undefined)?.responseData;
+  const originalPageIds = useMemo(() => (linkedPost?.page_configs ?? []).map((page) => page.id ?? ""), [linkedPost]);
+  const isEventPost = !linkedPost || isLoadingPageConfigs ? null : hasEventPage(originalPageIds, allPages);
+  const searchQueryString = searchParams.toString();
+
+  useEffect(() => {
+    if (isEventPost !== true) return;
+    router.replace(`${EVENT_POST_FORM_PATH}/${newsId}${searchQueryString ? `?${searchQueryString}` : ""}`);
+  }, [isEventPost, newsId, router, searchQueryString]);
 
   // Draft auto-save (create mode only)
   const draftHasHydrated = useNewsDraftStore((s) => s._hasHydrated);
@@ -288,14 +304,6 @@ export default function AdminNewsDetailPage() {
     });
   };
 
-  const selectedPagePaths = useMemo(
-    () =>
-      pageConfigOptions
-        .filter((option) => form?.page_config_ids.includes(option.id))
-        .map((option) => option.path),
-    [form?.page_config_ids, pageConfigOptions],
-  );
-
   const handlePageConfigsChange = (values: string[]) => {
     handleField("page_config_ids", values);
   };
@@ -345,12 +353,6 @@ export default function AdminNewsDetailPage() {
         is_active: !form.is_hidden,
         published_at: toIsoWithLocalOffset(form.published_at),
         expired_at: toIsoWithLocalOffset(form.expired_at),
-        started_at: toIsoWithLocalOffset(form.started_at),
-        ended_at: toIsoWithLocalOffset(form.ended_at),
-        registration_deadline: toIsoWithLocalOffset(form.registration_deadline),
-        location: form.location.trim() || null,
-        participation_fee: form.participation_fee.trim() || null,
-        event_dates: (form.event_dates ?? []).length > 0 ? form.event_dates : null,
         release_mode: form.published_at ? "SCHEDULED" : "NOW",
         content_structure: {
           post_content: form.post_content.map((section, index) => ({
@@ -400,8 +402,6 @@ export default function AdminNewsDetailPage() {
     }
   };
 
-  const linkedPost = (postDetailQuery.data as { responseData?: Post } | undefined)?.responseData;
-
   if (isLoadingInitialData) {
     return <NewsFormLoadingState />;
   }
@@ -421,6 +421,10 @@ export default function AdminNewsDetailPage() {
         </Button>
       </div>
     );
+  }
+
+  if (!isCreate && isEventPost !== false) {
+    return <NewsFormLoadingState />;
   }
 
   if (!form) {
@@ -482,11 +486,18 @@ export default function AdminNewsDetailPage() {
               description="Chọn trang mà bài viết sẽ xuất hiện và tag để người đọc tìm kiếm."
             >
               <div className="space-y-5">
-                <PageConfigMultiPicker
-                  values={form.page_config_ids}
-                  onChange={handlePageConfigsChange}
-                  options={pageConfigOptions}
+                <MultiSelectField
+                  label="Trang hiển thị"
+                  required
                   isLoading={isLoadingPageConfigs}
+                  values={form.page_config_ids}
+                  options={pageConfigOptions.map((option) => ({ value: option.id, label: option.name, hint: option.path }))}
+                  onChange={handlePageConfigsChange}
+                  primaryLabel="trang chính"
+                  helpText="★ là trang chính, dùng cho breadcrumb và nhãn bài viết. Bấm vào trang khác để đổi."
+                  addLabel="Thêm trang"
+                  searchPlaceholder="Tìm theo tên hoặc đường dẫn trang"
+                  emptyText="Chưa có trang nào."
                 />
 
                 {form.type === "tintuc" ? (
@@ -523,12 +534,6 @@ export default function AdminNewsDetailPage() {
                 </div>
               </FormSection>
             ) : null}
-
-            <EventInfoSection
-              form={form}
-              pagePaths={selectedPagePaths}
-              onFieldChange={handleField}
-            />
 
             <FormSection title="Thông tin cơ bản">
               <div className="space-y-4">

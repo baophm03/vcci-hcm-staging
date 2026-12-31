@@ -8,11 +8,7 @@ import Image from "next/image";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
 import { LinkPagination } from "@/components/base/link-pagination";
 import SidebarAdvertisements from "@/components/shared/sidebar-advertisements";
-import {
-  getDynamicPostExcerpt,
-  getDynamicPostSeoImage,
-  mapPost,
-} from "../[...path]/templates/helpers";
+import { getDynamicPostExcerpt, getDynamicPostSeoImage, mapPost } from "@/lib/utils/dynamic-post";
 import { postPath } from "@/lib/utils/route-path";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 import SidebarSearchForm from "@/components/shared/sidebar-search-form";

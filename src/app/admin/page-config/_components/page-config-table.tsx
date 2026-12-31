@@ -7,15 +7,26 @@ import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminTableLayout } from "@/components/admin/admin-table-layout";
 import { Badge } from "@/components/ui/badge";
 
-import { PAGE_CONFIG_TYPE_LABELS, PAGE_SIZE, type PageConfig, type PageConfigType } from "./types";
+import {
+  PAGE_CONFIG_CONTENT_TYPE_LABELS,
+  PAGE_CONFIG_TYPE_LABELS,
+  PAGE_SIZE,
+  type PageConfig,
+  type PageConfigContentType,
+  type PageConfigType,
+} from "./types";
 
 type PageConfigBadgeVariant = "secondary" | "neutral" | "warning" | "success";
 
 const TYPE_BADGE_VARIANT: Record<PageConfigType, PageConfigBadgeVariant> = {
   designed: "secondary",
   custom: "neutral",
-  information: "warning",
-  news: "success",
+};
+
+const CONTENT_TYPE_BADGE_VARIANT: Record<PageConfigContentType, PageConfigBadgeVariant> = {
+  news: "secondary",
+  event: "warning",
+  other: "neutral",
 };
 
 interface PageConfigTableProps {
@@ -85,12 +96,23 @@ export function PageConfigTable({
           },
           {
             key: "type",
-            header: "Loại trang",
+            header: "Loại thiết kế",
             headerClassName: "w-[180px]",
             align: "center",
             cell: (item) => (
               <Badge variant={TYPE_BADGE_VARIANT[item.type] ?? "secondary"}>
                 {PAGE_CONFIG_TYPE_LABELS[item.type] ?? item.type}
+              </Badge>
+            ),
+          },
+          {
+            key: "content_type",
+            header: "Thể loại nội dung",
+            headerClassName: "w-[170px]",
+            align: "center",
+            cell: (item) => (
+              <Badge variant={CONTENT_TYPE_BADGE_VARIANT[item.content_type] ?? "neutral"}>
+                {PAGE_CONFIG_CONTENT_TYPE_LABELS[item.content_type] ?? item.content_type}
               </Badge>
             ),
           },

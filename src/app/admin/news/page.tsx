@@ -46,6 +46,7 @@ import { formatDateTime, useDebouncedValue } from "./_components/utils";
 
 const POST_QUERY_KEY = "/api/v1.0/post";
 const POST_STATS_QUERY_KEY = "/api/v1.0/post/stats";
+const NEWS_CONTENT_FILTER = "page_config.content_type!=event";
 
 export default function AdminNewsPage() {
   const router = useRouter();
@@ -107,7 +108,7 @@ export default function AdminNewsPage() {
   );
 
   const baseFilterParts = useMemo(() => {
-    const filters: string[] = [];
+    const filters: string[] = [NEWS_CONTENT_FILTER];
     const keyword = debouncedSearch.trim();
 
     if (keyword) {
@@ -144,7 +145,7 @@ export default function AdminNewsPage() {
     filters: apiFilters?.trim() || undefined,
   });
 
-  const { options: pageConfigOptions } = usePageConfigOptions();
+  const { options: pageConfigOptions } = usePageConfigOptions("news");
 
   // Fetch stats via orval hook
   const statsQuery = useGetApiV10PostStats(

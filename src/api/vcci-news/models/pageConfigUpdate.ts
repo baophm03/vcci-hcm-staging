@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { PageConfigUpdateType } from './pageConfigUpdateType';
+import type { PageConfigUpdateContentType } from './pageConfigUpdateContentType';
 
 export interface PageConfigUpdate {
   /** @nullable */
@@ -16,6 +17,8 @@ export interface PageConfigUpdate {
   path?: string | null;
   /** @nullable */
   type?: PageConfigUpdateType;
+  /** @nullable */
+  content_type?: PageConfigUpdateContentType;
   /** @nullable */
   description?: string | null;
   /** @nullable */

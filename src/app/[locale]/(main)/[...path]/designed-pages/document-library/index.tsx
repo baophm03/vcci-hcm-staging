@@ -8,14 +8,11 @@ import SidebarAdvertisements from "@/components/shared/sidebar-advertisements";
 import SidebarSearchForm from "@/components/shared/sidebar-search-form";
 import HeaderSubMenu from "@/components/base/header-sub-menu";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
-import {
-  buildHeaderSubMenu,
-  resolveDynamicPostImage,
-  mapPost,
-} from "../../templates/helpers";
+import { resolveDynamicPostImage, mapPost } from "@/lib/utils/dynamic-post";
+import { buildHeaderSubMenu } from "@/lib/utils/header-menu";
 import { postPath, toPagePath } from "@/lib/utils/route-path";
 import { readPageParam, readSearchParam } from "@/lib/utils/search-params";
-import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "../../templates/types";
+import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "@/api/vcci-news/types/route";
 import { DocumentGridSkeleton } from "@/components/shared/skeletons";
 
 type DocumentLibraryProps = {

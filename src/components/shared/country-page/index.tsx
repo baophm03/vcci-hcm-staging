@@ -16,7 +16,7 @@ import { fetchMarketPosts } from "@/lib/server/market";
 import { MARKET_PROFILE_PATH } from "@/lib/utils/route-path";
 import { readPageParam } from "@/lib/utils/search-params";
 import links from "@/links";
-import type { HeaderConfigRouteItem } from "../types";
+import type { HeaderConfigRouteItem } from "@/api/vcci-news/types/route";
 import { MarketPostListSkeleton } from "@/components/shared/skeletons";
 
 type CountryPageProps = {

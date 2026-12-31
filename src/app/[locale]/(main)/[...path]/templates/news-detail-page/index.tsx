@@ -2,8 +2,8 @@ import { localizedName } from "@/lib/i18n/localize";
 import { useLocale } from "next-intl";
 import SidebarAdvertisements from "@/components/shared/sidebar-advertisements";
 import { PostDetailContent } from "@/components/shared/post-detail";
-import { findDisplayPageForPost } from "../helpers";
-import type { HeaderConfigRouteItem } from "../types";
+import { findDisplayPageForPost } from "@/lib/utils/dynamic-post";
+import type { HeaderConfigRouteItem } from "@/api/vcci-news/types/route";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 
 type NewsDetailPageProps = {

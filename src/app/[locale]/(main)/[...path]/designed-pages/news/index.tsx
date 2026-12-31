@@ -9,16 +9,12 @@ import FallbackImage from "@/components/shared/fallback-image";
 import SidebarAdvertisements from "@/components/shared/sidebar-advertisements";
 import SidebarSearchForm from "@/components/shared/sidebar-search-form";
 import { Button } from "@/components/ui/button";
-import {
-  getDynamicPostSeoImage,
-  stripHtml,
-} from "../[...path]/templates/helpers";
+import { getDynamicPostSeoImage, stripHtml } from "@/lib/utils/dynamic-post";
 import { postPath } from "@/lib/utils/route-path";
 import { readPageParam, readSearchParam } from "@/lib/utils/search-params";
 import { PostListSkeleton } from "@/components/shared/skeletons";
 
 const PAGE_SIZE = 10;
-const PATHNAME = "/news";
 
 const CURRENT_YEAR = new Date().getFullYear();
 const START_YEAR = 2009;
@@ -48,15 +44,12 @@ const yearChipClass = (active: boolean) =>
   }`;
 
 type NewsListingProps = {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  pathname: string;
+  searchParams: Record<string, string | string[] | undefined>;
 };
 
-export default async function NewsListing({ searchParams: searchParamsPromise }: NewsListingProps) {
-  const [searchParams, t, tc] = await Promise.all([
-    searchParamsPromise,
-    getTranslations("NewsListing"),
-    getTranslations("Common"),
-  ]);
+export default async function NewsListing({ pathname, searchParams }: NewsListingProps) {
+  const [t, tc] = await Promise.all([getTranslations("NewsListing"), getTranslations("Common")]);
 
   const yearParam = Number(readSearchParam(searchParams.year));
   const year = YEAR_OPTIONS.includes(yearParam) ? yearParam : null;
@@ -64,7 +57,7 @@ export default async function NewsListing({ searchParams: searchParamsPromise }:
   const page = readPageParam(searchParams.page);
 
   const yearHref = (value: number | null) => ({
-    pathname: PATHNAME,
+    pathname,
     query: {
       ...(keyword ? { q: keyword } : {}),
       ...(value ? { year: String(value) } : {}),
@@ -84,13 +77,13 @@ export default async function NewsListing({ searchParams: searchParamsPromise }:
         <div className="flex flex-col gap-10 xl:flex-row xl:gap-14">
           <main className="order-2 min-w-0 xl:order-1 xl:flex-1">
             <Suspense key={`${keyword}|${year}|${page}`} fallback={<PostListSkeleton count={PAGE_SIZE} />}>
-              <PostList keyword={keyword} year={year} page={page} />
+              <PostList pathname={pathname} keyword={keyword} year={year} page={page} />
             </Suspense>
           </main>
 
           <aside className="contents xl:order-2 xl:block xl:w-[320px] xl:space-y-5">
             <SidebarSearchForm
-              pathname={PATHNAME}
+              pathname={pathname}
               defaultValue={keyword}
               keepParams={{ year: year ? String(year) : undefined }}
               title={t("search")}
@@ -148,7 +141,17 @@ export default async function NewsListing({ searchParams: searchParamsPromise }:
   );
 }
 
-async function PostList({ keyword, year, page }: { keyword: string; year: number | null; page: number }) {
+async function PostList({
+  pathname,
+  keyword,
+  year,
+  page,
+}: {
+  pathname: string;
+  keyword: string;
+  year: number | null;
+  page: number;
+}) {
   const [t, locale] = await Promise.all([getTranslations("NewsListing"), getLocale()]);
 
   const filterParts = ["is_hidden==false", "is_active==true", "type==news", postLanguageFilter(locale)];
@@ -244,7 +247,7 @@ async function PostList({ keyword, year, page }: { keyword: string; year: number
         <LinkPagination
           page={currentPage}
           pageCount={totalPages}
-          pathname={PATHNAME}
+          pathname={pathname}
           query={{ q: keyword, year: year ? String(year) : undefined }}
         />
       </div>

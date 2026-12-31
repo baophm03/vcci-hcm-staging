@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { mapPost } from "@/app/[locale]/(main)/[...path]/templates/helpers";
+import { mapPost } from "@/lib/utils/dynamic-post";
 import type { PageConfig } from "@/api/vcci-news/models/pageConfig";
 import type { AdminNewsFormValues } from "@/api/vcci-news/types/post";
 import { PostDetailContent } from "@/components/shared/post-detail";

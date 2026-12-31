@@ -7,8 +7,6 @@ import { normalizePath, postPath } from "@/lib/utils/route-path";
 
 const SITE_URL = links.siteURL.replace(/\/+$/, "");
 
-const STATIC_ROUTE_PATHS = ["/news"];
-
 const POSTS_PER_SITEMAP = 2000;
 const POST_PAGE_SIZE = 100;
 const POST_PAGES_PER_SITEMAP = POSTS_PER_SITEMAP / POST_PAGE_SIZE;
@@ -101,15 +99,6 @@ const buildStaticSitemap = async (): Promise<MetadataRoute.Sitemap> => {
       priority: 1,
     },
   ];
-
-  for (const path of STATIC_ROUTE_PATHS) {
-    entries.push({
-      url: `${SITE_URL}${path}`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    });
-  }
 
   const pageConfigResponse = await getApiV10PageConfig({
     page: 1,

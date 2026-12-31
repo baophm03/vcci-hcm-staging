@@ -12,10 +12,11 @@ import { getPathname, Link } from "@/i18n/navigation";
 import { localizedName, postLanguageFilter } from "@/lib/i18n/localize";
 import { EVENT_PAGES, isEventPagePath } from "@/lib/utils/event-pages";
 import { readPageParam, readSearchParam } from "@/lib/utils/search-params";
-import EventCard, { type EventCardItem } from "../../templates/event-page/event-card";
-import { buildHeaderSubMenu, getDynamicPostSeoImage } from "../../templates/helpers";
-import { toVnDate } from "../../templates/news-page/event-listing";
-import type { DynamicPageConfigRouteItem, HeaderConfigRouteItem } from "../../templates/types";
+import EventCard, { type EventCardItem } from "@/components/shared/event-page/event-card";
+import { getDynamicPostSeoImage } from "@/lib/utils/dynamic-post";
+import { buildHeaderSubMenu } from "@/lib/utils/header-menu";
+import { toVnDate } from "@/components/shared/event-page/event-listing";
+import type { DynamicPageConfigRouteItem, HeaderConfigRouteItem } from "@/api/vcci-news/types/route";
 
 const PAGE_SIZE = 12;
 

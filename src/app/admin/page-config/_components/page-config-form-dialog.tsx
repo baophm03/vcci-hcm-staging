@@ -22,6 +22,8 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 
 import {
+  PAGE_CONFIG_CONTENT_TYPES,
+  PAGE_CONFIG_CONTENT_TYPE_LABELS,
   PAGE_CONFIG_TYPES,
   PAGE_CONFIG_TYPE_DESCRIPTIONS,
   PAGE_CONFIG_TYPE_LABELS,
@@ -108,7 +110,7 @@ export function PageConfigFormDialog({
             </div>
 
             <div>
-              <Label className="mb-1.5 block">Loại trang</Label>
+              <Label className="mb-1.5 block">Loại thiết kế</Label>
               <Select
                 value={formValues.type}
                 onValueChange={(value) => setField("type", value as PageConfigFormValues["type"])}
@@ -125,6 +127,31 @@ export function PageConfigFormDialog({
                 </SelectContent>
               </Select>
               <p className="mt-1 text-xs text-gray-500">{PAGE_CONFIG_TYPE_DESCRIPTIONS[formValues.type]}</p>
+            </div>
+
+            <div>
+              <Label className="mb-1.5 block">Thể loại nội dung</Label>
+              <Select
+                value={formValues.content_type}
+                onValueChange={(value) =>
+                  setField("content_type", value as PageConfigFormValues["content_type"])
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PAGE_CONFIG_CONTENT_TYPES.map((contentType) => (
+                    <SelectItem key={contentType} value={contentType}>
+                      {PAGE_CONFIG_CONTENT_TYPE_LABELS[contentType]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="mt-1 text-xs text-gray-500">
+                Dùng để lọc trang khi đăng bài viết: bài tin tức chỉ chọn được trang Tin tức, tick
+                &quot;Sự kiện&quot; thì chọn được trang Sự kiện.
+              </p>
             </div>
           </div>
 

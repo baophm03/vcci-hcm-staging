@@ -10,7 +10,7 @@ import { postPath } from "@/lib/utils/route-path";
 import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { toVnDate } from "../../../[...path]/templates/news-page/event-listing";
+import { toVnDate } from "@/components/shared/event-page/event-listing";
 
 const SU_KIEN_CATEGORY_ID = "b85f6710-bcbc-4c0b-8b3a-09fff0e5e51a";
 const DAO_TAO_CATEGORY_ID = "36df7021-9a74-43d6-9084-0d5ed347b7f4";

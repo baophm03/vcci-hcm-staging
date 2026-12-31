@@ -27,7 +27,11 @@ import {
   type AdminNewsItem,
 } from "@/api/vcci-news/types/post";
 import { mapPostRowToAdminNewsItem } from "@/lib/utils/admin-news";
-import { PAGE_CONFIG_TYPE_DESCRIPTIONS, PAGE_CONFIG_TYPE_LABELS } from "../_components/types";
+import {
+  PAGE_CONFIG_CONTENT_TYPE_LABELS,
+  PAGE_CONFIG_TYPE_DESCRIPTIONS,
+  PAGE_CONFIG_TYPE_LABELS,
+} from "../_components/types";
 import { PagePostsLoading } from "./_components/PagePostsLoading";
 import { PAGE_SIZE, formatDateTime } from "./_components/utils";
 
@@ -97,7 +101,8 @@ export default function PageConfigPostsPage() {
   );
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const createHref = `/admin/news/new?pageConfigId=${pageConfigId}`;
+  const postFormBasePath = pageConfig?.content_type === "event" ? "/admin/news-events" : "/admin/news";
+  const createHref = `${postFormBasePath}/new?pageConfigId=${pageConfigId}`;
 
   useEffect(() => {
     if (ready && !pageConfig) router.replace("/admin/page-config");
@@ -194,7 +199,8 @@ export default function PageConfigPostsPage() {
             Quản lý bài viết: {pageConfig.name}
           </h1>
           <p className="text-sm text-gray-700">
-            <span className="font-mono">{pageConfig.path}</span> · {PAGE_CONFIG_TYPE_LABELS[pageConfig.type]}
+            <span className="font-mono">{pageConfig.path}</span> ·{" "}
+            {PAGE_CONFIG_CONTENT_TYPE_LABELS[pageConfig.content_type]} · {PAGE_CONFIG_TYPE_LABELS[pageConfig.type]}
             {PAGE_CONFIG_TYPE_DESCRIPTIONS[pageConfig.type] ? ` — ${PAGE_CONFIG_TYPE_DESCRIPTIONS[pageConfig.type]}` : null}
           </p>
         </div>
@@ -293,7 +299,7 @@ export default function PageConfigPostsPage() {
                       kind: "edit",
                       label: "Chỉnh sửa bài viết",
                       onClick: () =>
-                        router.push(`/admin/news/${item.id}?returnTo=${encodeURIComponent(listPath)}`),
+                        router.push(`${postFormBasePath}/${item.id}?returnTo=${encodeURIComponent(listPath)}`),
                     },
                     {
                       kind: "delete",

@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import HeaderSubMenu from "@/components/base/header-sub-menu";
 import { getApiV10OrgChart } from "@/api/vcci-news/endpoints/org-chart";
-import { buildHeaderSubMenu } from "../../templates/helpers";
-import type { HeaderConfigRouteItem } from "../../templates/types";
+import { buildHeaderSubMenu } from "@/lib/utils/header-menu";
+import type { HeaderConfigRouteItem } from "@/api/vcci-news/types/route";
 import { OrgChartViewer } from "./_components/org-chart-viewer";
 import { BlocksSkeleton } from "@/components/shared/skeletons";
 

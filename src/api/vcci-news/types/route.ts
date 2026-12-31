@@ -13,14 +13,12 @@ export type HeaderSubMenuItem = {
   url: string;
 };
 
-export type DynamicPageConfigType = "designed" | "information" | "news";
-
 export type DynamicPageConfigRouteItem = {
   id: string;
   name: string;
   name_en?: string | null;
   path: string;
-  type: DynamicPageConfigType;
+  type: "designed" | "custom";
   description?: string | null;
   description_en?: string | null;
 };
