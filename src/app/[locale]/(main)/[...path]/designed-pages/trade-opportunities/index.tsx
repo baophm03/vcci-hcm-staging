@@ -8,7 +8,7 @@ import MarketTabs from "@/components/shared/market-tabs";
 import { localizedName } from "@/lib/i18n/localize";
 import { fetchMarketPosts } from "@/lib/server/market";
 import { readPageParam, readSearchParam } from "@/lib/utils/search-params";
-import type { HeaderConfigRouteItem } from "../../templates/types";
+import type { HeaderConfigRouteItem } from "@/api/vcci-news/types/route";
 import { OpportunityFilter } from "./_components/opportunity-filter";
 import { BlocksSkeleton, MarketPostListSkeleton } from "@/components/shared/skeletons";
 

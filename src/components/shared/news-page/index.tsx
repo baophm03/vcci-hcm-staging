@@ -8,15 +8,11 @@ import HeaderSubMenu from "@/components/base/header-sub-menu";
 import SidebarAdvertisements from "@/components/shared/sidebar-advertisements";
 import SidebarSearchForm from "@/components/shared/sidebar-search-form";
 import { getApiV10Post } from "@/api/vcci-news/endpoints/post";
-import {
-  buildHeaderSubMenu,
-  findDisplayPageForPost,
-  getDynamicPostExcerpt,
-  getDynamicPostSeoImage,
-} from "../helpers";
+import { findDisplayPageForPost, getDynamicPostExcerpt, getDynamicPostSeoImage } from "@/lib/utils/dynamic-post";
+import { buildHeaderSubMenu } from "@/lib/utils/header-menu";
 import { postPath } from "@/lib/utils/route-path";
 import { readPageParam, readSearchParam } from "@/lib/utils/search-params";
-import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "../types";
+import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "@/api/vcci-news/types/route";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 import { PostListSkeleton } from "@/components/shared/skeletons";
 

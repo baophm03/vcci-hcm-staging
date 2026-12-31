@@ -76,6 +76,7 @@ export const ADMIN_ROUTE_PERMISSIONS: Record<string, PermissionCheck[]> = {
   "/admin/header-config": [view("HEADER_CONFIGS")],
   "/admin/page-config": [view("PAGE_CONFIGS")],
   "/admin/news": [view("POSTS")],
+  "/admin/news-events": [view("POSTS")],
   "/admin/post-approval": [view("POST_APPROVALS")],
   "/admin/members": [view("MEMBERS")],
   "/admin/partners": [view("PARTNERS")],

@@ -13,7 +13,7 @@ import { fetchMarketPosts } from "@/lib/server/market";
 import { formatVnDate } from "@/lib/utils/datetime";
 import { MARKET_PROFILE_PATH, countryPath, postPath } from "@/lib/utils/route-path";
 import { readSearchParam } from "@/lib/utils/search-params";
-import type { HeaderConfigRouteItem } from "../../templates/types";
+import type { HeaderConfigRouteItem } from "@/api/vcci-news/types/route";
 import { BlocksSkeleton, MarketPostListSkeleton } from "@/components/shared/skeletons";
 import { PersistentSuspense } from "@/components/shared/persistent-suspense";
 

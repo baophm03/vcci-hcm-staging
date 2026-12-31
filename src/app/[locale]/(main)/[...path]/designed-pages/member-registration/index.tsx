@@ -1,7 +1,7 @@
 import links from "@/links";
 import HeaderSubMenu from "@/components/base/header-sub-menu";
-import { buildHeaderSubMenu } from "../../templates/helpers";
-import type { HeaderConfigRouteItem } from "../../templates/types";
+import { buildHeaderSubMenu } from "@/lib/utils/header-menu";
+import type { HeaderConfigRouteItem } from "@/api/vcci-news/types/route";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 
 const MEMBERSHIP_REQUIREMENTS = [

@@ -1,7 +1,7 @@
 export type DesignedPageMetadata = {
   title: string;
-  description: string;
-  /** Trang chưa công bố: vẫn mở được bằng đường dẫn nhưng noindex và không có trong sitemap. Bỏ cờ khi công bố. */
+  title_en?: string;
+  description?: string;
   unlisted?: boolean;
 };
 
@@ -53,6 +53,7 @@ export const DESIGNED_PAGE_METADATA = {
   },
   "/ve-vcci-hcm": {
     title: "Về VCCI-HCM",
+    title_en: "About VCCI-HCM",
     description:
       "Giới thiệu về Liên đoàn Thương mại và Công nghiệp Việt Nam - Chi nhánh khu vực TP.HCM: tầm nhìn, sứ mệnh, giá trị cốt lõi và lĩnh vực hoạt động.",
   },
@@ -133,6 +134,45 @@ export const DESIGNED_PAGE_METADATA = {
     title: "Sơ đồ tổ chức",
     description:
       "Sơ đồ tổ chức VCCI-HCM: cơ cấu Ban Giám đốc và các phòng chuyên môn trực thuộc của Chi nhánh khu vực TP.HCM.",
+  },
+  "/cac-phong-trung-tam": { title: "Các phòng, trung tâm, đơn vị trực thuộc", title_en: "Departments, centers and affiliated units" },
+  "/cau-hoi-thuong-gap": { title: "Câu hỏi thường gặp", title_en: "FAQ" },
+  "/chuc-nang-dai-dien-nguoi-su-dung-lao-dong": { title: "Chức năng Đại diện Người sử dụng lao động" },
+  "/chuc-nang-va-nhiem-vu": { title: "Chức năng, nhiệm vụ", title_en: "Functions and duties" },
+  "/dao-tao-theo-yeu-cau": { title: "Đào tạo theo yêu cầu doanh nghiệp", title_en: "Tailor-made training" },
+  "/doi-tac": { title: "Đối tác trong nước, quốc tế", title_en: "Domestic and international partners" },
+  "/he-sinh-thai-vcci-hcm": { title: "Hệ sinh thái VCCI-HCM", title_en: "VCCI-HCM ecosystem" },
+  "/ban-tin-thang": { title: "Bản tin tháng", title_en: "Monthly newsletter" },
+  "/bao-chi": { title: "Báo chí", title_en: "Press" },
+  "/binh-dang-gioi": { title: "Bình đẳng giới, phụ nữ lãnh đạo", title_en: "Gender equality and women leadership" },
+  "/chuoi-gia-tri-hoi-nhap": { title: "Chuỗi giá trị, hội nhập quốc tế", title_en: "Value chains and international integration" },
+  "/chuyen-doi-so": { title: "Chuyển đổi số", title_en: "Digital transformation" },
+  "/co-hoi-kinh-doanh": { title: "Cơ hội kinh doanh, kết nối", title_en: "Business opportunities and connections" },
+  "/doi-ngoai-tiep-doan": { title: "Đối ngoại, tiếp đoàn", title_en: "External relations and delegations" },
+  "/du-an": { title: "Tin chương trình, dự án", title_en: "Programs and projects" },
+  "/hoat-dong-doi-tac": { title: "Hoạt động đối tác", title_en: "Partner activities" },
+  "/khao-sat-doanh-nghiep": { title: "Khảo sát doanh nghiệp phía Nam", title_en: "Southern business surveys" },
+  "/kinh-te-cham-soc": { title: "Kinh tế chăm sóc", title_en: "Care economy" },
+  "/lay-y-kien-du-thao": { title: "Lấy ý kiến dự thảo", title_en: "Draft consultations" },
+  "/nang-suat-an-toan-lao-dong": { title: "Năng suất, an toàn lao động", title_en: "Productivity and occupational safety" },
+  "/phat-trien-ben-vung": { title: "Chuyển đổi xanh, ESG, phát triển bền vững", title_en: "Green transition, ESG and sustainability" },
+  "/phat-trien-ky-nang": { title: "Kỹ năng nghề, tiêu chuẩn nghề, hướng nghiệp", title_en: "Vocational skills, standards and career guidance" },
+  "/quy-dinh-tieu-chuan-quoc-te": { title: "Quy định, tiêu chuẩn quốc tế", title_en: "International regulations and standards" },
+  "/thong-tin-chinh-sach-va-phap-luat": { title: "Văn bản mới", title_en: "New regulations" },
+  "/tin-hoi-vien": { title: "Hỗ trợ truyền thông (tin hội viên)", title_en: "Member news" },
+  "/tin-vcci": { title: "Điểm tin hoạt động VCCI-HCM", title_en: "VCCI-HCM news" },
+  "/dao-tao": { title: "Khóa đào tạo", title_en: "Training courses" },
+  "/giao-thuong-doan-xuc-tien": { title: "Giao thương, đoàn xúc tiến", title_en: "Business matching and trade missions" },
+  "/hoi-thao-doi-thoai-chinh-sach": { title: "Hội thảo, đối thoại chính sách", title_en: "Seminars and policy dialogues" },
+  "/khoa-hoc-theo-chu-de": { title: "Khóa học theo chủ đề", title_en: "Courses by topic" },
+  "/su-kien": { title: "Lịch sự kiện theo tháng", title_en: "Monthly event calendar" },
+  "/su-kien-doi-tac": { title: "Sự kiện đối tác", title_en: "Partner events" },
+  "/tuyen-chon-chuyen-gia": { title: "Tuyển chọn chuyên gia đào tạo", title_en: "Trainer and expert recruitment" },
+  "/news": {
+    title: "Tin tức",
+    title_en: "News",
+    description:
+      "Tổng hợp toàn bộ tin tức của VCCI-HCM: tin VCCI, tin kinh tế, chuyên đề và các bài viết mới nhất.",
   },
 } satisfies Record<string, DesignedPageMetadata>;
 

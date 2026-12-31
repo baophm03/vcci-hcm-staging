@@ -1,8 +1,8 @@
 import HeaderSubMenu from "@/components/base/header-sub-menu";
 import parse from "html-react-parser";
-import { buildHeaderSubMenu } from "../helpers";
+import { buildHeaderSubMenu } from "@/lib/utils/header-menu";
 import PostContent from "@/components/shared/post-content";
-import type { HeaderConfigRouteItem } from "../types";
+import type { HeaderConfigRouteItem } from "@/api/vcci-news/types/route";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 
 type InformationPageProps = {

@@ -41,7 +41,7 @@ import {
   usePostApiV10PostApprovalIdApprove,
   usePostApiV10PostApprovalIdReject,
 } from "@/api/vcci-news/endpoints/post-approval";
-import { mapPost } from "@/app/[locale]/(main)/[...path]/templates/helpers";
+import { mapPost } from "@/lib/utils/dynamic-post";
 import { usePermission } from "@/hooks/usePermission";
 import { mapPostRowToAdminNewsItem } from "@/lib/utils/admin-news";
 import { getPostStatusBadgeVariant, getPostStatusLabel } from "@/lib/utils/post-status";

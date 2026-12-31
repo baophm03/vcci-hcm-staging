@@ -1,32 +1,105 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import NewsPage from "./templates/news-page";
-import { isEventPagePath } from "@/lib/utils/event-pages";
-import EventPage from "./templates/event-page";
+import links from "@links/index";
 import NewsDetailPage from "./templates/news-detail-page";
-import InformationPage from "./templates/information-page";
-import CountryPage from "./templates/country-page";
+import CustomPage from "./templates/custom-page";
+import CountryPage from "@/components/shared/country-page";
 import { localizedName, pickLocalized } from "@/lib/i18n/localize";
-import { countryPath, toAccessPath } from "@/lib/utils/route-path";
-import { buildPageMetadata, buildPostMetadata } from "./templates/seo";
-import { resolveRoute } from "./templates/resolve-route";
+import { countryPath, postPath, toAccessPath } from "@/lib/utils/route-path";
+import { toLocale } from "@/i18n/routing";
+import { getDynamicPostExcerpt, getDynamicPostSeoImage, stripHtml } from "@/lib/utils/dynamic-post";
+import { isUnlistedPagePath } from "./designed-pages/metadata";
+import type { DynamicPostItem } from "@/api/vcci-news/types/post";
+import { resolveRoute } from "./resolve-route";
 
 type PageProps = {
   params: Promise<{ path: string[]; locale: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+const SITE_NAME = "VCCI-HCM";
+const SITE_DESCRIPTION = "Liên đoàn Thương mại và Công nghiệp Việt Nam - Chi nhánh khu vực TP.HCM";
+
+const toAbsoluteUrl = (path: string) => `${(links.siteURL || "").replace(/\/+$/, "")}${path}`;
+
+function toAbsoluteSeoImageUrl(imageUrl: string): string {
+  if (!imageUrl) return "";
+  if (/^https?:\/\//i.test(imageUrl)) return imageUrl;
+  return toAbsoluteUrl(`${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`);
+}
+
+async function isRemoteImageValid(url: string): Promise<boolean> {
+  if (!url || !/^https?:\/\//i.test(url)) return true;
+
+  try {
+    const response = await fetch(url, {
+      method: "HEAD",
+      signal: AbortSignal.timeout(5000),
+      redirect: "follow",
+    });
+
+    if (!response.ok) return true;
+
+    const contentType = response.headers.get("content-type") ?? "";
+    return contentType.startsWith("image/");
+  } catch {
+    return true;
+  }
+}
+
+function buildPageMetadata(pagePath: string, title?: string | null, description?: string | null): Metadata {
+  return {
+    title: title || SITE_NAME,
+    description: description || SITE_DESCRIPTION,
+    alternates: { canonical: toAbsoluteUrl(pagePath) },
+    ...(isUnlistedPagePath(pagePath) ? { robots: { index: false, follow: false } } : {}),
+  };
+}
+
+async function buildPostMetadata(post: DynamicPostItem): Promise<Metadata> {
+  const title = post.title;
+  const description =
+    stripHtml(post.summary) ||
+    getDynamicPostExcerpt(post).slice(0, 160) ||
+    "Tin tức từ VCCI-HCM";
+  const rawImageUrl = getDynamicPostSeoImage(post);
+  const imageUrl = toAbsoluteSeoImageUrl((await isRemoteImageValid(rawImageUrl)) ? rawImageUrl : "/thumbnail.png");
+  const articleUrl = toAbsoluteUrl(postPath(post.slug, "/"));
+
+  return {
+    title,
+    description,
+    alternates: { canonical: articleUrl },
+    openGraph: {
+      title,
+      description,
+      url: articleUrl,
+      siteName: SITE_NAME,
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: title }],
+      locale: "vi_VN",
+      type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [imageUrl],
+    },
+  };
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { path = [], locale } = await params;
+  const { path = [], locale: rawLocale } = await params;
+  const locale = toLocale(rawLocale);
   const route = await resolveRoute(toAccessPath(path), locale);
 
   switch (route.kind) {
-    case "designed":
-      return buildPageMetadata(route.pageConfig.path, route.designedPage.title, route.designedPage.description);
-    case "news":
-    case "information":
-      return buildPageMetadata(route.pageConfig.path, route.pageConfig.name, route.pageConfig.description?.trim());
+    case "designed": {
+      const { designedPage, pageConfig } = route;
+      const title = locale === "en" ? (designedPage.title_en ?? designedPage.title) : designedPage.title;
+      return buildPageMetadata(pageConfig.path, title, designedPage.description);
+    }
     case "country":
       return buildPageMetadata(
         countryPath(route.country.slug),
@@ -41,35 +114,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function Page({ params, searchParams }: PageProps) {
-  const { path = [], locale } = await params;
+  const { path = [], locale: rawLocale } = await params;
+  const locale = toLocale(rawLocale);
   setRequestLocale(locale);
 
   const pathname = toAccessPath(path);
   const route = await resolveRoute(pathname, locale);
 
   switch (route.kind) {
-    case "information":
-      return (
-        <InformationPage
-          title={route.pageConfig.name}
-          post={route.post}
-          headerItem={route.headerItem}
-          headerItems={route.headerItems}
-        />
-      );
-    case "news": {
-      const ListPage = isEventPagePath(route.pageConfig.path) ? EventPage : NewsPage;
-      return (
-        <ListPage
-          key={route.pageConfig.id}
-          page={route.pageConfig}
-          headerItem={route.headerItem}
-          headerItems={route.headerItems}
-          pathname={pathname}
-          searchParams={await searchParams}
-        />
-      );
-    }
     case "designed":
       return route.designedPage.render({
         pageConfig: route.pageConfig,
@@ -88,6 +140,8 @@ export default async function Page({ params, searchParams }: PageProps) {
           searchParams={await searchParams}
         />
       );
+    case "custom":
+      return <CustomPage />;
     case "detail":
       return (
         <NewsDetailPage
@@ -99,4 +153,3 @@ export default async function Page({ params, searchParams }: PageProps) {
       notFound();
   }
 }
-

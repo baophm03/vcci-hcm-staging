@@ -4,8 +4,8 @@ import HeaderSubMenu from "@/components/base/header-sub-menu";
 import { getApiV10Video } from "@/api/vcci-news/endpoints/video";
 import type { Video } from "@/api/vcci-news/models/video";
 import { readPageParam } from "@/lib/utils/search-params";
-import { buildHeaderSubMenu } from "../../templates/helpers";
-import type { HeaderConfigRouteItem } from "../../templates/types";
+import { buildHeaderSubMenu } from "@/lib/utils/header-menu";
+import type { HeaderConfigRouteItem } from "@/api/vcci-news/types/route";
 import { VideoGridSkeleton } from "@/components/shared/skeletons";
 
 type VideoLibraryProps = {

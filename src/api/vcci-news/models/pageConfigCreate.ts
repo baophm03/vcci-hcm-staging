@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { PageConfigCreateType } from './pageConfigCreateType';
+import type { PageConfigCreateContentType } from './pageConfigCreateContentType';
 
 export interface PageConfigCreate {
   name: string;
@@ -14,6 +15,8 @@ export interface PageConfigCreate {
   path: string;
   /** @nullable */
   type?: PageConfigCreateType;
+  /** @nullable */
+  content_type?: PageConfigCreateContentType;
   /** @nullable */
   description?: string | null;
   /** @nullable */

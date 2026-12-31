@@ -1,8 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
-import {
-  getDynamicPostExcerpt,
-  getDynamicPostSeoImage,
-} from "@/app/[locale]/(main)/[...path]/templates/helpers";
+import { getDynamicPostExcerpt, getDynamicPostSeoImage } from "@/lib/utils/dynamic-post";
 import FallbackImage from "@/components/shared/fallback-image";
 import { Link } from "@/i18n/navigation";
 import { localizedName } from "@/lib/i18n/localize";

@@ -4,7 +4,7 @@ import type { DynamicPostItem } from "@/api/vcci-news/types/post";
 import { footerBranches } from "@/components/layout/main/footer-branches";
 import MarketTabs from "@/components/shared/market-tabs";
 import PostContent from "@/components/shared/post-content";
-import type { HeaderConfigRouteItem } from "../../templates/types";
+import type { HeaderConfigRouteItem } from "@/api/vcci-news/types/route";
 
 type BusinessSupportProps = {
   title: string;

@@ -13,6 +13,4 @@ export type PageConfigType = typeof PageConfigType[keyof typeof PageConfigType];
 export const PageConfigType = {
   designed: 'designed',
   custom: 'custom',
-  information: 'information',
-  news: 'news',
 } as const;

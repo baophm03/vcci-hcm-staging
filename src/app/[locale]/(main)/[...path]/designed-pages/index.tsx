@@ -20,9 +20,13 @@ import MemberList from "./member-list";
 import VideoLibrary from "./video-library";
 import PastEvents from "./past-events";
 import ContactUs from "./contact-us";
-import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "../templates/types";
+import NewsListing from "./news";
+import NewsPage from "@/components/shared/news-page";
+import EventPage from "@/components/shared/event-page";
+import InformationPage from "@/components/shared/information-page";
+import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "@/api/vcci-news/types/route";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
-import { DESIGNED_PAGE_METADATA, isDesignedPagePath, type DesignedPagePath } from "./metadata";
+import { DESIGNED_PAGE_METADATA, isDesignedPagePath, type DesignedPageMetadata, type DesignedPagePath } from "./metadata";
 
 export type DesignedPageContext = {
   pageConfig: DynamicPageConfigRouteItem | null;
@@ -33,7 +37,36 @@ export type DesignedPageContext = {
   searchParams: Record<string, string | string[] | undefined>;
 };
 
-const DESIGNED_PAGE_RENDERERS: Record<DesignedPagePath, (ctx: DesignedPageContext) => ReactNode> = {
+type DesignedPageRenderer = (ctx: DesignedPageContext) => ReactNode;
+
+const renderNewsPage: DesignedPageRenderer = ({ pageConfig, headerItem, headerItems, pathname, searchParams }) =>
+  pageConfig ? (
+    <NewsPage
+      key={pageConfig.id}
+      page={pageConfig}
+      headerItem={headerItem}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ) : null;
+
+const renderEventPage: DesignedPageRenderer = ({ pageConfig, headerItem, headerItems, pathname, searchParams }) =>
+  pageConfig ? (
+    <EventPage
+      key={pageConfig.id}
+      page={pageConfig}
+      headerItem={headerItem}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ) : null;
+
+const renderInformationPage: DesignedPageRenderer = ({ pageConfig, post, headerItem, headerItems }) =>
+  pageConfig ? <InformationPage title={pageConfig.name} post={post} headerItem={headerItem} headerItems={headerItems} /> : null;
+
+const DESIGNED_PAGE_RENDERERS: Record<DesignedPagePath, DesignedPageRenderer> = {
   "/an-pham": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
     <DocumentLibrary
       fallbackTitle="Ấn phẩm"
@@ -150,9 +183,45 @@ const DESIGNED_PAGE_RENDERERS: Record<DesignedPagePath, (ctx: DesignedPageContex
   "/thong-tin-lien-he": ({ headerItem, headerItems }) => <Contact headerItem={headerItem} headerItems={headerItems} />,
   "/danh-ba-hoi-vien": ({ headerItem, headerItems }) => <MemberDirectory headerItem={headerItem} headerItems={headerItems} />,
   "/so-do-to-chuc": ({ headerItem, headerItems }) => <SoDoToChuc headerItem={headerItem} headerItems={headerItems} />,
+  "/cac-phong-trung-tam": renderInformationPage,
+  "/cau-hoi-thuong-gap": renderInformationPage,
+  "/chuc-nang-dai-dien-nguoi-su-dung-lao-dong": renderInformationPage,
+  "/chuc-nang-va-nhiem-vu": renderInformationPage,
+  "/dao-tao-theo-yeu-cau": renderInformationPage,
+  "/doi-tac": renderInformationPage,
+  "/he-sinh-thai-vcci-hcm": renderInformationPage,
+  "/ban-tin-thang": renderNewsPage,
+  "/bao-chi": renderNewsPage,
+  "/binh-dang-gioi": renderNewsPage,
+  "/chuoi-gia-tri-hoi-nhap": renderNewsPage,
+  "/chuyen-doi-so": renderNewsPage,
+  "/co-hoi-kinh-doanh": renderNewsPage,
+  "/doi-ngoai-tiep-doan": renderNewsPage,
+  "/du-an": renderNewsPage,
+  "/hoat-dong-doi-tac": renderNewsPage,
+  "/khao-sat-doanh-nghiep": renderNewsPage,
+  "/kinh-te-cham-soc": renderNewsPage,
+  "/lay-y-kien-du-thao": renderNewsPage,
+  "/nang-suat-an-toan-lao-dong": renderNewsPage,
+  "/phat-trien-ben-vung": renderNewsPage,
+  "/phat-trien-ky-nang": renderNewsPage,
+  "/quy-dinh-tieu-chuan-quoc-te": renderNewsPage,
+  "/thong-tin-chinh-sach-va-phap-luat": renderNewsPage,
+  "/tin-hoi-vien": renderNewsPage,
+  "/tin-vcci": renderNewsPage,
+  "/dao-tao": renderEventPage,
+  "/giao-thuong-doan-xuc-tien": renderEventPage,
+  "/hoi-thao-doi-thoai-chinh-sach": renderEventPage,
+  "/khoa-hoc-theo-chu-de": renderEventPage,
+  "/su-kien": renderEventPage,
+  "/su-kien-doi-tac": renderEventPage,
+  "/tuyen-chon-chuyen-gia": renderEventPage,
+  "/news": ({ pathname, searchParams }) => <NewsListing pathname={pathname} searchParams={searchParams} />,
 };
 
-export const getDesignedPage = (pagePath: string) =>
+export const getDesignedPage = (
+  pagePath: string,
+): (DesignedPageMetadata & { render: DesignedPageRenderer }) | undefined =>
   isDesignedPagePath(pagePath)
     ? { ...DESIGNED_PAGE_METADATA[pagePath], render: DESIGNED_PAGE_RENDERERS[pagePath] }
     : undefined;

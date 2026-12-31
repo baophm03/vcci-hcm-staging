@@ -1,6 +1,6 @@
 import HeaderSubMenu from "@/components/base/header-sub-menu";
-import { buildHeaderSubMenu } from "../../templates/helpers";
-import type { HeaderConfigRouteItem } from "../../templates/types";
+import { buildHeaderSubMenu } from "@/lib/utils/header-menu";
+import type { HeaderConfigRouteItem } from "@/api/vcci-news/types/route";
 import { BriefcaseBusiness, FileText, GraduationCap, Mail, Phone, Scale } from "lucide-react";
 
 const PHAP_CHE_SERVICES = [

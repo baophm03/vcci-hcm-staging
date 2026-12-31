@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   ClipboardCheck,
   FileStack,
   ImagePlus,
@@ -57,8 +58,19 @@ export const ADMIN_NAVIGATION: NavItem[] = [
       },
       {
         name: "Quản lý bài viết",
-        href: "/admin/news",
         icon: Newspaper,
+        children: [
+          {
+            name: "Quản lý tin tức",
+            href: "/admin/news",
+            icon: Newspaper,
+          },
+          {
+            name: "Quản lý sự kiện",
+            href: "/admin/news-events",
+            icon: CalendarDays,
+          },
+        ],
       },
       {
         name: "Duyệt bài viết",
