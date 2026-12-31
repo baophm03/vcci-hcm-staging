@@ -10,7 +10,7 @@ const links = {
   analyticsGoogle: "G-C9TEK9BS4C",
   siteURL: process.env.NEXT_PUBLIC_FRONTEND_HOST || "https://vcci-hcm.org.vn",
   apiEndpoint: process.env.NEXT_PUBLIC_BACKEND_HOST || "https://vcci-hcm.org.vn",
-  imageEndpoint: `${process.env.NEXT_PUBLIC_BACKEND_HOST}/uploads/}` || "https://vcci-hcm.org.vn/uploads/",
+  imageEndpoint: `${process.env.NEXT_PUBLIC_BACKEND_HOST || "https://vcci-hcm.org.vn"}/uploads/`,
 };
 
 export default links;
