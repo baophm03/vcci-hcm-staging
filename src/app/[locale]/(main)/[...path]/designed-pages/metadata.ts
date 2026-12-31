@@ -36,6 +36,11 @@ export const DESIGNED_PAGE_METADATA = {
     description:
       "Video hoạt động, sự kiện và chương trình đào tạo của VCCI-HCM.",
   },
+  "/su-kien-da-ket-thuc": {
+    title: "Sự kiện đã diễn ra",
+    description:
+      "Tổng hợp tất cả các sự kiện, hội thảo, hoạt động giao thương và chương trình đào tạo đã kết thúc của VCCI-HCM.",
+  },
   "/lien-he": {
     title: "Liên hệ",
     description:

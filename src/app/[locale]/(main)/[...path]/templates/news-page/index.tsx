@@ -15,7 +15,6 @@ import {
   getDynamicPostSeoImage,
 } from "../helpers";
 import { postPath } from "@/lib/utils/route-path";
-import { EVENT_LISTINGS, buildEventFilters } from "./event-listing";
 import { readPageParam, readSearchParam } from "@/lib/utils/search-params";
 import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "../types";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
@@ -109,19 +108,16 @@ type PostListProps = {
 
 async function PostList({ pageConfig, pathname, keyword, page }: PostListProps) {
   const locale = await getLocale();
-  const listing = EVENT_LISTINGS[pageConfig.path];
-  const sourcePageId = listing?.sourcePageId ?? pageConfig.id;
 
   const postsData = await getApiV10Post({
     page,
     pageSize: PAGE_SIZE,
-    sortField: listing?.pastOnly ? "started_at" : "published_at",
+    sortField: "published_at",
     sortOrder: "desc",
     priorityFeatured: false,
     filters: [
-      `page_config.id==${sourcePageId}`,
+      `page_config.id==${pageConfig.id}`,
       ...(keyword ? [`title@=${keyword}`] : []),
-      ...buildEventFilters(listing),
       "is_hidden==false",
       "is_active==true",
       postLanguageFilter(locale),
@@ -144,9 +140,7 @@ async function PostList({ pageConfig, pathname, keyword, page }: PostListProps) 
           const description = getDynamicPostExcerpt(item);
           const primaryPage = findDisplayPageForPost(item, pageConfig);
           const tagIndex = pageIndexMap.get(primaryPage?.id ?? "") ?? index;
-          const displayDate = formatPostDate(
-            (listing ? item.started_at : null) ?? item.published_at ?? item.created_at,
-          );
+          const displayDate = formatPostDate(item.published_at ?? item.created_at);
 
           return (
             <article

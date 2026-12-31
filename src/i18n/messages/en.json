@@ -53,6 +53,7 @@
       "training": "There are no upcoming training courses at the moment.",
       "recruitment": "There are no upcoming calls at the moment."
     },
+    "noEnded": "There are no matching past events at the moment.",
     "viewDetail": "View details",
     "viewRecap": "View recap",
     "viewMoreEnded": "View more",
@@ -62,6 +63,7 @@
       "training": "Search training courses",
       "recruitment": "Search notices"
     },
+    "searchPlaceholderAll": "Search events and training courses",
     "search": "Search",
     "clearFilters": "Clear filters"
   },

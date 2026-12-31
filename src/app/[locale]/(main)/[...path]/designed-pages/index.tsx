@@ -18,6 +18,7 @@ import MemberDirectory from "./member-directory";
 import SoDoToChuc from "./so-do-to-chuc";
 import MemberList from "./member-list";
 import VideoLibrary from "./video-library";
+import PastEvents from "./past-events";
 import ContactUs from "./contact-us";
 import type { HeaderConfigRouteItem, DynamicPageConfigRouteItem } from "../templates/types";
 import type { DynamicPostItem } from "@/api/vcci-news/types/post";
@@ -86,6 +87,15 @@ const DESIGNED_PAGE_RENDERERS: Record<DesignedPagePath, (ctx: DesignedPageContex
   "/video": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
     <VideoLibrary
       title={pageConfig?.name ?? "Video"}
+      headerItem={headerItem}
+      headerItems={headerItems}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  ),
+  "/su-kien-da-ket-thuc": ({ pageConfig, headerItem, headerItems, pathname, searchParams }) => (
+    <PastEvents
+      title={pageConfig?.name ?? "Sự kiện đã diễn ra"}
       headerItem={headerItem}
       headerItems={headerItems}
       pathname={pathname}

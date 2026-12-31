@@ -7,8 +7,6 @@ import links from "@/links";
 import { getFallbackImage } from "@/lib/utils/fallback-image";
 import { BlocksSkeleton } from "@/components/shared/skeletons";
 
-const FALLBACK_HREF = links.externalApiOrigin;
-
 const fetchSquareAds = async (): Promise<Advertisement[]> => {
   try {
     const response = await getApiV10AdvertisementPublic({ type: "square", limit: 20 });
@@ -24,7 +22,7 @@ function AdItem({ item, fallbackSrc }: { item: Advertisement; fallbackSrc: strin
 
   return (
     <Link
-      href={item.link || FALLBACK_HREF}
+      href={item.link}
       target="_blank"
       rel="noopener noreferrer"
       className="block overflow-hidden rounded-xl shadow-[0_12px_28px_rgba(31,59,124,0.14)]"
@@ -47,7 +45,7 @@ function FallbackAdItem({ src }: { src: string }) {
   const t = useTranslations("Home");
   return (
     <Link
-      href={FALLBACK_HREF}
+      href={links.siteURL}
       target="_blank"
       rel="noopener noreferrer"
       className="block overflow-hidden rounded-xl shadow-[0_12px_28px_rgba(31,59,124,0.14)]"

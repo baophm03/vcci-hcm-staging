@@ -53,6 +53,7 @@
       "training": "Hiện chưa có khóa đào tạo sắp diễn ra.",
       "recruitment": "Hiện chưa có đợt tuyển chọn sắp diễn ra."
     },
+    "noEnded": "Hiện chưa có sự kiện đã kết thúc phù hợp.",
     "viewDetail": "Xem chi tiết",
     "viewRecap": "Xem lại",
     "viewMoreEnded": "Xem thêm",
@@ -62,6 +63,7 @@
       "training": "Tìm tên khóa đào tạo",
       "recruitment": "Tìm tên thông báo"
     },
+    "searchPlaceholderAll": "Tìm tên sự kiện, khóa đào tạo",
     "search": "Tìm kiếm",
     "clearFilters": "Bỏ lọc"
   },

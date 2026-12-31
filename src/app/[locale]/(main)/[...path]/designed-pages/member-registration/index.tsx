@@ -28,7 +28,7 @@ const ATTACHED_FORMS = [
   },
   {
     label: "Hướng dẫn hồ sơ đăng ký Hội viên VCCI",
-    href: `${links.externalApiOrigin}/dang-ky`,
+    href: `https://vccihcm.vn/dang-ky`,
     download: false,
   },
 ] as const;
