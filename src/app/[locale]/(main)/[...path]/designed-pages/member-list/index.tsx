@@ -44,6 +44,7 @@ async function MemberGrid({ order, pathname, page }: Pick<MemberListProps, "orde
   const response = await getApiV10Member({
     page,
     pageSize: PAGE_SIZE,
+    filters: order === "featured" ? "is_featured==true" : undefined,
     sortField: order === "newest" ? "created_at" : "sort_order",
     sortOrder: order === "newest" ? "desc" : "asc",
   }).catch(() => null);
