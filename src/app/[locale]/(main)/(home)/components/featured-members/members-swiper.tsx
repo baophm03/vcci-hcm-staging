@@ -30,7 +30,7 @@ function MemberSlide({ member }: { member: FeaturedMemberItem }) {
 
   return (
     <article className="flex h-full flex-col items-center gap-2.5 rounded-xl border border-[#dbe4f2] bg-white p-3 text-center">
-      <div className="flex aspect-square w-[200px] shrink-0 items-center justify-center overflow-hidden rounded-md sm:w-[152px]">
+      <div className="flex aspect-square w-[216px] shrink-0 items-center justify-center overflow-hidden rounded-md sm:w-44">
         {member.logoUrl ? (
           <Image
             src={member.logoUrl}
@@ -119,11 +119,10 @@ export function MembersSwiper({ members }: { members: FeaturedMemberItem[] }) {
                 className={`group flex h-6 items-center rounded-full px-1 ${FOCUS_CLASS}`}
               >
                 <span
-                  className={`h-2 rounded-full transition-all ${
-                    index === activeIndex
+                  className={`h-2 rounded-full transition-all ${index === activeIndex
                       ? "w-6 bg-[#f7b500]"
                       : "w-2 bg-[#cbd7ea] group-hover:bg-[#24469c]"
-                  }`}
+                    }`}
                 />
               </button>
             ))}

@@ -370,8 +370,8 @@ export const useDeleteApiV10MemberId = <TError = ErrorType<unknown>,
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * Retrieve active members marked as featured, ordered by sort_order.
- * @summary Get featured members (public)
+ * Retrieve active members with optional filtering and sorting.
+ * @summary Get active members (public)
  */
 export const getApiV10Member = (
     params?: GetApiV10MemberParams,
@@ -449,7 +449,7 @@ export function useGetApiV10MemberInfinite<TData = InfiniteData<Awaited<ReturnTy
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get featured members (public)
+ * @summary Get active members (public)
  */
 
 export function useGetApiV10MemberInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Member>>>, TError = ErrorType<unknown>>(
@@ -467,7 +467,7 @@ export function useGetApiV10MemberInfinite<TData = InfiniteData<Awaited<ReturnTy
 }
 
 /**
- * @summary Get featured members (public)
+ * @summary Get active members (public)
  */
 export const prefetchGetApiV10MemberInfiniteQuery = async <TData = Awaited<ReturnType<typeof getApiV10Member>>, TError = ErrorType<unknown>>(
  queryClient: QueryClient, params?: GetApiV10MemberParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Member>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
@@ -530,7 +530,7 @@ export function useGetApiV10Member<TData = Awaited<ReturnType<typeof getApiV10Me
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get featured members (public)
+ * @summary Get active members (public)
  */
 
 export function useGetApiV10Member<TData = Awaited<ReturnType<typeof getApiV10Member>>, TError = ErrorType<unknown>>(
@@ -548,7 +548,7 @@ export function useGetApiV10Member<TData = Awaited<ReturnType<typeof getApiV10Me
 }
 
 /**
- * @summary Get featured members (public)
+ * @summary Get active members (public)
  */
 export const prefetchGetApiV10MemberQuery = async <TData = Awaited<ReturnType<typeof getApiV10Member>>, TError = ErrorType<unknown>>(
  queryClient: QueryClient, params?: GetApiV10MemberParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Member>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
